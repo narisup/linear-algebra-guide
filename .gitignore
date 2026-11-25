@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local course reference PDFs (excluded from version control)
+references/
+
+# Environment & local files
+.env
+.env.*
+*.local
+
+# Logs & editor artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
