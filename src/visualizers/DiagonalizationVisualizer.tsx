@@ -1,15 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
+import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
-import { CanvasHUD } from '../components/CanvasHUD';
+import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
 import {
+  CanvasLabelPlacer,
   drawArrow,
-  drawDarkGrid,
+  drawThemedGrid,
   drawWarpedGrid,
-  formatNum,
-  makeViewport,
+  makeTightViewport,
   setupHiDPICanvas,
+  toFraction,
+  toLatexFraction,
   useCanvasSize,
   worldToScreen,
 } from './canvasUtils';
@@ -27,12 +30,12 @@ interface DiagPreset {
 const DIAG_PRESETS: DiagPreset[] = [
   {
     id: 'ex17',
-    label: 'Anton Ex. 17 [0 3; 2 -1]',
+    label: 'Reflection-Stretch [0 3; 2 −1]',
     p1: [3, 2],
     p2: [1, -1],
     d1: 2,
     d2: -3,
-    summary: 'Anton §5.2 Ex. 17: λ₁ = 2 along (3,2), λ₂ = -3 along (1,-1). Used to compute A¹⁰ effortlessly!',
+    summary: 'λ₁ = 2 along (3, 2) and λ₂ = −3 along (1, −1): enables fast powers A^k = P D^k P⁻¹.',
   },
   {
     id: 'sym',
@@ -50,7 +53,7 @@ const DIAG_PRESETS: DiagPreset[] = [
     p2: [-1, 1],
     d1: 2,
     d2: 0,
-    summary: 'λ₂ = 0! Matrix is NOT invertible (det = 0), yet IS completely diagonalizable!',
+    summary: 'λ₂ = 0: matrix is NOT invertible (det = 0), yet IS diagonalizable.',
   },
   {
     id: 'reflect',
@@ -59,7 +62,7 @@ const DIAG_PRESETS: DiagPreset[] = [
     p2: [-1, 1],
     d1: 1,
     d2: -1,
-    summary: 'A² = I since D² = diag(1, 1) = I.',
+    summary: 'A² = I because D² = diag(1, 1) = I.',
   },
 ];
 
@@ -86,20 +89,22 @@ function apply2(M: Mat2, v: [number, number]): [number, number] {
 
 const STAGES = [
   { id: 0, label: '0. Original x', desc: 'Vector x and unit square in standard coordinates.' },
-  { id: 1, label: '1. P⁻¹x (To Eigenbasis)', desc: 'Rewrite x in eigenvector coordinates so stretching aligns with axes.' },
-  { id: 2, label: '2. D^k(P⁻¹x) (Stretch)', desc: 'Scale eigenvalues to power k: just multiply diagonal entries!' },
-  { id: 3, label: '3. P(D^k P⁻¹x) = A^k x', desc: 'Map back to standard basis: equals A^k x directly!' },
+  { id: 1, label: '1. P⁻¹x (To Eigenbasis)', desc: 'Rewrite x in eigenvector coordinates.' },
+  { id: 2, label: '2. D^k(P⁻¹x) (Stretch)', desc: 'Scale diagonal eigenvalues to power k.' },
+  { id: 3, label: '3. P D^k P⁻¹x = A^k x', desc: 'Map back to standard basis: equals A^k x.' },
 ];
 
-const GuidedDiagCanvas: React.FC<{
+const GuidedDiagView: React.FC<{
   mode: 'hook' | 'walkthrough' | 'walkthrough2';
   step: number;
 }> = ({ mode, step }) => {
+  const palette = useCanvasPalette();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 360);
+  const size = useCanvasSize(containerRef, 340);
 
   useEffect(() => {
+    if (mode === 'walkthrough2') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = setupHiDPICanvas(canvas, size.width, size.height);
@@ -119,7 +124,7 @@ const GuidedDiagCanvas: React.FC<{
       [0, 9],
     ];
 
-    const drawPoly = (vp: ReturnType<typeof makeViewport>, mat: Mat2, fill: string, stroke: string) => {
+    const drawPoly = (vp: ReturnType<typeof makeTightViewport>, mat: Mat2, fill: string, stroke: string) => {
       const sq: [number, number][] = [
         [0, 0],
         [1, 0],
@@ -143,15 +148,16 @@ const GuidedDiagCanvas: React.FC<{
       ctx.restore();
     };
 
-    const drawEigenAxes = (vp: ReturnType<typeof makeViewport>, bright: boolean) => {
+    const drawEigenAxes = (vp: ReturnType<typeof makeTightViewport>, bright: boolean) => {
       [
-        { v: [3, 2] as [number, number], col: bright ? '#fbbf24' : 'rgba(251,191,36,0.32)' },
-        { v: [1, -1] as [number, number], col: bright ? '#a78bfa' : 'rgba(167,139,250,0.32)' },
+        { v: [3, 2] as [number, number], col: palette.secondary },
+        { v: [1, -1] as [number, number], col: palette.primary },
       ].forEach((ax) => {
         const [x1, y1] = worldToScreen(vp, -ax.v[0] * 4, -ax.v[1] * 4);
         const [x2, y2] = worldToScreen(vp, ax.v[0] * 4, ax.v[1] * 4);
         ctx.save();
         ctx.strokeStyle = ax.col;
+        ctx.globalAlpha = bright ? 0.9 : 0.35;
         ctx.setLineDash([6, 5]);
         ctx.lineWidth = bright ? 2 : 1.5;
         ctx.beginPath();
@@ -162,146 +168,157 @@ const GuidedDiagCanvas: React.FC<{
       });
     };
 
+    const vp = makeTightViewport(size.width, size.height, mode === 'walkthrough' && step >= 4 ? 5.0 : 4.2);
+    drawThemedGrid(ctx, vp, palette, 1);
+    const [ox, oy] = worldToScreen(vp, 0, 0);
+    const placer = new CanvasLabelPlacer(ctx, vp, palette);
+    placer.addObstacle(ox, oy, 10);
+
     if (mode === 'hook') {
-      const vp = makeViewport(size.width, size.height, 4.2);
-      drawDarkGrid(ctx, vp, 1);
-      drawWarpedGrid(ctx, vp, A, 'rgba(52, 211, 153, 0.14)', 5);
+      drawWarpedGrid(ctx, vp, A, palette.warpedGrid, 5);
       drawEigenAxes(vp, true);
-      const [ox, oy] = worldToScreen(vp, 0, 0);
-      drawPoly(vp, [[1, 0], [0, 1]], 'rgba(34,211,238,0.12)', 'rgba(34,211,238,0.55)');
-      drawPoly(vp, A, 'rgba(52,211,153,0.18)', '#34d399');
+      drawPoly(vp, [[1, 0], [0, 1]], palette.tertiaryFill, palette.tertiary);
+      drawPoly(vp, A, palette.okFill, palette.ok);
       const [p1x, p1y] = worldToScreen(vp, 3, 2);
       const [p2x, p2y] = worldToScreen(vp, 1, -1);
-      drawArrow(ctx, ox, oy, p1x, p1y, '#fbbf24', 2.8, 'p₁ (×2)', false, true);
-      drawArrow(ctx, ox, oy, p2x, p2y, '#a78bfa', 2.8, 'p₂ (×-3)', false, true);
+      drawArrow(ctx, ox, oy, p1x, p1y, palette.secondary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, p2x, p2y, palette.primary, 2.8, undefined, false, false, palette);
+      placer.addVectorLabel('p₁ (×2)', ox, oy, p1x, p1y, palette.secondary);
+      placer.addVectorLabel('p₂ (×−3)', ox, oy, p2x, p2y, palette.primary);
+      placer.drawAll();
       return;
     }
 
-    if (mode === 'walkthrough') {
-      const vp = makeViewport(size.width, size.height, step === 4 ? 5.2 : 4.4);
-      drawDarkGrid(ctx, vp, 1);
-      const [ox, oy] = worldToScreen(vp, 0, 0);
-      const testX: [number, number] = [2, 1];
-      const [sx, sy] = worldToScreen(vp, testX[0], testX[1]);
+    const testX: [number, number] = [2, 1];
+    const [sx, sy] = worldToScreen(vp, testX[0], testX[1]);
 
-      if (step === 0) {
-        drawWarpedGrid(ctx, vp, A, 'rgba(52, 211, 153, 0.13)', 5);
-        drawPoly(vp, [[1, 0], [0, 1]], 'rgba(34,211,238,0.12)', 'rgba(34,211,238,0.5)');
-        drawPoly(vp, A, 'rgba(52,211,153,0.18)', '#34d399');
-        const ax = apply2(A, testX);
-        const [tx, ty] = worldToScreen(vp, ax[0], ax[1]);
-        drawArrow(ctx, ox, oy, sx, sy, '#22d3ee', 2.8, 'x = (2, 1)');
-        drawArrow(ctx, ox, oy, tx, ty, '#34d399', 3, 'Ax = (3, 3)');
-      } else if (step === 1) {
-        drawEigenAxes(vp, true);
-        const [p1x, p1y] = worldToScreen(vp, 3, 2);
-        const [p2x, p2y] = worldToScreen(vp, 1, -1);
-        drawArrow(ctx, ox, oy, p1x, p1y, '#fbbf24', 3.2, 'p₁ = (3,2) [λ₁=2]', false, true);
-        drawArrow(ctx, ox, oy, p2x, p2y, '#a78bfa', 3.2, 'p₂ = (1,-1) [λ₂=-3]', false, true);
-      } else if (step === 2) {
-        drawWarpedGrid(ctx, vp, PInv, 'rgba(34, 211, 238, 0.14)', 5);
-        drawEigenAxes(vp, false);
-        drawPoly(vp, PInv, 'rgba(34,211,238,0.2)', '#22d3ee');
-        const pinvX = apply2(PInv, testX);
-        const [tx, ty] = worldToScreen(vp, pinvX[0] * 3, pinvX[1] * 3);
-        drawArrow(ctx, ox, oy, sx, sy, 'rgba(148,163,184,0.55)', 2, 'x', true);
-        drawArrow(ctx, ox, oy, tx, ty, '#22d3ee', 3, 'P⁻¹x = (3/5, 1/5)', false, true);
-      } else if (step === 3) {
-        const dPinv = mul2(D2, PInv);
-        drawWarpedGrid(ctx, vp, dPinv, 'rgba(251, 191, 36, 0.15)', 4);
-        drawPoly(vp, dPinv, 'rgba(251,191,36,0.18)', '#fbbf24');
-        const v = apply2(dPinv, testX);
-        const [tx, ty] = worldToScreen(vp, v[0], v[1]);
-        drawArrow(ctx, ox, oy, tx, ty, '#fbbf24', 3.2, 'D²(P⁻¹x) = (12/5, 9/5)', false, true);
-      } else {
-        drawEigenAxes(vp, false);
-        const A2 = mul2(A, A);
-        drawWarpedGrid(ctx, vp, [[1.5, -0.7], [-0.5, 1.75]], 'rgba(52, 211, 153, 0.13)', 4);
-        const a2x = apply2(A2, testX);
-        const [tx, ty] = worldToScreen(vp, a2x[0] * 0.48, a2x[1] * 0.48);
-        drawArrow(ctx, ox, oy, sx, sy, '#22d3ee', 2.4, 'x = (2, 1)', true);
-        drawArrow(ctx, ox, oy, tx, ty, '#34d399', 3.4, 'P D² P⁻¹x = (9, 3)', false, true);
-      }
-      return;
+    if (step === 0) {
+      drawWarpedGrid(ctx, vp, A, palette.warpedGrid, 5);
+      drawPoly(vp, [[1, 0], [0, 1]], palette.tertiaryFill, palette.tertiary);
+      drawPoly(vp, A, palette.okFill, palette.ok);
+      const ax = apply2(A, testX);
+      const [tx, ty] = worldToScreen(vp, ax[0], ax[1]);
+      drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, tx, ty, palette.ok, 3, undefined, false, false, palette);
+      placer.addVectorLabel('x = (2, 1)', ox, oy, sx, sy, palette.tertiary);
+      placer.addVectorLabel('Ax = (3, 3)', ox, oy, tx, ty, palette.ok);
+    } else if (step === 1) {
+      drawEigenAxes(vp, true);
+      const [p1x, p1y] = worldToScreen(vp, 3, 2);
+      const [p2x, p2y] = worldToScreen(vp, 1, -1);
+      drawArrow(ctx, ox, oy, p1x, p1y, palette.secondary, 3.2, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, p2x, p2y, palette.primary, 3.2, undefined, false, false, palette);
+      placer.addVectorLabel('p₁ = (3, 2) [λ₁ = 2]', ox, oy, p1x, p1y, palette.secondary);
+      placer.addVectorLabel('p₂ = (1, −1) [λ₂ = −3]', ox, oy, p2x, p2y, palette.primary);
+    } else if (step === 2) {
+      drawWarpedGrid(ctx, vp, PInv, palette.warpedGrid, 5);
+      drawEigenAxes(vp, false);
+      drawPoly(vp, PInv, palette.tertiaryFill, palette.tertiary);
+      const pinvX = apply2(PInv, testX);
+      const [tx, ty] = worldToScreen(vp, pinvX[0] * 3, pinvX[1] * 3);
+      drawArrow(ctx, ox, oy, sx, sy, palette.dashedRef, 2, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, tx, ty, palette.tertiary, 3, undefined, false, false, palette);
+      placer.addVectorLabel('x', ox, oy, sx, sy, palette.textMuted);
+      placer.addVectorLabel('P⁻¹x = (3/5, 1/5)', ox, oy, tx, ty, palette.tertiary);
+    } else if (step === 3) {
+      const dPinv = mul2(D2, PInv);
+      drawWarpedGrid(ctx, vp, dPinv, palette.warpedGrid, 4);
+      drawPoly(vp, dPinv, palette.secondaryFill, palette.secondary);
+      const v = apply2(dPinv, testX);
+      const [tx, ty] = worldToScreen(vp, v[0], v[1]);
+      drawArrow(ctx, ox, oy, tx, ty, palette.secondary, 3.2, undefined, false, false, palette);
+      placer.addVectorLabel('D²(P⁻¹x) = (12/5, 9/5)', ox, oy, tx, ty, palette.secondary);
+    } else {
+      drawEigenAxes(vp, false);
+      const A2 = mul2(A, A);
+      const a2x = apply2(A2, testX);
+      const [tx, ty] = worldToScreen(vp, a2x[0] * 0.48, a2x[1] * 0.48);
+      drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 2.4, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, tx, ty, palette.ok, 3.4, undefined, false, false, palette);
+      placer.addVectorLabel('x = (2, 1)', ox, oy, sx, sy, palette.tertiary);
+      placer.addVectorLabel('P D² P⁻¹x = (9, 3)', ox, oy, tx, ty, palette.ok);
     }
+    placer.drawAll();
+  }, [size, mode, step, palette]);
 
-    // walkthrough2 (Stage 4: Same p(λ) = (λ-2)^2 -> Uniform Diagonal B = 2I vs Defective Shear A = [2 1; 0 2])
-    const isUniform = step === 0 || step === 1;
-    const mat: Mat2 = isUniform
-      ? [
-          [2, 0],
-          [0, 2],
-        ]
-      : [
-          [2, 1],
-          [0, 2],
-        ];
-    const vp = makeViewport(size.width, size.height, 4.0);
-    drawDarkGrid(ctx, vp, 1);
-    drawWarpedGrid(ctx, vp, mat, isUniform ? 'rgba(52, 211, 153, 0.15)' : 'rgba(251, 113, 133, 0.15)', 5);
-    const [ox, oy] = worldToScreen(vp, 0, 0);
-
-    drawPoly(vp, [[1, 0], [0, 1]], 'rgba(34,211,238,0.12)', 'rgba(34,211,238,0.5)');
-    drawPoly(vp, mat, isUniform ? 'rgba(52,211,153,0.18)' : 'rgba(251,113,133,0.18)', isUniform ? '#34d399' : '#fb7185');
-
-    const [e1x, e1y] = worldToScreen(vp, 1, 0);
-    const [ae1x, ae1y] = worldToScreen(vp, mat[0][0], mat[1][0]);
-    const [e2x, e2y] = worldToScreen(vp, 0, 1);
-    const [ae2x, ae2y] = worldToScreen(vp, mat[0][1], mat[1][1]);
-
-    drawArrow(ctx, ox, oy, ae1x, ae1y, '#34d399', 2.8, 'Ae₁ = 2e₁ ✓');
-    drawArrow(ctx, ox, oy, e1x, e1y, '#22d3ee', 2.4, 'e₁');
-    drawArrow(
-      ctx,
-      ox,
-      oy,
-      ae2x,
-      ae2y,
-      isUniform ? '#34d399' : '#fb7185',
-      2.8,
-      isUniform ? 'Ae₂ = 2e₂ ✓' : 'Ae₂ = (1, 2) SHEARED!'
+  // Exact 1-to-1 Walkthrough 2 (Lesson 6.2 Example 2: p(λ) = (λ-1)(λ-2)^2 -> A1 vs A2 & A1^13)
+  if (mode === 'walkthrough2') {
+    const s = Math.min(3, Math.max(0, step));
+    const cards = [
+      {
+        title: 'Step 1 · Compare A₁ vs A₂ Sharing p(λ) = (λ − 1)(λ − 2)²',
+        tex: String.raw`\text{AM}(1) = 1,\; \text{AM}(2) = 2 \implies \text{Diagonalizable} \iff \operatorname{rank}(2I - A) = 1`,
+        note: 'Simple root λ = 1 always has GM = 1; diagonalizability hinges on whether dim(E₂) = 2.',
+      },
+      {
+        title: 'Step 2 · Test A₁: rank(2I − A₁) = 1 ⇒ dim(E₂) = 2',
+        tex: String.raw`2I - A_1 \xrightarrow{\text{RREF}} \begin{bmatrix}1&0&1\\0&0&0\\0&0&0\end{bmatrix} \implies \operatorname{nullity}(2I - A_1) = 3 - 1 = 2 = \text{AM}(2)`,
+        note: 'A₁ has 2 + 1 = 3 independent eigenvectors → Diagonalizable!',
+      },
+      {
+        title: 'Step 3 · Test A₂: rank(2I − A₂) = 2 ⇒ dim(E₂) = 1 < 2',
+        tex: String.raw`2I - A_2 \xrightarrow{\text{RREF}} \begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix} \implies \operatorname{nullity}(2I - A_2) = 3 - 2 = 1 < 2`,
+        note: 'Even though det(A₂) = 4 ≠ 0 (invertible!), A₂ is defective and NOT diagonalizable.',
+      },
+      {
+        title: 'Step 4 · Fast Matrix Power A₁¹³ = P D¹³ P⁻¹',
+        tex: String.raw`A_1^{13} = P \operatorname{diag}(2^{13},\; 2^{13},\; 1) P^{-1} = P \begin{bmatrix}8192&0&0\\0&8192&0\\0&0&1\end{bmatrix} P^{-1}`,
+        note: 'Diagonalization turns a 13th matrix power into raising diagonal scalars to power 13.',
+      },
+    ];
+    const cur = cards[s];
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <DockedTelemetryBar
+          title="Rank–Nullity Diagonalizability Test"
+          badge={{
+            text: s === 2 ? 'A₂ DEFECTIVE (NOT DIAG)' : s >= 1 ? 'A₁ DIAGONALIZABLE' : 'TEST λ = 2',
+            tone: s === 2 ? 'err' : 'ok',
+          }}
+          items={[
+            { label: 'Step', value: `${s + 1} / 4`, tone: 'primary' },
+            { label: 'p(λ)', value: '(λ − 1)(λ − 2)²', tone: 'secondary' },
+          ]}
+        />
+        <div className="space-y-3 p-4 text-xs">
+          <div className="font-semibold" style={{ color: palette.primary }}>
+            {cur.title}
+          </div>
+          <div
+            className="rounded-lg border px-4 py-3"
+            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+          >
+            <MathTex tex={cur.tex} block />
+          </div>
+          <p className="text-[11px]" style={{ color: palette.textMuted }}>
+            {cur.note}
+          </p>
+        </div>
+      </div>
     );
-    drawArrow(ctx, ox, oy, e2x, e2y, '#a78bfa', 2.4, 'e₂');
-  }, [size, mode, step]);
+  }
 
-  const hudItems = useMemo(() => {
-    if (mode === 'hook') {
-      return [
-        { label: 'P₁', value: '(3, 2)', tone: 'amber' as const },
-        { label: 'P₂', value: '(1, -1)', tone: 'violet' as const },
-        { label: 'D', value: 'diag(2, -3)', tone: 'emerald' as const },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const list = [
-        [{ label: 'A', value: '[0 3; 2 -1]', tone: 'emerald' as const }, { label: 'x', value: '(2, 1)', tone: 'cyan' as const }],
-        [{ label: 'λ₁, λ₂', value: '2, -3', tone: 'amber' as const }, { label: 'P', value: '[3 1; 2 -1]', tone: 'violet' as const }],
-        [{ label: 'Step 1', value: 'P⁻¹x = (3/5, 1/5)', tone: 'cyan' as const }],
-        [{ label: 'Step 2', value: 'D²(P⁻¹x) = (12/5, 9/5)', tone: 'amber' as const }],
-        [{ label: 'Result', value: 'P D² P⁻¹x = (9, 3)', tone: 'emerald' as const }],
-      ];
-      return list[Math.min(step, 4)];
-    }
-    return step <= 1
+  const hudItems: TelemetryItem[] =
+    mode === 'hook'
       ? [
-          { label: 'B = 2I', value: 'Diagonalizable ✓', tone: 'emerald' as const },
-          { label: 'dim(E₂)', value: '2', tone: 'cyan' as const },
+          { label: 'p₁', value: '(3, 2)', tone: 'secondary' },
+          { label: 'p₂', value: '(1, −1)', tone: 'primary' },
+          { label: 'D', value: 'diag(2, −3)', tone: 'ok' },
         ]
       : [
-          { label: 'A = [2 1; 0 2]', value: 'Defective ✗', tone: 'rose' as const },
-          { label: 'dim(E₂)', value: '1 (only e₁)', tone: 'amber' as const },
-        ];
-  }, [mode, step]);
+          [{ label: 'A', value: '[0 3; 2 −1]', tone: 'ok' as const }, { label: 'x', value: '(2, 1)', tone: 'tertiary' as const }],
+          [{ label: 'λ₁, λ₂', value: '2, −3', tone: 'secondary' as const }, { label: 'P', value: '[3 1; 2 −1]', tone: 'primary' as const }],
+          [{ label: 'Step 1', value: 'P⁻¹x = (3/5, 1/5)', tone: 'tertiary' as const }],
+          [{ label: 'Step 2', value: 'D²(P⁻¹x) = (12/5, 9/5)', tone: 'secondary' as const }],
+          [{ label: 'Result', value: 'P D² P⁻¹x = (9, 3)', tone: 'ok' as const }],
+        ][Math.min(step, 4)];
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#090d14]">
-      <div ref={containerRef} className="h-[360px] w-full">
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <DockedTelemetryBar title="P D P⁻¹ Diagonalization Pipeline" items={hudItems} />
+      <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
-      <CanvasHUD
-        title={mode === 'walkthrough2' ? 'Diagonalizable vs Defective' : 'P D P⁻¹ Pipeline'}
-        items={hudItems}
-      />
     </div>
   );
 };
@@ -310,6 +327,7 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
   mode = 'sandbox',
   walkthroughStep = 0,
 }) => {
+  const palette = useCanvasPalette();
   const [preset, setPreset] = useState<DiagPreset>(DIAG_PRESETS[0]);
   const [kPow, setKPow] = useState(2);
   const [stage, setStage] = useState(3);
@@ -317,7 +335,7 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 360);
+  const size = useCanvasSize(containerRef, 350);
 
   const { A, P, PInv, Dk, Ak, swappedResult } = useMemo(() => {
     const Pmat: Mat2 = [
@@ -358,13 +376,12 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
   const testOut = useMemo(() => apply2(currentTransform, [1.4, 0.6]), [currentTransform]);
 
   useEffect(() => {
-    if (mode !== 'sandbox') return;
+    if (mode !== 'sandbox' && mode !== 'discovery') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = setupHiDPICanvas(canvas, size.width, size.height);
     if (!ctx) return;
 
-    // Fit viewport dynamically to active stage vectors & corners (~65% canvas fill)
     const activePts: [number, number][] = [
       [1.4, 0.6],
       testOut,
@@ -372,19 +389,24 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
       apply2(currentTransform, [0, 1]),
       apply2(currentTransform, [1, 1]),
     ];
-    const peak = activePts.reduce((acc, pt) => Math.max(acc, Math.abs(pt[0]), Math.abs(pt[1])), 2.6);
-    const maxCoord = Math.max(3.4, Math.min(28, peak * 1.35));
+    const vp = makeTightViewport(size.width, size.height, activePts, {
+      minRange: 3.4,
+      maxRange: 24,
+      padFactor: 1.25,
+      padAbs: 0.7,
+    });
+    const maxCoord = vp.width / (2 * vp.scale);
     const gridStep = maxCoord > 12 ? 4 : maxCoord > 6 ? 2 : 1;
 
-    const vp = makeViewport(size.width, size.height, maxCoord);
-    drawDarkGrid(ctx, vp, gridStep);
-    drawWarpedGrid(ctx, vp, currentTransform, 'rgba(34, 211, 238, 0.14)', 5);
+    drawThemedGrid(ctx, vp, palette, gridStep);
+    drawWarpedGrid(ctx, vp, currentTransform, palette.warpedGrid, 5);
 
     [preset.p1, preset.p2].forEach((ev, idx) => {
       const [x1, y1] = worldToScreen(vp, -ev[0] * 12, -ev[1] * 12);
       const [x2, y2] = worldToScreen(vp, ev[0] * 12, ev[1] * 12);
       ctx.save();
-      ctx.strokeStyle = idx === 0 ? 'rgba(251, 191, 36, 0.3)' : 'rgba(167, 139, 250, 0.3)';
+      ctx.strokeStyle = idx === 0 ? palette.secondary : palette.primary;
+      ctx.globalAlpha = 0.4;
       ctx.setLineDash([5, 5]);
       ctx.lineWidth = 1.5;
       ctx.beginPath();
@@ -409,8 +431,8 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
       else ctx.lineTo(sx, sy);
     });
     ctx.closePath();
-    ctx.fillStyle = 'rgba(34, 211, 238, 0.16)';
-    ctx.strokeStyle = 'rgba(34, 211, 238, 0.78)';
+    ctx.fillStyle = palette.tertiaryFill;
+    ctx.strokeStyle = palette.tertiary;
     ctx.lineWidth = 2;
     ctx.fill();
     ctx.stroke();
@@ -420,12 +442,18 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
     const [sx, sy] = worldToScreen(vp, 1.4, 0.6);
     const [tx, ty] = worldToScreen(vp, testOut[0], testOut[1]);
 
-    drawArrow(ctx, ox, oy, sx, sy, 'rgba(148, 163, 184, 0.65)', 2.2, 'x', true);
-    drawArrow(ctx, ox, oy, tx, ty, '#34d399', 3.2, stage === 0 ? 'x' : `Stage ${stage}`, false, true);
-  }, [mode, size, preset, currentTransform, testOut, stage]);
+    drawArrow(ctx, ox, oy, sx, sy, palette.dashedRef, 2.2, undefined, true, false, palette);
+    drawArrow(ctx, ox, oy, tx, ty, palette.ok, 3.2, undefined, false, false, palette);
+
+    const placer = new CanvasLabelPlacer(ctx, vp, palette);
+    placer.addObstacle(ox, oy, 10);
+    placer.addVectorLabel('x', ox, oy, sx, sy, palette.textMuted);
+    placer.addVectorLabel(stage === 0 ? 'x' : `Stage ${stage}`, ox, oy, tx, ty, palette.ok);
+    placer.drawAll();
+  }, [mode, size, preset, currentTransform, testOut, stage, palette]);
 
   if (mode === 'hook' || mode === 'walkthrough' || mode === 'walkthrough2') {
-    return <GuidedDiagCanvas mode={mode} step={walkthroughStep} />;
+    return <GuidedDiagView mode={mode} step={walkthroughStep} />;
   }
 
   const runStepper = () => {
@@ -436,68 +464,60 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800/80 bg-board-850/90 p-5 shadow-xl">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-cyan-400">
-            Diagonalization Pipeline &amp; Fast Matrix Powers
-          </span>
-          <h3 className="text-base font-semibold text-white">
-            Watch <MathTex tex={String.raw`A^k = P D^k P^{-1}`} /> work in 3 geometric steps
-          </h3>
-        </div>
-        <button
-          type="button"
-          onClick={runStepper}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25"
-        >
-          <Play className="h-3.5 w-3.5" /> Animate 3 Steps
-        </button>
-      </div>
-
-      <div className="mb-4 flex flex-wrap gap-1.5">
-        {DIAG_PRESETS.map((p) => (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <DockedTelemetryBar
+        title={`Diagonalization Pipeline · Stage ${stage}`}
+        items={[
+          { label: 'out', value: `(${toFraction(testOut[0])}, ${toFraction(testOut[1])})`, tone: 'ok' },
+          { label: 'Power k', value: String(kPow), tone: 'secondary' },
+        ]}
+        rightSlot={
           <button
-            key={p.id}
             type="button"
-            onClick={() => setPreset(p)}
-            className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-              preset.id === p.id
-                ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                : 'border-slate-800 bg-slate-900/75 text-slate-300 hover:border-slate-600'
-            }`}
+            onClick={runStepper}
+            className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold"
+            style={{
+              backgroundColor: palette.primaryFill,
+              borderColor: palette.primary,
+              color: palette.primary,
+            }}
           >
-            {p.label}
+            <Play className="h-3 w-3" /> Animate 3 Steps
           </button>
-        ))}
-      </div>
+        }
+      />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="space-y-2.5 lg:col-span-6">
-          <div
-            ref={containerRef}
-            className="relative h-[360px] overflow-hidden rounded-xl border border-slate-800 bg-[#090d14]"
-          >
+      <div className="grid lg:grid-cols-12">
+        <div
+          className="border-b lg:col-span-6 lg:border-b-0 lg:border-r"
+          style={{ borderColor: palette.border }}
+        >
+          <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
             <canvas ref={canvasRef} className="block h-full w-full" />
-            <CanvasHUD
-              title={`Pipeline Stage ${stage}`}
-              items={[
-                { label: 'out', value: `(${formatNum(testOut[0], 2)}, ${formatNum(testOut[1], 2)})`, tone: 'emerald' },
-                { label: 'k', value: String(kPow), tone: 'amber' },
-              ]}
-            />
           </div>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          <div
+            className="grid grid-cols-2 gap-1.5 border-t p-2.5 sm:grid-cols-4"
+            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+          >
             {STAGES.map((s) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setStage(s.id)}
-                className={`rounded-lg border px-2 py-1.5 text-left text-[11px] font-medium transition ${
+                className="rounded-md border px-2 py-1.5 text-left text-[11px] font-semibold transition"
+                style={
                   stage === s.id
-                    ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-200'
-                    : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:text-slate-200'
-                }`}
+                    ? {
+                        backgroundColor: palette.primaryFill,
+                        borderColor: palette.primary,
+                        color: palette.primary,
+                      }
+                    : {
+                        backgroundColor: palette.surface,
+                        borderColor: palette.border,
+                        color: palette.textMuted,
+                      }
+                }
               >
                 {s.label}
               </button>
@@ -505,64 +525,107 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/55 p-4 lg:col-span-6">
+        <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-6">
           <div className="space-y-3">
-            <p className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-xs text-slate-300">
+            <div className="flex flex-wrap gap-1.5">
+              {DIAG_PRESETS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPreset(p)}
+                  className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  style={
+                    preset.id === p.id
+                      ? {
+                          backgroundColor: palette.primaryFill,
+                          borderColor: palette.primary,
+                          color: palette.primary,
+                        }
+                      : {
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.border,
+                          color: palette.textMuted,
+                        }
+                  }
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+
+            <p
+              className="rounded-lg border px-3 py-2 text-[11px]"
+              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border, color: palette.textMuted }}
+            >
               {preset.summary}
             </p>
 
-            <label className="block space-y-1 text-xs">
-              <div className="flex justify-between">
-                <span className="text-slate-300">
-                  Exponent <MathTex tex={String.raw`k`} />
-                </span>
-                <span className="font-mono font-bold text-amber-300">k = {kPow}</span>
-              </div>
-              <input
-                type="range"
-                min={1}
-                max={6}
-                step={1}
-                value={kPow}
-                onChange={(e) => setKPow(parseInt(e.target.value, 10))}
-                className="w-full"
-              />
-            </label>
+            {mode === 'sandbox' && (
+              <label className="block space-y-1">
+                <div className="flex justify-between" style={{ color: palette.textMuted }}>
+                  <span>
+                    Exponent <MathTex tex={String.raw`k`} />
+                  </span>
+                  <span className="font-mono font-bold" style={{ color: palette.secondary }}>
+                    k = {kPow}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={1}
+                  max={6}
+                  step={1}
+                  value={kPow}
+                  onChange={(e) => setKPow(parseInt(e.target.value, 10))}
+                  className="w-full"
+                />
+              </label>
+            )}
 
-            <div className="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-900/80 p-3 text-xs">
+            <div
+              className="overflow-x-auto rounded-lg border p-3"
+              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+            >
               <MathTex
                 block
-                tex={String.raw`A^{${kPow}} = \underbrace{\begin{bmatrix}${formatNum(P[0][0], 2)} & ${formatNum(P[0][1], 2)}\\${formatNum(P[1][0], 2)} & ${formatNum(P[1][1], 2)}\end{bmatrix}}_{P} \underbrace{\begin{bmatrix}${formatNum(Dk[0][0], 1)} & 0\\0 & ${formatNum(Dk[1][1], 1)}\end{bmatrix}}_{D^{${kPow}}} \underbrace{\begin{bmatrix}${formatNum(PInv[0][0], 2)} & ${formatNum(PInv[0][1], 2)}\\${formatNum(PInv[1][0], 2)} & ${formatNum(PInv[1][1], 2)}\end{bmatrix}}_{P^{-1}} = \begin{bmatrix}${formatNum(Ak[0][0], 1)} & ${formatNum(Ak[0][1], 1)}\\${formatNum(Ak[1][0], 1)} & ${formatNum(Ak[1][1], 1)}\end{bmatrix}`}
+                tex={String.raw`A^{${kPow}} = \underbrace{\begin{bmatrix}${toLatexFraction(P[0][0])} & ${toLatexFraction(P[0][1])}\\${toLatexFraction(P[1][0])} & ${toLatexFraction(P[1][1])}\end{bmatrix}}_{P} \underbrace{\begin{bmatrix}${toLatexFraction(Dk[0][0])} & 0\\0 & ${toLatexFraction(Dk[1][1])}\end{bmatrix}}_{D^{${kPow}}} \underbrace{\begin{bmatrix}${toLatexFraction(PInv[0][0])} & ${toLatexFraction(PInv[0][1])}\\${toLatexFraction(PInv[1][0])} & ${toLatexFraction(PInv[1][1])}\end{bmatrix}}_{P^{-1}} = \begin{bmatrix}${toLatexFraction(Ak[0][0])} & ${toLatexFraction(Ak[0][1])}\\${toLatexFraction(Ak[1][0])} & ${toLatexFraction(Ak[1][1])}\end{bmatrix}`}
               />
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-slate-950/50 p-2.5">
-              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-rose-300">
-                <input
-                  type="checkbox"
-                  checked={swapTrap}
-                  onChange={(e) => setSwapTrap(e.target.checked)}
-                  className="rounded border-slate-600 bg-slate-800 text-rose-400"
-                />
-                Trap Check: Swap columns of <MathTex tex={String.raw`P`} /> while keeping{' '}
-                <MathTex tex={String.raw`D`} /> fixed
-              </label>
-              {swapTrap && (
-                <div className="mt-2 text-xs text-rose-200">
-                  <MathTex
-                    block
-                    tex={String.raw`P_{\text{swap}} D P_{\text{swap}}^{-1} = \begin{bmatrix}${formatNum(swappedResult[0][0], 2)} & ${formatNum(swappedResult[0][1], 2)}\\${formatNum(swappedResult[1][0], 2)} & ${formatNum(swappedResult[1][1], 2)}\end{bmatrix} \neq A = \begin{bmatrix}${formatNum(A[0][0], 2)} & ${formatNum(A[0][1], 2)}\\${formatNum(A[1][0], 2)} & ${formatNum(A[1][1], 2)}\end{bmatrix}`}
+            {mode === 'sandbox' && (
+              <div
+                className="rounded-lg border p-2.5"
+                style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+              >
+                <label className="flex cursor-pointer items-center gap-2 font-medium" style={{ color: palette.err }}>
+                  <input
+                    type="checkbox"
+                    checked={swapTrap}
+                    onChange={(e) => setSwapTrap(e.target.checked)}
                   />
-                  <p className="text-[11px] text-rose-300/90">
-                    Column <MathTex tex={String.raw`j`} /> of <MathTex tex={String.raw`P`} /> MUST match eigenvalue{' '}
-                    <MathTex tex={String.raw`\lambda_j`} /> in <MathTex tex={String.raw`D`} />!
-                  </p>
-                </div>
-              )}
-            </div>
+                  Trap Check: Swap columns of <MathTex tex={String.raw`P`} /> while keeping{' '}
+                  <MathTex tex={String.raw`D`} /> fixed
+                </label>
+                {swapTrap && (
+                  <div className="mt-2" style={{ color: palette.err }}>
+                    <MathTex
+                      block
+                      tex={String.raw`P_{\text{swap}} D P_{\text{swap}}^{-1} = \begin{bmatrix}${toLatexFraction(swappedResult[0][0])} & ${toLatexFraction(swappedResult[0][1])}\\${toLatexFraction(swappedResult[1][0])} & ${toLatexFraction(swappedResult[1][1])}\end{bmatrix} \neq A = \begin{bmatrix}${toLatexFraction(A[0][0])} & ${toLatexFraction(A[0][1])}\\${toLatexFraction(A[1][0])} & ${toLatexFraction(A[1][1])}\end{bmatrix}`}
+                    />
+                    <p className="text-[11px]" style={{ color: palette.textMuted }}>
+                      Column <MathTex tex={String.raw`j`} /> of <MathTex tex={String.raw`P`} /> must match eigenvalue{' '}
+                      <MathTex tex={String.raw`\lambda_j`} /> in <MathTex tex={String.raw`D`} />.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center justify-between border-t border-slate-800 pt-2 text-[11px] text-slate-400">
+          <div
+            className="flex items-center justify-between border-t pt-2 text-[11px]"
+            style={{ borderColor: palette.border, color: palette.textMuted }}
+          >
             <span>Stage: {STAGES[stage].desc}</span>
             <button
               type="button"
@@ -571,7 +634,7 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
                 setKPow(2);
                 setSwapTrap(false);
               }}
-              className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-200"
+              className="inline-flex items-center gap-1"
             >
               <RotateCcw className="h-3 w-3" /> Reset
             </button>

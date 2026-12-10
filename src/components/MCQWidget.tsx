@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { CheckCircle2, HelpCircle, RotateCcw, Terminal, XCircle } from 'lucide-react';
 import { MCQOption, MCQQuestion } from '../types/curriculum';
+import { useSettings } from '../settings/settingsContext';
+import { cleanDisplayTag } from '../utils/citationUtils';
+import { recordMissedQuestion } from '../utils/missedQuestionsStore';
 import { RichMath } from './MathTex';
 
 interface MCQWidgetProps {
@@ -8,6 +11,8 @@ interface MCQWidgetProps {
   index: number;
   selectedOption?: MCQOption['label'] | null;
   onAnswer?: (label: MCQOption['label']) => void;
+  recordMissed?: boolean;
+  contextLabel?: string;
 }
 
 export const MCQWidget: React.FC<MCQWidgetProps> = ({
@@ -15,16 +20,24 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
   index,
   selectedOption,
   onAnswer,
+  recordMissed = true,
+  contextLabel,
 }) => {
   const [localSelected, setLocalSelected] = useState<MCQOption['label'] | null>(null);
   const [showHint, setShowHint] = useState(false);
   const [showSolution, setShowSolution] = useState(false);
+  const { settings } = useSettings();
 
   const selected = selectedOption !== undefined ? selectedOption : localSelected;
   const isAnswered = selected !== null;
   const isCorrect = selected === question.correct;
 
+  const displayTag = cleanDisplayTag(question.tag, settings.showTextbookRefs);
+
   const choose = (label: MCQOption['label']) => {
+    if (recordMissed && label !== question.correct) {
+      recordMissedQuestion(question, label, contextLabel);
+    }
     if (onAnswer) onAnswer(label);
     else setLocalSelected(label);
   };
@@ -36,24 +49,57 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-900/65 p-4 shadow-md">
+    <div
+      className="rounded-lg border p-4 sm:p-5"
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-xs font-bold text-cyan-300">
+          <span
+            className="rounded px-2 py-0.5 font-mono text-xs font-semibold"
+            style={{
+              backgroundColor: 'var(--accent-soft)',
+              color: 'var(--accent-text)',
+            }}
+          >
             Q{index + 1}
           </span>
-          {question.tag && (
-            <span className="rounded-full border border-violet-500/30 bg-violet-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-violet-300">
-              {question.tag}
+          {displayTag && (
+            <span
+              className="rounded border px-2 py-0.5 text-[11px] font-medium"
+              style={{
+                backgroundColor: 'var(--bg-page)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              {displayTag}
             </span>
           )}
-          {question.sourceRef && (
-            <span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-[10px] text-slate-400">
+          {settings.showTextbookRefs && question.sourceRef && (
+            <span
+              className="rounded border px-2 py-0.5 font-mono text-[10px]"
+              style={{
+                backgroundColor: 'var(--bg-page)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-muted)',
+              }}
+            >
               {question.sourceRef}
             </span>
           )}
           {question.isMatlab && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-300">
+            <span
+              className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-medium"
+              style={{
+                backgroundColor: 'var(--gold-soft)',
+                borderColor: 'var(--gold-border)',
+                color: 'var(--gold-text)',
+              }}
+            >
               <Terminal className="h-3 w-3" /> MATLAB
             </span>
           )}
@@ -63,7 +109,12 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
           <button
             type="button"
             onClick={() => setShowHint((h) => !h)}
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[11px] font-medium text-amber-300 hover:border-amber-400/50"
+            className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-medium transition"
+            style={{
+              backgroundColor: 'var(--bg-page)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--gold-text)',
+            }}
           >
             <HelpCircle className="h-3.5 w-3.5" />
             {showHint ? 'Hide Hint' : 'Hint'}
@@ -72,7 +123,12 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
             <button
               type="button"
               onClick={resetLocal}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2 py-1 text-[11px] text-slate-300 hover:text-white"
+              className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] transition"
+              style={{
+                backgroundColor: 'var(--bg-page)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
             >
               <RotateCcw className="h-3 w-3" /> Retry
             </button>
@@ -80,13 +136,22 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
         </div>
       </div>
 
-      <div className="mb-3 text-sm font-medium text-slate-100">
+      <div className="lesson-prose mb-3 font-medium" style={{ color: 'var(--text-primary)' }}>
         <RichMath text={question.prompt} />
       </div>
 
       {showHint && (
-        <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
-          <strong className="mr-1">Hint:</strong>
+        <div
+          className="lesson-prose mb-3 rounded-lg border px-4 py-2.5 text-xs"
+          style={{
+            backgroundColor: 'var(--gold-soft)',
+            borderColor: 'var(--gold-border)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <strong className="mr-1" style={{ color: 'var(--gold-text)' }}>
+            Hint:
+          </strong>
           <RichMath text={question.hint} inline />
         </div>
       )}
@@ -96,15 +161,47 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
           const isThisSelected = selected === opt.label;
           const isThisCorrect = opt.label === question.correct;
 
-          let btnStyle =
-            'border-slate-800 bg-slate-950/60 text-slate-300 hover:border-cyan-500/40 hover:bg-slate-900';
+          let rowStyle: React.CSSProperties = {
+            backgroundColor: 'var(--bg-page)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-secondary)',
+          };
+          let badgeStyle: React.CSSProperties = {
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--text-secondary)',
+          };
+
           if (isAnswered) {
             if (isThisCorrect) {
-              btnStyle = 'border-emerald-500/60 bg-emerald-500/15 text-emerald-100';
+              rowStyle = {
+                backgroundColor: 'var(--ok-soft)',
+                borderColor: 'var(--ok-border)',
+                color: 'var(--text-primary)',
+              };
+              badgeStyle = {
+                backgroundColor: 'var(--ok)',
+                borderColor: 'var(--ok)',
+                color: '#FFFFFF',
+              };
             } else if (isThisSelected && !isThisCorrect) {
-              btnStyle = 'border-rose-500/60 bg-rose-500/15 text-rose-100';
+              rowStyle = {
+                backgroundColor: 'var(--err-soft)',
+                borderColor: 'var(--err-border)',
+                color: 'var(--text-primary)',
+              };
+              badgeStyle = {
+                backgroundColor: 'var(--err)',
+                borderColor: 'var(--err)',
+                color: '#FFFFFF',
+              };
             } else {
-              btnStyle = 'border-slate-800/60 bg-slate-950/30 text-slate-500';
+              rowStyle = {
+                backgroundColor: 'var(--bg-page)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-muted)',
+                opacity: 0.72,
+              };
             }
           }
 
@@ -113,16 +210,12 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
               key={opt.label}
               type="button"
               onClick={() => choose(opt.label)}
-              className={`flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition ${btnStyle}`}
+              className="flex w-full items-center gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition hover:border-[var(--accent-border)]"
+              style={rowStyle}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${
-                  isAnswered && isThisCorrect
-                    ? 'border-emerald-400 bg-emerald-500/30 text-emerald-200'
-                    : isAnswered && isThisSelected
-                    ? 'border-rose-400 bg-rose-500/30 text-rose-200'
-                    : 'border-slate-700 bg-slate-900 text-slate-300'
-                }`}
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded border font-mono text-xs font-semibold"
+                style={badgeStyle}
               >
                 {opt.label}
               </span>
@@ -130,10 +223,10 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
                 <RichMath text={opt.text} />
               </div>
               {isAnswered && isThisCorrect && (
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--ok-text)' }} />
               )}
               {isAnswered && isThisSelected && !isThisCorrect && (
-                <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
+                <XCircle className="h-4 w-4 shrink-0" style={{ color: 'var(--err-text)' }} />
               )}
             </button>
           );
@@ -141,29 +234,48 @@ export const MCQWidget: React.FC<MCQWidgetProps> = ({
       </div>
 
       {isAnswered && (
-        <div className="mt-3 space-y-2 border-t border-slate-800 pt-3">
+        <div
+          className="mt-3 space-y-2 border-t pt-3"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span
-              className={`text-xs font-bold ${
-                isCorrect ? 'text-emerald-400' : 'text-rose-400'
-              }`}
+              className="text-xs font-semibold"
+              style={{ color: isCorrect ? 'var(--ok-text)' : 'var(--err-text)' }}
             >
               {isCorrect
-                ? '✓ Spot on!'
-                : `✗ Not quite — correct answer is (${question.correct}).`}
+                ? 'Correct.'
+                : `Not quite — correct answer is (${question.correct})${
+                    recordMissed ? ' · Added to Missed Questions' : ''
+                  }.`}
             </span>
             <button
               type="button"
               onClick={() => setShowSolution((s) => !s)}
-              className="rounded-lg border border-cyan-500/35 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/20"
+              className="rounded border px-3 py-1 text-xs font-medium transition"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                borderColor: 'var(--accent-border)',
+                color: 'var(--accent-text)',
+              }}
             >
-              {showSolution ? 'Hide Step-by-Step Solution' : 'Show Step-by-Step Solution'}
+              {showSolution ? 'Hide Solution' : 'Show Solution'}
             </button>
           </div>
 
           {(showSolution || !isCorrect) && (
-            <div className="rounded-lg border border-slate-800 bg-slate-950/80 p-3 text-xs text-slate-300">
-              <div className="mb-1 text-[11px] font-bold uppercase tracking-wider text-cyan-400">
+            <div
+              className="lesson-prose rounded-lg border p-3.5 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-page)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <div
+                className="mb-1 text-[11px] font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--accent-text)' }}
+              >
                 Step-by-Step Solution
               </div>
               <RichMath text={question.solution} />

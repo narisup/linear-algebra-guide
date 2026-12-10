@@ -1,7 +1,6 @@
-import React from 'react';
-import { BookOpen, Check, Compass, FlaskConical, ListOrdered, PenTool, Sparkles } from 'lucide-react';
-import { AccentColor } from '../types/curriculum';
-import { UNIT_ACCENTS } from '../utils/accentStyles';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ListOrdered } from 'lucide-react';
+import { AccentColor, LectureFlowType } from '../types/curriculum';
 
 export type LectureStageIndex = 0 | 1 | 2 | 3 | 4;
 
@@ -9,83 +8,146 @@ interface StageProgressBarProps {
   activeStage: LectureStageIndex;
   visitedStages: Set<number>;
   showAllStages: boolean;
+  flowType?: LectureFlowType;
   accent: AccentColor;
   onSelectStage: (stage: LectureStageIndex) => void;
   onToggleShowAll: () => void;
 }
 
-const STAGE_META = [
-  { idx: 0 as LectureStageIndex, short: '1. The Hook', sub: 'Intuition', icon: Compass },
-  { idx: 1 as LectureStageIndex, short: '2. Theory', sub: 'Defs & Radar', icon: BookOpen },
-  { idx: 2 as LectureStageIndex, short: '3. Example #1', sub: 'Foundational', icon: PenTool },
-  { idx: 3 as LectureStageIndex, short: '4. Example #2', sub: 'Midterm Level', icon: Sparkles },
-  { idx: 4 as LectureStageIndex, short: '5. Lab & Quiz', sub: 'Sandbox & MCQs', icon: FlaskConical },
+const UNIFIED_STAGE_LABELS = [
+  '1. Intro',
+  '2. Concepts',
+  '3. Example 1',
+  '4. Example 2 & Traps',
+  '5. Lab & Practice',
 ];
 
 export const StageProgressBar: React.FC<StageProgressBarProps> = ({
   activeStage,
   visitedStages,
   showAllStages,
-  accent,
   onSelectStage,
   onToggleShowAll,
 }) => {
-  const acc = UNIT_ACCENTS[accent];
+  const listRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const [indicator, setIndicator] = useState<{ left: number; width: number; ready: boolean }>({
+    left: 0,
+    width: 0,
+    ready: false,
+  });
+
+  const syncIndicator = useCallback(() => {
+    const activeBtn = tabRefs.current[activeStage];
+    if (!activeBtn) return;
+    setIndicator((prev) => {
+      const nextLeft = activeBtn.offsetLeft;
+      const nextWidth = activeBtn.offsetWidth;
+      if (prev.ready && prev.left === nextLeft && prev.width === nextWidth) {
+        return prev;
+      }
+      return { left: nextLeft, width: nextWidth, ready: true };
+    });
+  }, [activeStage]);
+
+  useLayoutEffect(() => {
+    syncIndicator();
+  }, [syncIndicator, showAllStages]);
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => syncIndicator());
+    ro.observe(el);
+    window.addEventListener('resize', syncIndicator);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', syncIndicator);
+    };
+  }, [syncIndicator]);
 
   return (
-    <div className="sticky top-0 z-20 rounded-2xl border border-slate-800/80 bg-[#080c13]/92 px-3 py-2.5 shadow-xl backdrop-blur-md">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="grid flex-1 grid-cols-2 gap-1.5 sm:grid-cols-5">
-          {STAGE_META.map((s) => {
-            const Icon = s.icon;
-            const isActive = !showAllStages && activeStage === s.idx;
-            const isVisited = visitedStages.has(s.idx) && !isActive;
+    <div
+      className="sticky -top-px z-30 -mx-4 border-b bg-[var(--bg-page)] px-4 pt-px sm:-mx-6 sm:px-6"
+      style={{
+        borderColor: 'var(--border-subtle)',
+      }}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div
+          ref={listRef}
+          className="relative flex flex-1 items-center gap-1 overflow-x-auto"
+          role="tablist"
+          aria-label="Lesson stages"
+        >
+          {UNIFIED_STAGE_LABELS.map((label, idx) => {
+            const stageIdx = idx as LectureStageIndex;
+            const isActive = !showAllStages && activeStage === stageIdx;
+            const isVisited = visitedStages.has(stageIdx) && !isActive;
 
             return (
               <button
-                key={s.idx}
+                key={stageIdx}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
                 type="button"
-                onClick={() => onSelectStage(s.idx)}
-                className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition ${
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => onSelectStage(stageIdx)}
+                className="shrink-0 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-xs font-medium transition-colors"
+                style={
                   isActive
-                    ? acc.activeStage
-                    : isVisited
-                    ? 'border-slate-800 bg-slate-900/75 text-slate-200 hover:border-slate-700'
-                    : 'border-slate-800/60 bg-slate-900/35 text-slate-400 hover:border-slate-700 hover:text-slate-200'
-                }`}
+                    ? {
+                        color: 'var(--text-primary)',
+                        fontWeight: 600,
+                      }
+                    : {
+                        color: isVisited ? 'var(--text-secondary)' : 'var(--text-muted)',
+                      }
+                }
               >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border ${
-                    isActive
-                      ? 'border-current bg-white/10'
-                      : isVisited
-                      ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                      : 'border-slate-800 bg-slate-950 text-slate-400'
-                  }`}
-                >
-                  {isVisited ? <Check className="h-3.5 w-3.5" /> : <Icon className="h-3.5 w-3.5" />}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-[11px] font-bold leading-tight">{s.short}</div>
-                  <div className="hidden truncate text-[10px] opacity-70 xl:block">{s.sub}</div>
-                </div>
+                {label}
               </button>
             );
           })}
+
+          {/* Gliding maroon underline indicator */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full"
+            style={{
+              backgroundColor: 'var(--accent)',
+              width: `${indicator.width}px`,
+              transform: `translateX(${indicator.left}px)`,
+              opacity: !showAllStages && indicator.ready ? 1 : 0,
+              transition:
+                'transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease',
+            }}
+          />
         </div>
 
         <button
           type="button"
           onClick={onToggleShowAll}
-          title="Switch between focused 5-stage view and full-page scroll view"
-          className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-[11px] font-semibold transition ${
+          title="Switch between staged view and full-page view"
+          className="my-1.5 inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] font-medium transition"
+          style={
             showAllStages
-              ? acc.activePill
-              : 'border-slate-800 bg-slate-900/80 text-slate-300 hover:border-slate-600 hover:text-white'
-          }`}
+              ? {
+                  borderColor: 'var(--accent)',
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent-text)',
+                }
+              : {
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                }
+          }
         >
           <ListOrdered className="h-3.5 w-3.5" />
-          <span>{showAllStages ? 'Guided Mode' : 'View All'}</span>
+          <span>{showAllStages ? 'Guided Mode' : 'Full Page'}</span>
         </button>
       </div>
     </div>

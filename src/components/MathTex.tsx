@@ -1,5 +1,7 @@
 import React, { useMemo } from 'react';
 import katex from 'katex';
+import { useSettings } from '../settings/settingsContext';
+import { stripTextbookCitations } from '../utils/citationUtils';
 
 interface MathTexProps {
   tex: string;
@@ -19,7 +21,7 @@ export const MathTex: React.FC<MathTexProps> = ({ tex, block = false, className 
   if (block) {
     return (
       <div
-        className={`my-1 overflow-x-auto text-slate-100 ${className}`}
+        className={`math-scroll my-1 overflow-x-auto ${className}`}
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );
@@ -37,7 +39,8 @@ type InlineToken =
   | { type: 'text'; value: string }
   | { type: 'inlineMath'; value: string }
   | { type: 'code'; value: string }
-  | { type: 'bold'; value: string };
+  | { type: 'bold'; value: string }
+  | { type: 'italic'; value: string };
 
 type BlockSegment =
   | { type: 'displayMath'; value: string }
@@ -136,6 +139,43 @@ function tokenizeInline(input: string): InlineToken[] {
       }
     }
 
+    if (
+      input[i] === '*' &&
+      input[i + 1] !== '*' &&
+      input[i + 1] !== ' ' &&
+      input[i + 1] !== undefined
+    ) {
+      let end = i + 1;
+      let found = -1;
+      while (end < n) {
+        if (input[end] === '\\') {
+          end += 2;
+          continue;
+        }
+        if (input[end] === '$') {
+          let mEnd = end + 1;
+          while (mEnd < n && input[mEnd] !== '$') {
+            if (input[mEnd] === '\\') mEnd += 2;
+            else mEnd += 1;
+          }
+          if (mEnd < n) {
+            end = mEnd + 1;
+            continue;
+          }
+        }
+        if (input[end] === '*' && input[end - 1] !== ' ') {
+          found = end;
+          break;
+        }
+        end += 1;
+      }
+      if (found !== -1 && found > i + 1) {
+        tokens.push({ type: 'italic', value: input.slice(i + 1, found) });
+        i = found + 1;
+        continue;
+      }
+    }
+
     pushText(input[i]);
     i += 1;
   }
@@ -150,10 +190,15 @@ interface RichMathProps {
 }
 
 export const RichMath: React.FC<RichMathProps> = ({ text, className = '', inline = false }) => {
-  const segments = useMemo(() => splitDisplayMath(text), [text]);
+  const { settings } = useSettings();
+  const effectiveText = useMemo(
+    () => stripTextbookCitations(text, settings.showTextbookRefs),
+    [text, settings.showTextbookRefs]
+  );
+  const segments = useMemo(() => splitDisplayMath(effectiveText), [effectiveText]);
 
   if (inline) {
-    const tokens = tokenizeInline(text);
+    const tokens = tokenizeInline(effectiveText);
     return (
       <span className={`leading-relaxed ${className}`}>
         {tokens.map((tok, tIdx) => (
@@ -170,7 +215,8 @@ export const RichMath: React.FC<RichMathProps> = ({ text, className = '', inline
           return (
             <div
               key={sIdx}
-              className="rounded-xl border border-slate-800/80 bg-slate-900/80 px-5 py-3.5 text-slate-100"
+              className="math-scroll my-1.5 py-1.5 text-center"
+              style={{ color: 'var(--text-primary)' }}
             >
               <MathTex tex={seg.value} block />
             </div>
@@ -215,15 +261,28 @@ const InlineTokenView: React.FC<{ token: InlineToken }> = ({ token }) => {
       return <MathTex tex={token.value} />;
     case 'code':
       return (
-        <code className="mx-0.5 rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[0.88em] text-cyan-300 ring-1 ring-slate-700/80">
+        <code
+          className="mx-0.5 rounded border px-1.5 py-0.5 font-mono text-[0.88em]"
+          style={{
+            backgroundColor: 'var(--bg-elevated)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--accent-text)',
+          }}
+        >
           {token.value}
         </code>
       );
     case 'bold':
       return (
-        <strong className="font-semibold text-white">
+        <strong className="font-semibold" style={{ color: 'var(--text-primary)' }}>
           <RichInlineOnly text={token.value} />
         </strong>
+      );
+    case 'italic':
+      return (
+        <em className="italic">
+          <RichInlineOnly text={token.value} />
+        </em>
       );
     default:
       return <>{token.value}</>;
@@ -236,11 +295,30 @@ const RichInlineOnly: React.FC<{ text: string }> = ({ text }) => {
     <>
       {tokens.map((tok, idx) => {
         if (tok.type === 'inlineMath') return <MathTex key={idx} tex={tok.value} />;
+        if (tok.type === 'italic') {
+          return (
+            <em key={idx} className="italic">
+              {tok.value}
+            </em>
+          );
+        }
+        if (tok.type === 'bold') {
+          return (
+            <strong key={idx} className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+              {tok.value}
+            </strong>
+          );
+        }
         if (tok.type === 'code') {
           return (
             <code
               key={idx}
-              className="mx-0.5 rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[0.88em] text-cyan-300 ring-1 ring-slate-700/80"
+              className="mx-0.5 rounded border px-1.5 py-0.5 font-mono text-[0.88em]"
+              style={{
+                backgroundColor: 'var(--bg-elevated)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--accent-text)',
+              }}
             >
               {tok.value}
             </code>

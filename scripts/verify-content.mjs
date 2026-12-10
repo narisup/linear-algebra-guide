@@ -46,27 +46,29 @@ const files = walkFiles(SRC_DIR);
 const errors = [];
 let formulaCount = 0;
 
-// 1. Strict Course Scope Checks
-const bannedSpanRe = /spanning\s*set|\bspan\s*\(|\bspanned\b|\bspanning\b/i;
-const unit4Files = new Set([
-  path.join(SRC_DIR, 'data', 'unit4.ts'),
-  path.join(SRC_DIR, 'visualizers', 'AxiomTesterVisualizer.tsx'),
-  path.join(SRC_DIR, 'visualizers', 'SubspaceSandboxVisualizer.tsx'),
-]);
-const bannedLinIndepRe = /linear(ly)?\s+independ/i;
+// 1. Strict Final Exam Scope Checks (No Cramer's Rule, No QR Decomposition / §6.3 Ex. 9, No Unscheduled Topics)
+const bannedFinalTopicsRe =
+  /\bcramer(?:'|’)?s?\s+rule|\bcramer\b|\bqr[\s-]+(?:decomposition|factorization)|legendre\s+polynomial|change\s+of\s+basis|least[\s-]+squares/i;
+const dataDirPrefix = path.join(SRC_DIR, 'data') + path.sep;
 
 for (const file of files) {
   const rel = path.relative(ROOT, file);
   const content = fs.readFileSync(file, 'utf8');
-  const lines = content.split(/\r?\n/);
-  lines.forEach((line, i) => {
-    if (bannedSpanRe.test(line)) {
-      errors.push(`[SCOPE VIOLATION - SPANNING] ${rel}:${i + 1} -> ${line.trim()}`);
-    }
-    if (unit4Files.has(file) && bannedLinIndepRe.test(line)) {
-      errors.push(`[SCOPE VIOLATION - UNIT 4 LIN INDEP] ${rel}:${i + 1} -> ${line.trim()}`);
-    }
-  });
+  if (file.startsWith(dataDirPrefix)) {
+    const lines = content.split(/\r?\n/);
+    lines.forEach((line, i) => {
+      if (bannedFinalTopicsRe.test(line)) {
+        errors.push(`[SCOPE VIOLATION - EXCLUDED FINAL TOPIC] ${rel}:${i + 1} -> ${line.trim()}`);
+      }
+    });
+  }
+}
+
+// Ensure §6.3 Gram-Schmidt lecture in unitPost1.ts & exam banks never mention Example 9
+const gsCode = fs.readFileSync(path.join(SRC_DIR, 'data', 'unitPost1.ts'), 'utf8');
+const gsLecMatch = gsCode.match(/id:\s*'lec-post-4'[\s\S]*/);
+if (gsLecMatch && /\bExample\s*9\b/i.test(gsLecMatch[0])) {
+  errors.push('[SCOPE VIOLATION - §6.3 EXAMPLE 9] unitPost1.ts lec-post-4 must omit Example 9.');
 }
 
 // 2. Sidebar checkbox check
@@ -75,12 +77,16 @@ if (/type=["']checkbox["']|CheckSquare/.test(sidebarCode)) {
   errors.push('[UI CHECK] Sidebar.tsx must NOT contain checkboxes.');
 }
 
-// 3. Unit accent alignment check (Unit 1=cyan, Unit 2=violet, Unit 3=emerald, Unit 4=amber)
+// 3. Unit accent alignment check
 const expectedAccents = [
+  ['unit1SystemsMatrices.ts', 'amber'],
+  ['unit2Determinants.ts', 'amber'],
   ['unit1.ts', 'cyan'],
   ['unit2.ts', 'violet'],
   ['unit3.ts', 'emerald'],
   ['unit4.ts', 'amber'],
+  ['unitPost1.ts', 'rose'],
+  ['unitPost2.ts', 'rose'],
 ];
 for (const [uf, acc] of expectedAccents) {
   const code = fs.readFileSync(path.join(SRC_DIR, 'data', uf), 'utf8');
@@ -100,14 +106,9 @@ const directLatexProps = new Set([
   'setDesc',
 ]);
 const plainTextProps = new Set([
-  'title',
   'heading',
   'badge',
-  'trapTitle',
   'visualCue',
-  'bigIdea',
-  'visualCaption',
-  'takeaway',
 ]);
 
 function validateStringNode(rel, line, propName, str) {
@@ -141,9 +142,12 @@ function validateStringNode(rel, line, propName, str) {
     errors.push(`[UNRENDERED $ IN PLAIN FIELD] ${rel}:${line} (${propName}) -> "${str.slice(0, 100)}"`);
   }
 
-  // Validate $...$ and $$...$$ inside RichMath prose fields
+  // Validate $...$ and $$...$$ inside RichMath prose fields, plus raw LaTeX outside math in data files
+  const isDataFile = rel.replace(/\\/g, '/').startsWith('src/data/');
+  const proseChunks = [];
   if (str.includes('$')) {
     let i = 0;
+    let proseStart = 0;
     while (i < str.length) {
       if (str[i] === '\\' && str[i + 1] === '$') {
         i += 2;
@@ -153,8 +157,10 @@ function validateStringNode(rel, line, propName, str) {
         const end = str.indexOf('$$', i + 2);
         if (end === -1) {
           errors.push(`[UNCLOSED $$] ${rel}:${line} near "${str.slice(i, i + 50)}"`);
+          proseStart = str.length;
           break;
         }
+        if (i > proseStart) proseChunks.push(str.slice(proseStart, i));
         const expr = str.slice(i + 2, end).trim();
         formulaCount++;
         try {
@@ -167,6 +173,7 @@ function validateStringNode(rel, line, propName, str) {
           errors.push(`[UNESCAPED TOKEN IN $$] ${rel}:${line}: [${stray.join(', ')}] in "$$${expr}$$"`);
         }
         i = end + 2;
+        proseStart = i;
         continue;
       }
       if (str[i] === '$') {
@@ -185,9 +192,15 @@ function validateStringNode(rel, line, propName, str) {
         }
         if (found === -1) {
           errors.push(`[UNCLOSED $] ${rel}:${line} near "${str.slice(i, i + 50)}"`);
+          proseStart = str.length;
           break;
         }
-        const expr = str.slice(i + 1, found).trim();
+        if (i > proseStart) proseChunks.push(str.slice(proseStart, i));
+        const rawExpr = str.slice(i + 1, found);
+        if (rawExpr.includes('\n')) {
+          errors.push(`[MULTILINE INLINE $] ${rel}:${line} near "${rawExpr.slice(0, 60)}"`);
+        }
+        const expr = rawExpr.trim();
         formulaCount++;
         try {
           katex.renderToString(expr, { displayMode: false, throwOnError: true, strict: 'ignore' });
@@ -199,9 +212,24 @@ function validateStringNode(rel, line, propName, str) {
           errors.push(`[UNESCAPED TOKEN IN $] ${rel}:${line}: [${stray.join(', ')}] in "$${expr}$"`);
         }
         i = found + 1;
+        proseStart = i;
         continue;
       }
       i++;
+    }
+    if (proseStart < str.length) proseChunks.push(str.slice(proseStart));
+  } else if (isDataFile) {
+    proseChunks.push(str);
+  }
+
+  if (isDataFile) {
+    for (const chunk of proseChunks) {
+      const rawCmdMatch = chunk.match(/\\(cos|sin|tan)\b/);
+      if (rawCmdMatch) {
+        errors.push(
+          `[RAW LATEX OUTSIDE MATH] ${rel}:${line} (${propName || '-'}): "\\${rawCmdMatch[1]}" outside $...$ in "${chunk.trim().slice(0, 80)}"`
+        );
+      }
     }
   }
 }
@@ -271,8 +299,46 @@ for (const file of files) {
   visit(sf);
 }
 
-// 5. Verify 5-Stage Guided Lecture structure across all 4 unit files
-const unitDataFiles = ['unit1.ts', 'unit2.ts', 'unit3.ts', 'unit4.ts'];
+// 5. Verify 5-Stage Guided Lecture structure, 3-Flow assignment, Pinned Formulas & Zero-Prerequisite Flow C checks
+const expectedFlows = {
+  'lec-1-1': 'rules-first',
+  'lec-1-2': 'rules-first',
+  'lec-1-3': 'rules-first',
+  'lec-1-4': 'rules-first',
+  'lec-1-5': 'rules-first',
+  'lec-1-6': 'rules-first',
+  'lec-2-1': 'rules-first',
+  'lec-2-2': 'rules-first',
+  'lec-2-3': 'rules-first',
+  'lec-14-15': 'rules-first',
+  'lec-16': 'rules-first',
+  'lec-17-18': 'rules-first',
+  'lec-19-20': 'rules-first',
+  'lec-21-22': 'rules-first',
+  'lec-23': 'rules-first',
+  'lec-24': 'rules-first',
+  'lec-25': 'rules-first',
+  'lec-26': 'rules-first',
+  'lec-27': 'rules-first',
+  'lec-post-1': 'rules-first',
+  'lec-post-2': 'rules-first',
+  'lec-post-3': 'rules-first',
+  'lec-post-4': 'rules-first',
+  'lec-post-5': 'rules-first',
+  'lec-post-6': 'rules-first',
+  'lec-post-7': 'rules-first',
+};
+const seenFlows = {};
+const unitDataFiles = [
+  'unit1SystemsMatrices.ts',
+  'unit2Determinants.ts',
+  'unit1.ts',
+  'unit2.ts',
+  'unit3.ts',
+  'unit4.ts',
+  'unitPost1.ts',
+  'unitPost2.ts',
+];
 let lectureCount = 0;
 let quickRecallCount = 0;
 let summaryMcqCount = 0;
@@ -284,19 +350,29 @@ for (const uf of unitDataFiles) {
   const stage4Matches = [...code.matchAll(/\bstage4Walkthrough2:\s*\{/g)].length;
   const stage5Matches = [...code.matchAll(/\bstage5Lab:\s*\{/g)].length;
   const qrBlockMatches = [...code.matchAll(/\bquickRecall:\s*\[/g)].length;
+  const qfBlockMatches = [...code.matchAll(/\bquickFormulas:\s*\[/g)].length;
+  const aiPromptsMatches = [...code.matchAll(/\baiStarterPrompts:\s*\[/g)].length;
   if (
     stage1Matches === 0 ||
     stage1Matches !== stage2Matches ||
     stage1Matches !== stage3Matches ||
     stage1Matches !== stage4Matches ||
     stage1Matches !== stage5Matches ||
-    stage1Matches !== qrBlockMatches
+    stage1Matches !== qrBlockMatches ||
+    stage1Matches !== qfBlockMatches ||
+    stage1Matches !== aiPromptsMatches
   ) {
     errors.push(
-      `[STRUCTURE MISMATCH] ${uf}: stage1=${stage1Matches}, stage2=${stage2Matches}, stage3=${stage3Matches}, stage4=${stage4Matches}, stage5=${stage5Matches}, quickRecall=${qrBlockMatches}`
+      `[STRUCTURE MISMATCH] ${uf}: stage1=${stage1Matches}, stage2=${stage2Matches}, stage3=${stage3Matches}, stage4=${stage4Matches}, stage5=${stage5Matches}, quickRecall=${qrBlockMatches}, quickFormulas=${qfBlockMatches}, aiStarterPrompts=${aiPromptsMatches}`
     );
   }
   lectureCount += stage1Matches;
+
+  const lecFlowRegex = /id:\s*'(lec-[^']+)'[\s\S]*?flowType:\s*'(rules-first|visual-discovery|concrete-discovery)'/g;
+  let fm;
+  while ((fm = lecFlowRegex.exec(code)) !== null) {
+    seenFlows[fm[1]] = fm[2];
+  }
 
   const summarySplit = code.split(/\bsummary:\s*\{/);
   if (summarySplit.length === 2) {
@@ -306,19 +382,118 @@ for (const uf of unitDataFiles) {
     errors.push(`[SUMMARY CHECK] ${uf} missing summary block.`);
   }
 }
-if (lectureCount !== 10) {
-  errors.push(`[LECTURE COUNT] Expected 10 lectures across Units 1-4, found ${lectureCount}`);
+for (const [lecId, expFlow] of Object.entries(expectedFlows)) {
+  if (seenFlows[lecId] !== expFlow) {
+    errors.push(`[FLOW MISMATCH] ${lecId}: expected '${expFlow}', got '${seenFlows[lecId] || 'MISSING'}'`);
+  }
+}
+if (lectureCount !== 26) {
+  errors.push(`[LECTURE COUNT] Expected 26 lectures across Units 1–6 & Special Topics, found ${lectureCount}`);
 }
 
-// 6. Verify Midterm question count (15) & sourceRef
+const lectureViewCode = fs.readFileSync(path.join(SRC_DIR, 'components', 'LectureView.tsx'), 'utf8');
+const pinnedCardMounts = [...lectureViewCode.matchAll(/<PinnedFormulasCard\b/g)].length;
+if (pinnedCardMounts !== 3) {
+  errors.push(`[PINNED FORMULAS] Expected 3 <PinnedFormulasCard mounts in LectureView.tsx (Stages 3, 4, 5), found ${pinnedCardMounts}`);
+}
+
+const flowCLecPattern = /id:\s*'(lec-1-1|lec-14-15|lec-17-18|lec-21-22|lec-post-7)'[\s\S]*?stage3Walkthrough1:\s*\{([\s\S]*?)\n\s{6}\},\s*\n\s{6}(?:stage2Theory|stage4Walkthrough2):/g;
+for (const uf of ['unit1SystemsMatrices.ts', 'unit1.ts', 'unit2.ts', 'unitPost2.ts']) {
+  const code = fs.readFileSync(path.join(SRC_DIR, 'data', uf), 'utf8');
+  let cm;
+  while ((cm = flowCLecPattern.exec(code)) !== null) {
+    const [, lecId, w1Block] = cm;
+    for (const forbidden of ['Theorem 1.2.', 'Theorem 5.', 'Theorem 10.14.', 'Formula (10)', '\\operatorname{Arg}']) {
+      if (w1Block.includes(forbidden)) {
+        errors.push(`[PREREQUISITE LEAK] ${lecId} stage3Walkthrough1 references '${forbidden}' before formal theory stage.`);
+      }
+    }
+  }
+}
+
+// 6. Verify Final Exam & Midterm banks + sourceRef
 const midtermCode = fs.readFileSync(path.join(SRC_DIR, 'data', 'midterm.ts'), 'utf8');
 const mtIds = [...midtermCode.matchAll(/id:\s*'(mt-\d+)'/g)].map((x) => x[1]);
 const mtSourceRefs = [...midtermCode.matchAll(/\bsourceRef:\s*'/g)].length;
-if (mtIds.length !== 15) {
-  errors.push(`[MIDTERM COUNT] Expected 15 midterm questions, found ${mtIds.length}`);
+if (mtIds.length !== 15 || mtSourceRefs !== 15) {
+  errors.push(`[MIDTERM COUNT] Expected 15 midterm questions with sourceRef, found ${mtIds.length}/${mtSourceRefs}`);
 }
-if (mtSourceRefs !== 15) {
-  errors.push(`[MIDTERM SOURCEREF] Expected 15 sourceRef entries, found ${mtSourceRefs}`);
+
+const finalCode = fs.readFileSync(path.join(SRC_DIR, 'data', 'finalExamBank.ts'), 'utf8');
+const finNewIds = [...finalCode.matchAll(/id:\s*'(fin-b[13]-\d+)'/g)].map((x) => x[1]);
+const finNewSourceRefs = [...finalCode.matchAll(/\bsourceRef:\s*'/g)].length;
+if (finNewIds.length !== 21 || finNewSourceRefs !== 21) {
+  errors.push(`[FINAL BANK COUNT] Expected 21 new Block 1+3 questions (+ 9 Block 2 = 30 total), found ${finNewIds.length}/${finNewSourceRefs}`);
+}
+
+// 7. Pass 2 Editorial & Architecture Hygiene Checks
+const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+if (!/<title>Linear Algebra — Interactive Guide<\/title>/.test(indexHtml)) {
+  errors.push('[PASS 2 BRANDING] index.html <title> must be "Linear Algebra — Interactive Guide".');
+}
+
+const geminiCode = fs.readFileSync(path.join(SRC_DIR, 'services', 'geminiService.ts'), 'utf8');
+if (
+  !geminiCode.includes("'gemini-3.5-flash-lite'") ||
+  geminiCode.includes('gemini-3.8-flash') ||
+  geminiCode.includes('gemini-2.5-flash')
+) {
+  errors.push('[PASS 2 GEMINI] geminiService.ts must use gemini-3.5-flash-lite and remove old model defaults.');
+}
+
+const curriculumCode = fs.readFileSync(path.join(SRC_DIR, 'data', 'curriculum.ts'), 'utf8');
+if (
+  !curriculumCode.includes('UNIT_1_MATRICES') ||
+  !curriculumCode.includes('UNIT_2_DETERMINANTS') ||
+  curriculumCode.includes('unitPre1')
+) {
+  errors.push('[PASS 2 CURRICULUM] curriculum.ts must wire UNIT_1_MATRICES & UNIT_2_DETERMINANTS without unitPre1.');
+}
+
+const bannedJargonRe =
+  /Math 1ZC3|McMaster|Term Test|Test #2|Midterm 2|Syllabus\s*§|Authentic Exam|Exam Q\d+|Exam Problem|Battle Plan|CRITICAL EXAM|\bFATAL\b|✨|🔥/u;
+for (const file of files) {
+  const rel = path.relative(ROOT, file);
+  if (rel.endsWith('citationUtils.ts')) continue;
+  const lines = fs.readFileSync(file, 'utf8').split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    if (bannedJargonRe.test(line)) {
+      errors.push(`[PASS 2 JARGON HYGIENE] ${rel}:${idx + 1} contains banned course/hype jargon -> ${line.trim()}`);
+    }
+  });
+}
+
+const chromeFiles = [
+  'src/App.tsx',
+  'src/components/Sidebar.tsx',
+  'src/components/HomeView.tsx',
+  'src/components/SettingsModal.tsx',
+  'src/components/StageProgressBar.tsx',
+  'src/components/LectureView.tsx',
+  'src/components/UnitSummaryView.tsx',
+  'src/components/PracticeQuizView.tsx',
+  'src/components/MissedQuestionsView.tsx',
+  'src/components/FormulaSheetDrawer.tsx',
+  'src/components/AskProfDrawer.tsx',
+  'src/components/FormalTheoryPanel.tsx',
+  'src/components/WhiteboardWalkthrough.tsx',
+  'src/components/LabChallengesPanel.tsx',
+  'src/components/PinnedFormulasCard.tsx',
+  'src/components/MCQWidget.tsx',
+];
+const bannedChromeRe = /Math 1ZC3|Final Exam Whiteboard|Midterm 2|Block [123]\b|✨|🔥/u;
+for (const relChrome of chromeFiles) {
+  const full = path.join(ROOT, relChrome);
+  if (!fs.existsSync(full)) {
+    errors.push(`[PASS 1 MISSING FILE] Expected ${relChrome} to exist.`);
+    continue;
+  }
+  const lines = fs.readFileSync(full, 'utf8').split(/\r?\n/);
+  lines.forEach((line, idx) => {
+    if (bannedChromeRe.test(line)) {
+      errors.push(`[PASS 1 UI HYGIENE] ${relChrome}:${idx + 1} contains banned course/emoji chrome -> ${line.trim()}`);
+    }
+  });
 }
 
 if (errors.length > 0) {
@@ -328,5 +503,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `VERIFICATION PASSED! AST-checked ${files.length} source files, ${lectureCount} 5-stage lectures, ${formulaCount} KaTeX expressions, ${quickRecallCount} quick-recall MCQs, ${summaryMcqCount} unit summary MCQs, ${mtIds.length} midterm questions, 0 LaTeX escape/parse errors, 0 scope violations.`
+  `VERIFICATION PASSED! AST-checked ${files.length} source files, ${lectureCount} 5-stage lectures, ${formulaCount} KaTeX expressions, ${quickRecallCount} quick-recall MCQs, ${summaryMcqCount} summary MCQs, ${finNewIds.length + 9} final exam simulator questions, 0 LaTeX escape/parse errors, 0 scope violations.`
 );

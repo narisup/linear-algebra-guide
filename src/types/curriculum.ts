@@ -1,6 +1,16 @@
-export type AccentColor = 'cyan' | 'emerald' | 'amber' | 'rose' | 'violet';
+export type AccentColor = 'cyan' | 'emerald' | 'amber' | 'rose' | 'violet' | 'indigo';
+
+export type ExamBlockId = 'block-1' | 'block-2' | 'block-3';
+
+export type LectureFlowType = 'rules-first' | 'visual-discovery' | 'concrete-discovery';
 
 export type VisualizerId =
+  | 'linear-systems'
+  | 'matrix-arithmetic'
+  | 'matrix-inverses'
+  | 'elementary-matrices'
+  | 'special-matrices'
+  | 'cofactor-expansion'
   | 'eigen'
   | 'diagonalization'
   | 'markov'
@@ -10,12 +20,26 @@ export type VisualizerId =
   | 'projection'
   | 'cross-product-3d'
   | 'axiom-tester'
-  | 'subspace-sandbox';
+  | 'subspace-sandbox'
+  | 'row-reduction'
+  | 'determinant-scaling'
+  | 'span-independence-3d'
+  | 'basis-coordinates'
+  | 'gram-schmidt'
+  | 'fundamental-spaces'
+  | 'hill-cipher';
 
 export interface VisualizerGuidedProps {
-  mode?: 'hook' | 'walkthrough' | 'walkthrough2' | 'sandbox';
+  mode?: 'hook' | 'discovery' | 'walkthrough' | 'walkthrough2' | 'sandbox';
   walkthroughStep?: number;
   unitAccent?: AccentColor;
+  lectureId?: string;
+}
+
+export interface QuickFormulaItem {
+  label: string;
+  math: string;
+  rule?: string;
 }
 
 export interface MCQOption {
@@ -85,7 +109,7 @@ export interface WalkthroughStep {
 export interface WalkthroughData {
   title: string;
   sourceRef: string;
-  difficulty: 'Foundational' | 'Midterm-Caliber';
+  difficulty: 'Foundational' | 'Advanced';
   problemStatement: string;
   steps: WalkthroughStep[];
   finalSummary: string;
@@ -108,10 +132,14 @@ export interface LectureData {
   unitId: string;
   numberLabel: string;
   sectionRef: string;
+  antonSectionRef?: string;
   referencePdf: string;
   title: string;
   bigIdea: string;
+  flowType: LectureFlowType;
   visualizerId: VisualizerId;
+  quickFormulas: QuickFormulaItem[];
+  aiStarterPrompts: string[];
   stage1Hook: HookStage;
   stage2Theory: FormalTheoryStage;
   stage3Walkthrough1: WalkthroughData;
@@ -136,16 +164,40 @@ export interface UnitSummaryData {
 
 export interface UnitData {
   id: string;
+  blockId?: ExamBlockId;
+  unitCategory?: 'core' | 'special';
+  unitCode?: string;
   number: number;
   title: string;
   shortTitle: string;
+  overviewDescription?: string;
   sections: string;
   accent: AccentColor;
+  badgeText?: string;
+  summaryTitleOverride?: string;
+  hideUnitSummaryInSidebar?: boolean;
   lectures: LectureData[];
   summary: UnitSummaryData;
 }
 
+export type ExamSimulatorMode = 'post-midterm' | 'quick-sprint' | 'full-final';
+
+export interface ExamBlockMeta {
+  id: ExamBlockId;
+  title: string;
+  shortTitle: string;
+  subtitle: string;
+  accent: AccentColor;
+  badgeText?: string;
+  unitIds: string[];
+  summaryUnitId: string;
+  summaryLabel: string;
+  groupByUnitInSidebar?: boolean;
+}
+
 export type ActiveRoute =
+  | { type: 'home' }
   | { type: 'lecture'; lectureId: string }
   | { type: 'summary'; unitId: string }
-  | { type: 'midterm' };
+  | { type: 'missed' }
+  | { type: 'practice'; initialUnitIds?: string[] };

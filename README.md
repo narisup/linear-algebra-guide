@@ -1,32 +1,41 @@
-# Math 1ZC3 — Midterm 2 Interactive Whiteboard
+# Linear Algebra — Interactive Guide
 
-An interactive, dark-mode linear algebra study web app modeled on **McMaster Math 1ZC3 (Term Test #2)**, featuring synchronized 2D HTML5 Canvas and 3D Three.js visualizations, KaTeX math rendering, step-by-step whiteboard walkthroughs, Unit Summary reviews, and a configurable Timed Mini-Midterm simulator.
+An interactive linear algebra study guide featuring synchronized 2D HTML5 Canvas and 3D Three.js visualizations, KaTeX math rendering, step-by-step worked examples, unit summaries, a configurable Practice Quiz Builder, and an optional Gemini-powered AI Tutor.
 
 ## Tech Stack
 
 - **React 18 + TypeScript + Vite**
-- **Tailwind CSS** (custom dark slate whiteboard styling)
+- **Tailwind CSS** (Charcoal & Maroon dark theme + Warm Paper light theme)
 - **KaTeX** (display and inline mathematical typesetting)
-- **HTML5 2D Canvas + Three.js** (interactive 2D transformations, Argand/polar explorers, 3D cross product, and 3D subspace closure visualizers)
+- **HTML5 2D Canvas + Three.js** (interactive 2D transformations, row reduction, Argand/polar explorers, 3D cross product, span/independence, and subspace visualizers)
 - **Lucide React** (UI icons)
 
-## Curriculum Coverage
+## Curriculum Structure
 
-Each lecture follows a **5-Stage Guided Lecture Flow**:
-1. **The Hook & Geometric Intuition** — motivating problem + read-only guided visual
-2. **Formal Definitions, Theorems & Exam Radar** — exact course definitions translated visually + Scantron traps
-3. **Foundational Walkthrough #1** — step-by-step chalkboard algebra synced live with the 2D/3D canvas + collapsible Classmate Q&A
-4. **Midterm-Caliber Problem #2** — Term Test #2 difficulty worked example + visual sync
-5. **Unlocked Interactive Lab & Quick-Recall Check** — guided lab challenges, full sliders/orbit controls, and A–E MCQs
+Each lesson follows a **5-Stage Guided Flow**:
+1. **Intro** — motivating problem and concept diagram
+2. **Concepts** — formal definitions, theorems, and geometric intuition
+3. **Example 1** — step-by-step worked example synced with the interactive diagram
+4. **Example 2 & Traps** — second worked example and common pitfalls
+5. **Lab & Practice** — interactive exploration challenges and A–E practice questions
 
-### Units Covered
-- **Unit 1 (§5.1, §5.2, §5.5):** Eigenvalues & Eigenvectors, Diagonalization ($A = PDP^{-1}$), Dynamical Systems & Markov Chains
-- **Unit 2 (§10.1–§10.3):** Complex Plane, Conjugates & Operations, Polar Form, De Moivre's Theorem & $n$-th Roots
-- **Unit 3 (§3.1–§3.5):** Euclidean $n$-Space, Norms & Dot Product, Lines, Planes & Orthogonal Projections, Cross Product & Scalar Triple Product
-- **Unit 4 (§4.1–§4.2):** Real Vector Spaces & the 10 Axioms, Subspaces & the 3-Step Closure Shortcut
-- **Timed Mini-Midterm:** 15-question A–E practice exam with configurable timer, question navigator, flagging, unit mastery breakdown, and full worked solutions.
+### Core Units
+- **Unit 1 (1.1–1.6):** Linear Systems & Matrices
+- **Unit 2 (2.1–2.3):** Determinants
+- **Unit 3 (3.1–3.3):** Vectors & Geometry in $\mathbb{R}^n$
+- **Unit 4 (4.1–4.4):** Vector Spaces & Linear Structure
+- **Unit 5 (5.1–5.4):** Basis, Dimension & Orthogonality
+- **Unit 6 (6.1–6.3):** Eigenvalues & Diagonalization
 
-*(Course PDFs used as reference material are intentionally excluded via `.gitignore` in `references/`.)*
+### Special Topics
+- **A.1–A.2:** Complex Numbers
+- **B.1:** Cryptography (Hill Ciphers)
+
+### Study Tools
+- **Practice Quiz Builder:** Filter by any unit combination, set question count, and practice timed or untimed with worked solutions.
+- **Formula Reference:** Unit-by-unit reference drawer with identities, subspace tables, and common pitfalls.
+- **Missed Questions:** Automatic retry deck for missed questions across lessons and quizzes.
+- **Optional AI Tutor:** Disabled by default; supports bringing your own Google Gemini API key (defaulting to `gemini-3.5-flash-lite`) in Settings.
 
 ## Getting Started
 

@@ -1,36 +1,29 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Eye, FlaskConical } from 'lucide-react';
 import { AccentColor, LabStage } from '../types/curriculum';
-import { UNIT_ACCENTS } from '../utils/accentStyles';
 import { RichMath } from './MathTex';
 
-export const LabChallengesPanel: React.FC<{ lab: LabStage; accent: AccentColor }> = ({
-  lab,
-  accent,
-}) => {
+export const LabChallengesPanel: React.FC<{ lab: LabStage; accent: AccentColor }> = ({ lab }) => {
   const [revealed, setRevealed] = useState<Record<string, boolean>>({});
-  const acc = UNIT_ACCENTS[accent];
 
   return (
-    <div className="rounded-2xl border border-slate-800/80 bg-whiteboard-panel p-6 shadow-xl">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3.5">
-        <div className="flex items-center gap-3">
-          <div className={`flex h-9 w-9 items-center justify-center rounded-xl border ${acc.badge}`}>
-            <FlaskConical className="h-4 w-4" />
-          </div>
-          <div>
-            <span className={`text-[11px] font-bold uppercase tracking-widest ${acc.text}`}>
-              Stage 5 · Unlocked Interactive Lab
-            </span>
-            <h2 className="text-lg font-bold text-white">Guided Lab Challenges</h2>
-          </div>
+    <div className="space-y-4">
+      <div
+        className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-2.5"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
+        <div className="flex items-center gap-2">
+          <FlaskConical className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-text)' }} />
+          <h2 className="text-base font-semibold" style={{ color: 'var(--text-primary)' }}>
+            Interactive Lab Challenges
+          </h2>
         </div>
-        <span className="font-mono text-[11px] font-medium text-emerald-300">
-          All Controls Unlocked
+        <span className="font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          All controls unlocked
         </span>
       </div>
 
-      <div className="mb-5 text-sm text-slate-300">
+      <div className="lesson-prose" style={{ color: 'var(--text-secondary)' }}>
         <RichMath text={lab.intro} />
       </div>
 
@@ -40,33 +33,53 @@ export const LabChallengesPanel: React.FC<{ lab: LabStage; accent: AccentColor }
           return (
             <div
               key={ch.id}
-              className="flex flex-col justify-between rounded-xl border border-slate-800/80 bg-slate-900/65 p-4"
+              className="flex flex-col justify-between rounded-lg border p-4"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+              }}
             >
               <div>
                 <div className="mb-2 flex items-center gap-2">
-                  <span className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold ${acc.badge}`}>
+                  <span
+                    className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold"
+                    style={{
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent-border)',
+                      color: 'var(--accent-text)',
+                    }}
+                  >
                     LAB {idx + 1}
                   </span>
-                  <h3 className="text-xs font-bold text-white">{ch.title}</h3>
+                  <h3 className="text-xs font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <RichMath text={ch.title} inline />
+                  </h3>
                 </div>
-                <div className="text-xs leading-relaxed text-slate-300">
+                <div className="lesson-prose text-xs" style={{ color: 'var(--text-secondary)' }}>
                   <RichMath text={ch.instruction} />
                 </div>
               </div>
 
-              <div className="mt-3.5 border-t border-slate-800/70 pt-2.5">
+              <div
+                className="mt-3 border-t pt-2.5"
+                style={{ borderColor: 'var(--border-subtle)' }}
+              >
                 {!isRevealed ? (
                   <button
                     type="button"
                     onClick={() => setRevealed((prev) => ({ ...prev, [ch.id]: true }))}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 transition hover:text-amber-200"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-medium hover:underline"
+                    style={{ color: 'var(--gold-text)' }}
                   >
-                    <Eye className="h-3.5 w-3.5" /> Check Expected Insight
+                    <Eye className="h-3.5 w-3.5" /> Show Insight
                   </button>
                 ) : (
-                  <div className="space-y-1 text-[11px] text-emerald-200">
-                    <div className="flex items-center gap-1 font-bold text-emerald-400">
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Insight:
+                  <div className="lesson-prose space-y-1 text-xs" style={{ color: 'var(--text-primary)' }}>
+                    <div
+                      className="flex items-center gap-1 text-[11px] font-semibold"
+                      style={{ color: 'var(--ok-text)' }}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Insight
                     </div>
                     <RichMath text={ch.revealInsight} />
                   </div>

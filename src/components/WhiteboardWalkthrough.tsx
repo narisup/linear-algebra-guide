@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -6,12 +6,12 @@ import {
   ChevronRight,
   Eye,
   MessageSquare,
-  Sparkles,
 } from 'lucide-react';
 import { AccentColor, ClassmateQAItem, VisualizerId, WalkthroughData } from '../types/curriculum';
-import { UNIT_ACCENTS } from '../utils/accentStyles';
+import { useSettings } from '../settings/settingsContext';
+import { stripTextbookCitations } from '../utils/citationUtils';
 import { MathTex, RichMath } from './MathTex';
-import { VisualizerRegistry } from '../visualizers/VisualizerRegistry';
+import { isThemedVisualizer, VisualizerRegistry } from '../visualizers/VisualizerRegistry';
 
 interface WhiteboardWalkthroughProps {
   stageLabel: string;
@@ -19,47 +19,61 @@ interface WhiteboardWalkthroughProps {
   data: WalkthroughData;
   syncedVisualizerId?: VisualizerId;
   walkthroughVariant?: 1 | 2;
+  lectureId?: string;
+  controlledStep?: number;
+  onStepChange?: (step: number) => void;
 }
 
 const InlineStepQA: React.FC<{ qa: ClassmateQAItem }> = ({ qa }) => {
   const [open, setOpen] = useState(false);
 
   return (
-    <div
-      className="mt-3"
-      onClick={(e) => e.stopPropagation()}
-    >
+    <div className="mt-3" onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className={`group flex w-full items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2 text-left text-xs transition ${
-          open
-            ? 'border-amber-400/45 bg-amber-950/25 text-amber-100 rounded-b-none'
-            : 'border-slate-800 bg-slate-950/75 text-slate-300 hover:border-amber-500/40 hover:bg-slate-900'
+        className={`flex w-full items-center justify-between gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition ${
+          open ? 'rounded-b-none' : ''
         }`}
+        style={{
+          backgroundColor: open ? 'var(--gold-soft)' : 'var(--bg-page)',
+          borderColor: open ? 'var(--gold-border)' : 'var(--border-subtle)',
+          color: 'var(--text-primary)',
+        }}
       >
         <div className="flex min-w-0 flex-1 items-center gap-2">
-          <span className="shrink-0 text-sm leading-none" aria-hidden="true">
-            🙋
+          <MessageSquare className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--gold-text)' }} />
+          <span className="shrink-0 font-semibold" style={{ color: 'var(--gold-text)' }}>
+            {qa.studentName}:
           </span>
-          <span className="shrink-0 font-semibold text-amber-300">{qa.studentName}:</span>
-          <span className={`min-w-0 text-slate-200 ${open ? '' : 'truncate'}`}>
+          <span
+            className={`min-w-0 ${open ? '' : 'truncate'}`}
+            style={{ color: 'var(--text-secondary)' }}
+          >
             &ldquo;<RichMath text={qa.question} inline />&rdquo;
           </span>
         </div>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-amber-300 transition-transform ${
-            open ? 'rotate-180' : ''
-          }`}
+          className={`h-3.5 w-3.5 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`}
+          style={{ color: 'var(--gold-text)' }}
         />
       </button>
 
       {open && (
-        <div className="rounded-b-xl border border-t-0 border-amber-400/35 bg-slate-950/90 px-4 py-3">
-          <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-            <MessageSquare className="h-3 w-3" /> Professor&apos;s Answer
+        <div
+          className="rounded-b-lg border border-t-0 px-4 py-3"
+          style={{
+            backgroundColor: 'var(--bg-page)',
+            borderColor: 'var(--gold-border)',
+          }}
+        >
+          <div
+            className="mb-1 text-[10px] font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--ok-text)' }}
+          >
+            Answer
           </div>
-          <div className="text-xs leading-relaxed text-slate-200">
+          <div className="lesson-prose text-xs" style={{ color: 'var(--text-secondary)' }}>
             <RichMath text={qa.answer} />
           </div>
         </div>
@@ -74,29 +88,61 @@ export const WhiteboardWalkthrough: React.FC<WhiteboardWalkthroughProps> = ({
   data,
   syncedVisualizerId,
   walkthroughVariant = 1,
+  lectureId,
+  controlledStep,
+  onStepChange,
 }) => {
-  const [activeStep, setActiveStep] = useState(0);
+  const [internalStep, setInternalStep] = useState(0);
   const [revealAll, setRevealAll] = useState(false);
+  const { settings } = useSettings();
 
-  const acc = UNIT_ACCENTS[accent];
   const totalSteps = data.steps.length;
+  useEffect(() => {
+    if (controlledStep !== undefined && controlledStep < totalSteps - 1) {
+      setRevealAll(false);
+    }
+  }, [controlledStep, totalSteps]);
+  const activeStep = Math.max(
+    0,
+    Math.min(totalSteps - 1, controlledStep !== undefined ? controlledStep : internalStep)
+  );
+  const setActiveStep = (next: number | ((prev: number) => number)) => {
+    const resolved = typeof next === 'function' ? next(activeStep) : next;
+    const clamped = Math.max(0, Math.min(totalSteps - 1, resolved));
+    if (onStepChange) onStepChange(clamped);
+    else setInternalStep(clamped);
+  };
   const visibleCount = revealAll ? totalSteps : activeStep + 1;
   const isFinalRevealed = visibleCount === totalSteps;
   const currentStepData = data.steps[activeStep];
 
   return (
-    <section className="rounded-2xl border border-slate-800/80 bg-whiteboard-panel p-6 shadow-xl">
+    <section className="space-y-6">
       {/* Compact Header */}
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3 border-b border-slate-800/80 pb-4">
+      <div
+        className="flex flex-wrap items-start justify-between gap-3 border-b pb-3"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px]">
-            <span className={`font-bold uppercase tracking-widest ${acc.text}`}>
+            <span
+              className="font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--accent-text)' }}
+            >
               {stageLabel}
             </span>
-            <span className="text-slate-600">·</span>
-            <span className="font-mono text-slate-400">{data.sourceRef}</span>
+            {settings.showTextbookRefs && data.sourceRef && (
+              <>
+                <span style={{ color: 'var(--text-muted)' }}>·</span>
+                <span className="font-mono" style={{ color: 'var(--text-muted)' }}>
+                  {data.sourceRef}
+                </span>
+              </>
+            )}
           </div>
-          <h2 className="text-lg font-bold text-white sm:text-xl">{data.title}</h2>
+          <h2 className="text-lg font-semibold sm:text-xl" style={{ color: 'var(--text-primary)' }}>
+            {stripTextbookCitations(data.title, settings.showTextbookRefs)}
+          </h2>
         </div>
 
         <button
@@ -105,47 +151,86 @@ export const WhiteboardWalkthrough: React.FC<WhiteboardWalkthroughProps> = ({
             setRevealAll((r) => !r);
             if (!revealAll) setActiveStep(totalSteps - 1);
           }}
-          className="shrink-0 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-1.5 text-xs font-semibold text-slate-300 transition hover:border-slate-600 hover:text-white"
+          className="shrink-0 rounded-md border px-3 py-1.5 text-xs font-medium transition"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-secondary)',
+          }}
         >
-          {revealAll ? 'Step-by-Step Mode' : 'Reveal All Steps'}
+          {revealAll ? 'Step-by-Step' : 'Reveal All Steps'}
         </button>
       </div>
 
-      {/* 2-Column Side-by-Side Split (5 cols left algebra/narrative, 7 cols sticky right visual) */}
+      {/* 2-Column Side-by-Side Split */}
       <div className={syncedVisualizerId ? 'grid items-start gap-6 lg:grid-cols-12' : 'space-y-5'}>
-        {/* Left Column: Problem, Stepper, Equations, Collapsible Q&A */}
+        {/* Left Column */}
         <div className={syncedVisualizerId ? 'space-y-4 lg:col-span-5' : 'space-y-4'}>
-          {/* Classroom Problem */}
-          <div className={`rounded-xl border border-slate-800/80 border-l-2 ${acc.borderLeftAccent} bg-slate-900/75 p-5 text-sm text-slate-100`}>
-            <div className={`mb-1.5 text-[10px] font-bold uppercase tracking-widest ${acc.text}`}>
-              Problem Statement
+          {/* Problem Statement */}
+          <div
+            className="lesson-prose rounded-lg border border-l-2 p-4"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+              borderLeftColor: 'var(--accent)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <div
+              className="mb-1 text-[10px] font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              Problem
             </div>
             <RichMath text={data.problemStatement} />
           </div>
 
           {/* Stepper Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/60 px-3.5 py-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {data.steps.map((st, idx) => (
-                <button
-                  key={st.stepNumber}
-                  type="button"
-                  onClick={() => {
-                    setRevealAll(false);
-                    setActiveStep(idx);
-                  }}
-                  className={`flex h-7 min-w-[2rem] items-center justify-center rounded-lg border px-2 font-mono text-xs font-bold transition ${
-                    idx === activeStep
-                      ? acc.activeStepBtn
-                      : idx < visibleCount
-                      ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-300'
-                      : 'border-slate-800 bg-slate-950 text-slate-500 hover:text-slate-300'
-                  }`}
-                >
-                  {idx + 1}
-                </button>
-              ))}
-              <span className="ml-1 text-xs text-slate-400">
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3 py-2"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-1">
+              {data.steps.map((st, idx) => {
+                const isCur = idx === activeStep;
+                const isSeen = idx < visibleCount && !isCur;
+                return (
+                  <button
+                    key={st.stepNumber}
+                    type="button"
+                    onClick={() => {
+                      setRevealAll(false);
+                      setActiveStep(idx);
+                    }}
+                    className="flex h-7 min-w-[1.75rem] items-center justify-center rounded border px-2 font-mono text-xs font-semibold transition"
+                    style={
+                      isCur
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            borderColor: 'var(--accent)',
+                            color: '#FFFFFF',
+                          }
+                        : isSeen
+                        ? {
+                            backgroundColor: 'var(--ok-soft)',
+                            borderColor: 'var(--ok-border)',
+                            color: 'var(--ok-text)',
+                          }
+                        : {
+                            backgroundColor: 'var(--bg-page)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-muted)',
+                          }
+                    }
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+              <span className="ml-1.5 text-xs" style={{ color: 'var(--text-muted)' }}>
                 {activeStep + 1}/{totalSteps}
               </span>
             </div>
@@ -158,7 +243,12 @@ export const WhiteboardWalkthrough: React.FC<WhiteboardWalkthroughProps> = ({
                   setRevealAll(false);
                   setActiveStep((s) => Math.max(0, s - 1));
                 }}
-                className="inline-flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-slate-200 transition hover:border-slate-600 disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium transition disabled:opacity-40"
+                style={{
+                  backgroundColor: 'var(--bg-page)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
               >
                 <ChevronLeft className="h-3.5 w-3.5" /> Prev
               </button>
@@ -169,15 +259,16 @@ export const WhiteboardWalkthrough: React.FC<WhiteboardWalkthroughProps> = ({
                   setRevealAll(false);
                   setActiveStep((s) => Math.min(totalSteps - 1, s + 1));
                 }}
-                className={`inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-bold transition disabled:opacity-40 ${acc.buttonPrimary}`}
+                className="inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium text-white transition disabled:opacity-40"
+                style={{ backgroundColor: 'var(--accent)' }}
               >
                 Next <ChevronRight className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
 
-          {/* Chalkboard Steps */}
-          <div className="space-y-4">
+          {/* Steps List */}
+          <div className="space-y-3">
             {data.steps.slice(0, visibleCount).map((step, idx) => {
               const isCurrent = idx === activeStep;
               return (
@@ -186,33 +277,45 @@ export const WhiteboardWalkthrough: React.FC<WhiteboardWalkthroughProps> = ({
                   onClick={() => {
                     if (!revealAll) setActiveStep(idx);
                   }}
-                  className={`cursor-pointer rounded-xl border p-5 transition ${
-                    isCurrent
-                      ? `border-slate-700 border-l-2 ${acc.borderLeftAccent} bg-slate-900/90 shadow-lg`
-                      : 'border-slate-800/75 bg-slate-900/45 hover:border-slate-700/80'
-                  }`}
+                  className="cursor-pointer rounded-lg border border-l-2 p-4 transition"
+                  style={{
+                    backgroundColor: isCurrent ? 'var(--bg-surface)' : 'transparent',
+                    borderColor: isCurrent ? 'var(--border-strong)' : 'var(--border-subtle)',
+                    borderLeftColor: isCurrent ? 'var(--accent)' : 'var(--border-subtle)',
+                  }}
                 >
-                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border font-mono text-xs font-bold ${
-                          isCurrent
-                            ? acc.activeStepBtn
-                            : 'border-slate-800 bg-slate-950 text-slate-400'
-                        }`}
-                      >
-                        {step.stepNumber}
-                      </span>
-                      <h3 className="text-sm font-bold text-white">{step.title}</h3>
-                    </div>
+                  <div className="mb-2 flex items-center gap-2.5">
+                    <span
+                      className="flex h-5 w-5 shrink-0 items-center justify-center rounded font-mono text-[11px] font-semibold"
+                      style={
+                        isCurrent
+                          ? { backgroundColor: 'var(--accent)', color: '#FFFFFF' }
+                          : {
+                              backgroundColor: 'var(--bg-elevated)',
+                              color: 'var(--text-muted)',
+                            }
+                      }
+                    >
+                      {step.stepNumber}
+                    </span>
+                    <h3 className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      <RichMath text={step.title} inline />
+                    </h3>
                   </div>
 
-                  <div className="text-sm text-slate-200">
+                  <div className="lesson-prose" style={{ color: 'var(--text-secondary)' }}>
                     <RichMath text={step.narration} />
                   </div>
 
                   {step.algebra && (
-                    <div className="mt-3.5 rounded-xl border border-slate-800/80 bg-slate-950/75 px-5 py-3.5 text-slate-100">
+                    <div
+                      className="lesson-prose math-scroll mt-3 rounded-md border px-4 py-3"
+                      style={{
+                        backgroundColor: 'var(--bg-page)',
+                        borderColor: 'var(--border-subtle)',
+                        color: 'var(--text-primary)',
+                      }}
+                    >
                       <MathTex tex={step.algebra} block />
                     </div>
                   )}
@@ -228,44 +331,85 @@ export const WhiteboardWalkthrough: React.FC<WhiteboardWalkthroughProps> = ({
             <button
               type="button"
               onClick={() => setActiveStep((s) => Math.min(totalSteps - 1, s + 1))}
-              className={`flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-xs font-bold transition ${acc.buttonPrimary}`}
+              className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold text-white transition"
+              style={{ backgroundColor: 'var(--accent)' }}
             >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Reveal Step {activeStep + 2}: {data.steps[activeStep + 1]?.title}</span>
+              <span>
+                Reveal Step {activeStep + 2}:{' '}
+                <RichMath text={data.steps[activeStep + 1]?.title ?? ''} inline />
+              </span>
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           ) : (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-5 text-sm text-emerald-100">
-              <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" /> Key Takeaway
+            <div
+              className="lesson-prose rounded-lg border p-4"
+              style={{
+                backgroundColor: 'var(--ok-soft)',
+                borderColor: 'var(--ok-border)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              <div
+                className="mb-1 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider"
+                style={{ color: 'var(--ok-text)' }}
+              >
+                <CheckCircle2 className="h-4 w-4" /> Takeaway
               </div>
               <RichMath text={data.finalSummary} />
             </div>
           )}
+
+          {/* Subtle keyboard shortcut hint in worked-example footer */}
+          <div
+            className="flex items-center justify-between pt-0.5 text-[11px]"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <span>
+              Step {activeStep + 1} of {totalSteps}
+            </span>
+            <span className="font-mono opacity-80">← → to step</span>
+          </div>
         </div>
 
-        {/* Right Sticky Column (7 cols): Permanently Visible Canvas */}
+        {/* Right Sticky Column */}
         {syncedVisualizerId && (
-          <div className="space-y-3 lg:sticky lg:top-[5.25rem] lg:col-span-7">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-slate-900/75 px-4 py-2.5 text-xs">
-              <span className={`inline-flex items-center gap-1.5 font-bold ${acc.text}`}>
+          <div className="space-y-2.5 lg:sticky lg:top-16 lg:col-span-7">
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-xs"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <span
+                className="inline-flex items-center gap-1.5 font-semibold"
+                style={{ color: 'var(--accent-text)' }}
+              >
                 <Eye className="h-3.5 w-3.5" />
-                {walkthroughVariant === 2 ? 'Concept Canvas · Step' : 'Synchronized Canvas · Step'}{' '}
-                {activeStep + 1}
+                {walkthroughVariant === 2 ? 'Diagram · Step' : 'Visual · Step'} {activeStep + 1}
               </span>
               {currentStepData?.visualCue && (
-                <span className="text-slate-300">
+                <span style={{ color: 'var(--text-secondary)' }}>
                   <RichMath text={currentStepData.visualCue} inline />
                 </span>
               )}
             </div>
 
-            <VisualizerRegistry
-              visualizerId={syncedVisualizerId}
-              mode={walkthroughVariant === 2 ? 'walkthrough2' : 'walkthrough'}
-              walkthroughStep={activeStep}
-              unitAccent={accent}
-            />
+            <div
+              className={`${
+                isThemedVisualizer(syncedVisualizerId)
+                  ? 'visualizer-frame-themed'
+                  : 'visualizer-frame'
+              } overflow-hidden`}
+            >
+              <VisualizerRegistry
+                visualizerId={syncedVisualizerId}
+                mode={walkthroughVariant === 2 ? 'walkthrough2' : 'walkthrough'}
+                walkthroughStep={activeStep}
+                unitAccent={accent}
+                lectureId={lectureId}
+              />
+            </div>
           </div>
         )}
       </div>

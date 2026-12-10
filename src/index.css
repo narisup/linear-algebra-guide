@@ -2,64 +2,185 @@
 @tailwind components;
 @tailwind utilities;
 
-@layer base {
-  html {
-    color-scheme: dark;
-  }
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --prose-scale: 1;
+  --bg-page: #111011;
+  --bg-surface: #191718;
+  --bg-elevated: #211E20;
+  --bg-sidebar: #141314;
+  --border-subtle: #2A2628;
+  --border-strong: #3B3538;
+  --text-primary: #F2EFEF;
+  --text-secondary: #CFC8CB;
+  --text-muted: #A39A9E;
+  --accent: #9E344B;
+  --accent-hover: #B5415A;
+  --accent-soft: rgba(158, 52, 75, 0.15);
+  --accent-border: rgba(158, 52, 75, 0.45);
+  --accent-text: #E598A8;
+  --gold: #C8A258;
+  --gold-soft: rgba(200, 162, 88, 0.13);
+  --gold-border: rgba(200, 162, 88, 0.38);
+  --gold-text: #DEC082;
+  --ok: #4E9F76;
+  --ok-soft: rgba(78, 159, 118, 0.14);
+  --ok-border: rgba(78, 159, 118, 0.4);
+  --ok-text: #8FD4B0;
+  --err: #C25464;
+  --err-soft: rgba(194, 84, 100, 0.14);
+  --err-border: rgba(194, 84, 100, 0.42);
+  --err-text: #EEA3AE;
+  --frame-border: #2A2628;
+}
 
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-page: #F5F2EB;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F6F3EC;
+  --bg-sidebar: #FBF9F5;
+  --border-subtle: #E2DCD2;
+  --border-strong: #CCC4B8;
+  --text-primary: #1A1819;
+  --text-secondary: #3A3537;
+  --text-muted: #5C5457;
+  --accent: #7A1E34;
+  --accent-hover: #922640;
+  --accent-soft: rgba(122, 30, 52, 0.09);
+  --accent-border: rgba(122, 30, 52, 0.34);
+  --accent-text: #7A1E34;
+  --gold: #8C6823;
+  --gold-soft: rgba(140, 104, 35, 0.10);
+  --gold-border: rgba(140, 104, 35, 0.32);
+  --gold-text: #74551A;
+  --ok: #266D4B;
+  --ok-soft: rgba(38, 109, 75, 0.10);
+  --ok-border: rgba(38, 109, 75, 0.32);
+  --ok-text: #1F5B3E;
+  --err: #9E2A3B;
+  --err-soft: rgba(158, 42, 59, 0.10);
+  --err-border: rgba(158, 42, 59, 0.34);
+  --err-text: #8A2231;
+  --frame-border: #CCC4B8;
+}
+
+@layer base {
   body {
-    background-color: #0b0f17;
-    color: #e2e8f0;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text-primary);
+  }
 }
 
-.bg-chalk-grid {
-  background-color: #0b0f17;
-  background-image:
-    radial-gradient(rgba(148, 163, 184, 0.11) 1px, transparent 1px),
-    linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
-  background-size: 24px 24px, 96px 96px, 96px 96px;
+/* Editorial prose scaling scoped strictly to lesson body and KaTeX equations */
+.lesson-prose {
+  font-size: calc(0.9375rem * var(--prose-scale, 1));
+  line-height: 1.7;
 }
 
-.bg-whiteboard-panel {
-  background: linear-gradient(180deg, rgba(16, 22, 34, 0.96) 0%, rgba(11, 15, 23, 0.98) 100%);
+/* Theme-aware visualizer container chrome (Charcoal Dark & Warm Paper Light) */
+.visualizer-frame-themed {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
 }
 
-/* Custom sleek dark scrollbars */
+/* Keep untouched dark-canvas visualizers readable in both Dark and Warm Paper Light modes */
+.visualizer-frame {
+  color-scheme: dark;
+  background-color: #151314;
+  color: #F2EFEF;
+  border: 1px solid var(--frame-border, #2A2628);
+  border-radius: 0.75rem;
+  --bg-page: #111011;
+  --bg-surface: #191718;
+  --bg-elevated: #211E20;
+  --bg-sidebar: #141314;
+  --border-subtle: #2A2628;
+  --border-strong: #3B3538;
+  --text-primary: #F2EFEF;
+  --text-secondary: #CFC8CB;
+  --text-muted: #A39A9E;
+  --accent: #9E344B;
+  --accent-hover: #B5415A;
+  --accent-soft: rgba(158, 52, 75, 0.15);
+  --accent-border: rgba(158, 52, 75, 0.45);
+  --accent-text: #E598A8;
+  --gold: #C8A258;
+  --gold-soft: rgba(200, 162, 88, 0.13);
+  --gold-border: rgba(200, 162, 88, 0.38);
+  --gold-text: #DEC082;
+  --ok: #4E9F76;
+  --ok-text: #8FD4B0;
+  --err: #C25464;
+  --err-text: #EEA3AE;
+}
+
+/* Custom sleek theme-aware scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0b0f17;
+  background: var(--bg-page);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #243044;
+  background: var(--border-strong);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334460;
+  background: var(--text-muted);
 }
 
 /* Range inputs */
 input[type='range'] {
-  accent-color: #22d3ee;
+  accent-color: var(--accent);
 }
 
-/* KaTeX polish on dark slate */
+/* KaTeX polish */
 .katex {
   font-size: 1.04em;
   color: inherit;
 }
 
-.katex-display {
-  margin: 0.65rem 0;
+.katex-display,
+.math-scroll {
+  max-width: 100%;
+  margin: 0.55rem 0;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.35rem 0.25rem;
+  padding: 0.25rem 0.2rem;
+}
+
+/* Crisp editorial stage transition (~180ms) */
+@keyframes stageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stage-enter {
+  animation: stageFadeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage-enter {
+    animation: none;
+  }
 }

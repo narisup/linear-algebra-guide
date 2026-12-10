@@ -1,17 +1,22 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MathTex } from '../components/MathTex';
-import { CanvasHUD } from '../components/CanvasHUD';
+import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
 import {
+  CanvasLabelPlacer,
   drawAngleSector,
   drawArrow,
-  drawDarkGrid,
   drawDraggableHandle,
   drawRightAngleMarker,
+  drawThemedGrid,
   formatNum,
+  makeTightViewport,
   makeViewport,
   screenToWorld,
   setupHiDPICanvas,
+  toFraction,
+  toLatexFraction,
   useCanvasSize,
   worldToScreen,
 } from './canvasUtils';
@@ -20,36 +25,52 @@ const GuidedProjCanvas: React.FC<{
   mode: 'hook' | 'walkthrough' | 'walkthrough2';
   step: number;
 }> = ({ mode, step }) => {
+  const palette = useCanvasPalette();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 360);
+  const size = useCanvasSize(containerRef, 330);
 
-  const hudItems = useMemo(() => {
+  const hudItems = useMemo<TelemetryItem[]>(() => {
     if (mode === 'hook') {
       return [
-        { label: 'u = w₁ + w₂', value: 'Unique split', tone: 'cyan' as const },
-        { label: 'w₁ · w₂', value: '0 (90°)', tone: 'amber' as const },
+        { label: 'Split', value: 'u = w₁ + w₂', tone: 'primary' },
+        { label: 'Orthogonality', value: 'w₁ · w₂ = 0 (90°)', tone: 'secondary' },
       ];
     }
     if (mode === 'walkthrough') {
-      const steps = [
-        [{ label: 'u', value: '(2,-1,3)', tone: 'cyan' as const }, { label: 'a', value: '(4,-1,2)', tone: 'amber' as const }],
-        [{ label: 'Factor', value: '(u·a)/||a||² = 5/7', tone: 'emerald' as const }],
-        [{ label: 'Shadow w₁', value: '(20/7, -5/7, 10/7)', tone: 'emerald' as const }],
-        [{ label: 'Residual w₂', value: '(-6/7, -2/7, 11/7)', tone: 'rose' as const }],
-        [{ label: 'Pythagoras', value: '75/7 + 23/7 = 14 ✓', tone: 'amber' as const }],
+      const steps: TelemetryItem[][] = [
+        [
+          { label: 'u', value: '(2, −1, 3)', tone: 'primary' },
+          { label: 'a', value: '(4, −1, 2)', tone: 'secondary' },
+        ],
+        [{ label: 'Scalar', value: '(u·a)/||a||² = 5/7', tone: 'tertiary' }],
+        [{ label: 'Shadow w₁', value: '(20/7, −5/7, 10/7)', tone: 'ok' }],
+        [{ label: 'Residual w₂', value: '(−6/7, −2/7, 11/7)', tone: 'err' }],
+        [{ label: 'Pythagoras', value: '75/7 + 23/7 = 14 ✓', tone: 'secondary' }],
       ];
-      return steps[Math.min(step, 4)];
+      return steps[Math.max(0, Math.min(step, 4))];
     }
-    return step <= 1
-      ? [
-          { label: 'Plane Dist', value: '|ax₀+by₀+cz₀+d|/||n||', tone: 'cyan' as const },
-          { label: 'D', value: '6/7', tone: 'emerald' as const },
-        ]
-      : [
-          { label: 'Test #2 Q15', value: 'Point to 3D Line', tone: 'cyan' as const },
-          { label: '||w₂||', value: '√6 ≈ 2.45 ✓', tone: 'rose' as const },
-        ];
+    if (step <= 0) {
+      return [
+        { label: 'Plane Dist', value: '|ax₀+by₀+cz₀+d|/||n||', tone: 'tertiary' },
+        { label: 'D', value: '6/7', tone: 'ok' },
+      ];
+    }
+    if (step === 1) {
+      return [
+        { label: 'Parallel Planes', value: 'Pick Q on Plane 1', tone: 'secondary' },
+        { label: 'D', value: 'Distance to Plane 2', tone: 'ok' },
+      ];
+    }
+    if (step === 2) {
+      return [
+        { label: 'Point-to-Line', value: 'Project QP₀ onto d', tone: 'tertiary' },
+      ];
+    }
+    return [
+      { label: 'Point-to-Line', value: 'Perpendicular Drop', tone: 'primary' },
+      { label: '||w₂||', value: '√6', tone: 'err' },
+    ];
   }, [mode, step]);
 
   useEffect(() => {
@@ -64,13 +85,12 @@ const GuidedProjCanvas: React.FC<{
     const rot = (x: number, y: number): [number, number] => [x * cosT - y * sinT, x * sinT + y * cosT];
 
     if (mode === 'walkthrough2' && step <= 1) {
-      // Point P0 projected onto plane normal n
       const vp = makeViewport(size.width, size.height, 4.0);
-      drawDarkGrid(ctx, vp, 1, 'plane', 'normal');
+      drawThemedGrid(ctx, vp, palette, 1, 'plane', 'normal');
       const [lx1, ly1] = worldToScreen(vp, -4, -0.5);
       const [lx2, ly2] = worldToScreen(vp, 4, -0.5);
       ctx.save();
-      ctx.strokeStyle = '#34d399';
+      ctx.strokeStyle = palette.ok;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(lx1, ly1);
@@ -82,9 +102,8 @@ const GuidedProjCanvas: React.FC<{
       const [fx, fy] = worldToScreen(vp, 1.4, -0.5);
       const [px, py] = worldToScreen(vp, 1.4, 2.2);
 
-      // Shade right triangle
       ctx.save();
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+      ctx.fillStyle = palette.okFill;
       ctx.beginPath();
       ctx.moveTo(qx, qy);
       ctx.lineTo(fx, fy);
@@ -93,9 +112,9 @@ const GuidedProjCanvas: React.FC<{
       ctx.fill();
       ctx.restore();
 
-      drawRightAngleMarker(ctx, fx, fy, qx - fx, qy - fy, px - fx, py - fy, 14, '#fbbf24');
-      drawArrow(ctx, qx, qy, px, py, '#22d3ee', 2.8, 'QP₀');
-      drawArrow(ctx, fx, fy, px, py, '#fb7185', 3.2, 'D = ||proj_n(QP₀)||', true, true);
+      drawRightAngleMarker(ctx, fx, fy, qx - fx, qy - fy, px - fx, py - fy, 14, palette.secondary);
+      drawArrow(ctx, qx, qy, px, py, palette.tertiary, 2.8, 'QP₀', false, false, palette);
+      drawArrow(ctx, fx, fy, px, py, palette.primary, 3.0, 'D = ||proj_n(QP₀)||', true, false, palette);
       return;
     }
 
@@ -111,7 +130,7 @@ const GuidedProjCanvas: React.FC<{
     vp.cx = size.width * 0.22;
     vp.cy = size.height * 0.72;
 
-    drawDarkGrid(ctx, vp, 1, 'axis', '');
+    drawThemedGrid(ctx, vp, palette, 1, 'axis', '');
     const [ox, oy] = worldToScreen(vp, 0, 0);
     const [ax, ay] = worldToScreen(vp, aPt[0], aPt[1]);
     const [w1x, w1y] = worldToScreen(vp, w1Pt[0], w1Pt[1]);
@@ -120,7 +139,7 @@ const GuidedProjCanvas: React.FC<{
     const [l1x, l1y] = worldToScreen(vp, -cosT * 6, -sinT * 6);
     const [l2x, l2y] = worldToScreen(vp, cosT * 8, sinT * 8);
     ctx.save();
-    ctx.strokeStyle = 'rgba(251,191,36,0.32)';
+    ctx.strokeStyle = palette.dashedRef;
     ctx.setLineDash([6, 5]);
     ctx.lineWidth = 1.6;
     ctx.beginPath();
@@ -129,10 +148,17 @@ const GuidedProjCanvas: React.FC<{
     ctx.stroke();
     ctx.restore();
 
-    if (mode === 'hook' || mode === 'walkthrough2' || step >= 2) {
-      // Shade projection right triangle (0, w1, u)
+    // Angle theta revealed starting Step 2 (index 1) or in hook/walkthrough2
+    if (mode === 'hook' || mode === 'walkthrough2' || step >= 1) {
+      const uAng = Math.atan2(-(uy - oy), ux - ox);
+      const aAng = Math.atan2(-(ay - oy), ax - ox);
+      drawAngleSector(ctx, ox, oy, -aAng, -uAng, true, 40, palette.tertiary, 0.14, 'θ', palette);
+    }
+
+    // Shaded triangle revealed at Step 5 (index 4) or hook
+    if (mode === 'hook' || (mode === 'walkthrough' && step >= 4) || (mode === 'walkthrough2' && step >= 3)) {
       ctx.save();
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.fillStyle = palette.okFill;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.lineTo(w1x, w1y);
@@ -140,25 +166,23 @@ const GuidedProjCanvas: React.FC<{
       ctx.closePath();
       ctx.fill();
       ctx.restore();
-
-      const uAng = Math.atan2(-(uy - oy), ux - ox);
-      const aAng = Math.atan2(-(ay - oy), ax - ox);
-      drawAngleSector(ctx, ox, oy, -aAng, -uAng, true, 42, '#22d3ee', 0.12, 'θ');
     }
 
-    if (mode === 'hook' || mode === 'walkthrough2' || step >= 3) {
-      drawRightAngleMarker(ctx, w1x, w1y, ox - w1x, oy - w1y, ux - w1x, uy - w1y, 14, '#fbbf24');
+    // Orthogonal residual w2 revealed at Step 4 (index 3) or hook or walkthrough2 Step 4 (index 3)
+    if (mode === 'hook' || (mode === 'walkthrough' && step >= 3) || (mode === 'walkthrough2' && step >= 3)) {
+      drawRightAngleMarker(ctx, w1x, w1y, ox - w1x, oy - w1y, ux - w1x, uy - w1y, 14, palette.secondary);
       drawArrow(
         ctx,
         w1x,
         w1y,
         ux,
         uy,
-        '#fb7185',
-        3,
-        mode === 'walkthrough2' ? 'D = ||QP₀ - proj|| = √6' : mode === 'hook' ? 'w₂ (90° drop)' : 'w₂ = u - w₁',
+        palette.primary,
+        2.8,
+        mode === 'walkthrough2' ? 'D = ||w₂|| = √6' : mode === 'hook' ? 'w₂ (90° drop)' : 'w₂ = u − w₁',
         true,
-        step === 3 || mode === 'walkthrough2'
+        false,
+        palette
       );
     }
 
@@ -168,23 +192,28 @@ const GuidedProjCanvas: React.FC<{
       oy,
       ax,
       ay,
-      '#fbbf24',
-      2.5,
-      mode === 'walkthrough2' ? 'line dir d' : mode === 'hook' ? 'a (axis)' : 'a = (4,-1,2)'
+      palette.secondary,
+      2.6,
+      mode === 'walkthrough2' ? 'line dir d' : mode === 'hook' ? 'a (axis)' : 'a = (4,−1,2)',
+      false,
+      false,
+      palette
     );
 
-    if (mode === 'hook' || mode === 'walkthrough2' || step >= 2) {
+    // Parallel shadow w1 revealed at Step 3 (index 2) or hook or walkthrough2 Step 3+ (index 2+)
+    if (mode === 'hook' || step >= 2) {
       drawArrow(
         ctx,
         ox,
         oy,
         w1x,
         w1y,
-        '#34d399',
-        3.5,
-        mode === 'walkthrough2' ? 'proj_d(QP₀)' : mode === 'hook' ? 'w₁ = proj_a(u)' : 'w₁ = (20/7,-5/7,10/7)',
+        palette.ok,
+        3.2,
+        mode === 'walkthrough2' ? 'proj_d(QP₀)' : mode === 'hook' ? 'w₁ = proj_a(u)' : 'w₁ = (20/7,−5/7,10/7)',
         false,
-        step === 2 || mode === 'hook'
+        false,
+        palette
       );
     }
 
@@ -194,21 +223,187 @@ const GuidedProjCanvas: React.FC<{
       oy,
       ux,
       uy,
-      '#22d3ee',
-      3.2,
-      mode === 'walkthrough2' ? 'QP₀' : mode === 'hook' ? 'u' : 'u = (2,-1,3)'
+      palette.tertiary,
+      3.0,
+      mode === 'walkthrough2' ? 'QP₀' : mode === 'hook' ? 'u' : 'u = (2,−1,3)',
+      false,
+      false,
+      palette
     );
-  }, [size, mode, step]);
+  }, [size, mode, step, palette]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl border border-slate-800 bg-[#090d14]">
-      <div ref={containerRef} className="h-[360px] w-full">
-        <canvas ref={canvasRef} className="block h-full w-full" />
-      </div>
-      <CanvasHUD
-        title={mode === 'hook' ? 'Projection Triangle' : mode === 'walkthrough' ? 'Anton §3.3 Ex. 5' : 'Test #2 Q15 Distance'}
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <DockedTelemetryBar
+        title={
+          mode === 'hook'
+            ? 'Orthogonal Projection Triangle'
+            : mode === 'walkthrough'
+            ? 'Orthogonal Decomposition'
+            : 'Distance via Normal Projection'
+        }
         items={hudItems}
       />
+      <div ref={containerRef} className="h-[330px] w-full" style={{ backgroundColor: palette.bg }}>
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+    </div>
+  );
+};
+
+const DiscoveryProjCanvas: React.FC = () => {
+  const palette = useCanvasPalette();
+  const [preset, setPreset] = useState<'acute' | 'ortho' | 'obtuse'>('acute');
+  const [scaleA, setScaleA] = useState<number>(1);
+
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = useCanvasSize(containerRef, 320);
+
+  const u = useMemo(
+    () =>
+      preset === 'acute'
+        ? { x: 1.5, y: 2.8 }
+        : preset === 'ortho'
+        ? { x: -0.9, y: 2.7 }
+        : { x: -2.4, y: 1.8 },
+    [preset]
+  );
+  const a = useMemo(() => ({ x: 2.1 * scaleA, y: 0.7 * scaleA }), [scaleA]);
+
+  const data = useMemo(() => {
+    const aa = a.x * a.x + a.y * a.y || 1e-6;
+    const ua = u.x * a.x + u.y * a.y;
+    const coeff = ua / aa;
+    const w1 = { x: coeff * a.x, y: coeff * a.y };
+    const w2 = { x: u.x - w1.x, y: u.y - w1.y };
+    return { w1, w2, normW1: Math.hypot(w1.x, w1.y), normW2: Math.hypot(w2.x, w2.y) };
+  }, [u, a]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = setupHiDPICanvas(canvas, size.width, size.height);
+    if (!ctx) return;
+
+    const vp = makeViewport(size.width, size.height, 4.2);
+    drawThemedGrid(ctx, vp, palette, 1);
+    const [ox, oy] = worldToScreen(vp, 0, 0);
+    const aNorm = Math.hypot(a.x, a.y) || 1;
+    const dx = a.x / aNorm;
+    const dy = a.y / aNorm;
+
+    const [lx1, ly1] = worldToScreen(vp, -dx * 10, -dy * 10);
+    const [lx2, ly2] = worldToScreen(vp, dx * 10, dy * 10);
+    ctx.save();
+    ctx.strokeStyle = palette.dashedRef;
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(lx1, ly1);
+    ctx.lineTo(lx2, ly2);
+    ctx.stroke();
+    ctx.restore();
+
+    const [ux, uy] = worldToScreen(vp, u.x, u.y);
+    const [ax, ay] = worldToScreen(vp, a.x, a.y);
+    const [w1x, w1y] = worldToScreen(vp, data.w1.x, data.w1.y);
+
+    if (data.normW1 > 0.05) {
+      ctx.save();
+      ctx.fillStyle = palette.okFill;
+      ctx.beginPath();
+      ctx.moveTo(ox, oy);
+      ctx.lineTo(w1x, w1y);
+      ctx.lineTo(ux, uy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    if (data.normW2 > 0.08) {
+      drawRightAngleMarker(
+        ctx,
+        w1x,
+        w1y,
+        ox - w1x || dx * 20,
+        oy - w1y || -dy * 20,
+        ux - w1x,
+        uy - w1y,
+        13,
+        palette.secondary
+      );
+    }
+    drawArrow(ctx, w1x, w1y, ux, uy, palette.primary, 2.8, 'w₂ (90° drop)', true, false, palette);
+    drawArrow(ctx, ox, oy, ax, ay, palette.secondary, 2.5, 'a', false, false, palette);
+    if (data.normW1 > 0.05) {
+      drawArrow(ctx, ox, oy, w1x, w1y, palette.ok, 3.2, 'w₁ (shadow)', false, false, palette);
+    }
+    drawArrow(ctx, ox, oy, ux, uy, palette.tertiary, 3.0, 'u', false, false, palette);
+  }, [size, u, a, data, palette]);
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <DockedTelemetryBar
+        title="Projection Geometry Presets"
+        items={[
+          { label: '||w₁||', value: formatNum(data.normW1, 2), tone: 'ok' },
+          { label: '||w₂||', value: formatNum(data.normW2, 2), tone: 'primary' },
+          { label: 'w₁ · w₂', value: '0 (90°)', tone: 'secondary' },
+        ]}
+      />
+      <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+        <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2.5 text-xs"
+        style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+      >
+        <div className="flex flex-wrap gap-1.5">
+          {(
+            [
+              { id: 'acute', label: 'Acute Shadow' },
+              { id: 'ortho', label: '90° (Zero Shadow)' },
+              { id: 'obtuse', label: 'Obtuse (Flipped)' },
+            ] as const
+          ).map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPreset(p.id)}
+              className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+              style={
+                preset === p.id
+                  ? {
+                      backgroundColor: palette.primaryFill,
+                      borderColor: palette.primary,
+                      color: palette.primary,
+                    }
+                  : {
+                      backgroundColor: palette.surface,
+                      borderColor: palette.border,
+                      color: palette.textMuted,
+                    }
+              }
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setScaleA((s) => (s > 1.2 ? 0.7 : 1.55))}
+          className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+          style={{
+            backgroundColor: palette.surface,
+            borderColor: palette.borderStrong,
+            color: palette.secondary,
+          }}
+        >
+          Stretch / Shrink a (Watch w₁ stay fixed)
+        </button>
+      </div>
     </div>
   );
 };
@@ -217,21 +412,22 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
   mode: guidedMode = 'sandbox',
   walkthroughStep = 0,
 }) => {
+  const palette = useCanvasPalette();
   const [mode, setMode] = useState<'proj' | 'dist'>('proj');
 
-  const [u, setU] = useState<{ x: number; y: number }>({ x: 1.4, y: 2.9 });
-  const [a, setA] = useState<{ x: number; y: number }>({ x: 3.1, y: 1.0 });
+  const [u, setU] = useState<{ x: number; y: number }>({ x: 1.5, y: 3.0 });
+  const [a, setA] = useState<{ x: number; y: number }>({ x: 3.0, y: 1.0 });
   const [draggingProj, setDraggingProj] = useState<'u' | 'a' | null>(null);
 
   const [lineA, setLineA] = useState(2);
   const [lineB, setLineB] = useState(1);
   const [lineC, setLineC] = useState(-3);
-  const [p0, setP0] = useState<{ x: number; y: number }>({ x: 2.4, y: 2.2 });
+  const [p0, setP0] = useState<{ x: number; y: number }>({ x: 2.5, y: 2.0 });
   const [draggingP0, setDraggingP0] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 370);
+  const size = useCanvasSize(containerRef, 360);
 
   const projData = useMemo(() => {
     const aa = a.x * a.x + a.y * a.y || 1e-6;
@@ -265,8 +461,26 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
     const ctx = setupHiDPICanvas(canvas, size.width, size.height);
     if (!ctx) return;
 
-    const vp = makeViewport(size.width, size.height, sandboxRange);
-    drawDarkGrid(ctx, vp, 1);
+    const vp = makeTightViewport(
+      size.width,
+      size.height,
+      mode === 'proj'
+        ? [
+            [0, 0],
+            [u.x, u.y],
+            [a.x, a.y],
+            [projData.w1.x, projData.w1.y],
+          ]
+        : [
+            [0, 0],
+            [p0.x, p0.y],
+            [distData.foot.x, distData.foot.y],
+          ],
+      { minRange: 3.4, maxRange: 4.8, padFactor: 1.16, padAbs: 0.6 }
+    );
+    drawThemedGrid(ctx, vp, palette, 1);
+
+    const placer = new CanvasLabelPlacer(ctx, vp, palette);
 
     if (mode === 'proj') {
       const [ox, oy] = worldToScreen(vp, 0, 0);
@@ -277,7 +491,7 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
       const [lx1, ly1] = worldToScreen(vp, -dx * 10, -dy * 10);
       const [lx2, ly2] = worldToScreen(vp, dx * 10, dy * 10);
       ctx.save();
-      ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
+      ctx.strokeStyle = palette.dashedRef;
       ctx.setLineDash([5, 5]);
       ctx.lineWidth = 1.6;
       ctx.beginPath();
@@ -290,9 +504,8 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
       const [ax, ay] = worldToScreen(vp, a.x, a.y);
       const [w1x, w1y] = worldToScreen(vp, projData.w1.x, projData.w1.y);
 
-      // Shade right triangle (0, w1, u)
       ctx.save();
-      ctx.fillStyle = 'rgba(52, 211, 153, 0.14)';
+      ctx.fillStyle = palette.okFill;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.lineTo(w1x, w1y);
@@ -301,22 +514,28 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
       ctx.fill();
       ctx.restore();
 
-      // Smooth angle arc theta between u and a
       const angU = Math.atan2(u.y, u.x);
       const angA = Math.atan2(a.y, a.x);
       let dAng = angU - angA;
       while (dAng > Math.PI) dAng -= 2 * Math.PI;
       while (dAng < -Math.PI) dAng += 2 * Math.PI;
-      drawAngleSector(ctx, ox, oy, -angA, -angA - dAng, dAng > 0, 38, '#22d3ee', 0.14, `${projData.thetaDeg.toFixed(0)}°`);
+      drawAngleSector(ctx, ox, oy, -angA, -angA - dAng, dAng > 0, 38, palette.tertiary, 0.14, `${projData.thetaDeg.toFixed(0)}°`, palette);
 
-      drawRightAngleMarker(ctx, w1x, w1y, ox - w1x, oy - w1y, ux - w1x, uy - w1y, 13, '#fbbf24');
-      drawArrow(ctx, w1x, w1y, ux, uy, '#fb7185', 2.8, 'w₂ = u - proj', true);
-      drawArrow(ctx, ox, oy, ax, ay, '#fbbf24', 2.6, 'a');
-      drawArrow(ctx, ox, oy, w1x, w1y, '#34d399', 3.5, 'w₁ = proj_a(u)', false, true);
-      drawArrow(ctx, ox, oy, ux, uy, '#22d3ee', 3.1, 'u');
+      drawRightAngleMarker(ctx, w1x, w1y, ox - w1x, oy - w1y, ux - w1x, uy - w1y, 13, palette.secondary);
+      drawArrow(ctx, w1x, w1y, ux, uy, palette.primary, 2.8, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, ax, ay, palette.secondary, 2.6, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, w1x, w1y, palette.ok, 3.2, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, ux, uy, palette.tertiary, 3.0, undefined, false, false, palette);
 
-      drawDraggableHandle(ctx, ux, uy, '#22d3ee', draggingProj === 'u');
-      drawDraggableHandle(ctx, ax, ay, '#fbbf24', draggingProj === 'a');
+      drawDraggableHandle(ctx, ux, uy, palette.tertiary, draggingProj === 'u', palette);
+      drawDraggableHandle(ctx, ax, ay, palette.secondary, draggingProj === 'a', palette);
+
+      placer.addObstacle(ox, oy, 12);
+      placer.addVectorLabel('u', ox, oy, ux, uy, palette.tertiary, { offset: 20 });
+      placer.addVectorLabel('a', ox, oy, ax, ay, palette.secondary, { offset: 20, normalSign: 1 });
+      placer.addVectorLabel('w₁ = proj_a(u)', ox, oy, w1x, w1y, palette.ok, { offset: 22, normalSign: -1 });
+      placer.addPointLabel('w₂ = u − proj', (w1x + ux) / 2, (w1y + uy) / 2, palette.primary, 24, 0, 6);
+      placer.drawAll();
     } else {
       const pts: [number, number][] = [];
       if (Math.abs(lineB) > 1e-4) {
@@ -328,7 +547,7 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
       const [x1, y1] = worldToScreen(vp, pts[0][0], pts[0][1]);
       const [x2, y2] = worldToScreen(vp, pts[1][0], pts[1][1]);
       ctx.save();
-      ctx.strokeStyle = '#fbbf24';
+      ctx.strokeStyle = palette.secondary;
       ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
@@ -345,16 +564,21 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
         distData.foot.x + (lineA / nLen) * 1.4,
         distData.foot.y + (lineB / nLen) * 1.4
       );
-      drawArrow(ctx, fx, fy, nx, ny, '#34d399', 2.4, 'n̂');
-      drawArrow(ctx, fx, fy, px, py, '#fb7185', 3, `D = ${formatNum(distData.dist, 2)}`, true, true);
-      drawRightAngleMarker(ctx, fx, fy, x2 - x1, y2 - y1, px - fx, py - fy, 13, '#fbbf24');
+      drawArrow(ctx, fx, fy, nx, ny, palette.ok, 2.4, undefined, false, false, palette);
+      drawArrow(ctx, fx, fy, px, py, palette.primary, 2.8, undefined, true, false, palette);
+      drawRightAngleMarker(ctx, fx, fy, x2 - x1, y2 - y1, px - fx, py - fy, 13, palette.secondary);
 
-      drawDraggableHandle(ctx, px, py, '#22d3ee', draggingP0);
-      ctx.fillStyle = '#22d3ee';
-      ctx.font = '700 12px Inter, sans-serif';
-      ctx.fillText('P₀', px + 12, py - 10);
+      drawDraggableHandle(ctx, px, py, palette.tertiary, draggingP0, palette);
+      placer.addVectorLabel('n̂', fx, fy, nx, ny, palette.ok, { offset: 18 });
+      placer.addPointLabel(`D = ${formatNum(distData.dist, 2)}`, (fx + px) / 2, (fy + py) / 2, palette.primary, 26, 0, 6);
+      placer.addPointLabel('P₀', px, py, palette.tertiary, 18, -14, 14);
+      placer.drawAll();
     }
-  }, [guidedMode, size, mode, u, a, projData, draggingProj, lineA, lineB, lineC, p0, distData, draggingP0]);
+  }, [guidedMode, size, mode, u, a, projData, draggingProj, lineA, lineB, lineC, p0, distData, draggingP0, palette]);
+
+  if (guidedMode === 'discovery') {
+    return <DiscoveryProjCanvas />;
+  }
 
   if (guidedMode === 'hook' || guidedMode === 'walkthrough' || guidedMode === 'walkthrough2') {
     return <GuidedProjCanvas mode={guidedMode} step={walkthroughStep} />;
@@ -385,8 +609,8 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
     const vp = makeViewport(size.width, size.height, sandboxRange);
     const [wx, wy] = screenToWorld(vp, e.clientX - rect.left, e.clientY - rect.top);
     const clamped = {
-      x: Number(Math.max(-3.8, Math.min(3.8, wx)).toFixed(2)),
-      y: Number(Math.max(-3.8, Math.min(3.8, wy)).toFixed(2)),
+      x: Math.round(Math.max(-3.8, Math.min(3.8, wx)) * 4) / 4,
+      y: Math.round(Math.max(-3.8, Math.min(3.8, wy)) * 4) / 4,
     };
     if (mode === 'proj' && draggingProj) {
       if (draggingProj === 'u') setU(clamped);
@@ -397,114 +621,130 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800/80 bg-board-850/90 p-5 shadow-xl">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
-            Orthogonal Projection Splitter &amp; Distance Lab
-          </span>
-          <h3 className="text-base font-semibold text-white">
-            Decompose <MathTex tex={String.raw`\mathbf{u} = \mathbf{w}_1 + \mathbf{w}_2`} /> or project onto a normal vector{' '}
-            <MathTex tex={String.raw`\mathbf{n}`} />
-          </h3>
-        </div>
-        <div className="flex rounded-lg border border-slate-700 bg-slate-900 p-0.5 text-xs">
-          <button
-            type="button"
-            onClick={() => setMode('proj')}
-            className={`rounded-md px-3 py-1 font-medium transition ${
-              mode === 'proj' ? 'bg-emerald-500/20 text-emerald-300' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Projection Splitter
-          </button>
-          <button
-            type="button"
-            onClick={() => setMode('dist')}
-            className={`rounded-md px-3 py-1 font-medium transition ${
-              mode === 'dist' ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Point-to-Line/Plane Distance
-          </button>
-        </div>
-      </div>
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <DockedTelemetryBar
+        title={mode === 'proj' ? 'Projection Splitter Lab' : 'Point-to-Line/Plane Distance Lab'}
+        items={
+          mode === 'proj'
+            ? [
+                { label: '||w₁||', value: formatNum(projData.normW1, 2), tone: 'ok' },
+                { label: '||w₂||', value: formatNum(projData.normW2, 2), tone: 'primary' },
+                { label: 'w₁·w₂', value: '0', tone: 'secondary' },
+              ]
+            : [
+                { label: 'P₀', value: `(${toFraction(p0.x)}, ${toFraction(p0.y)})`, tone: 'tertiary' },
+                { label: 'Dist D', value: formatNum(distData.dist, 3), tone: 'primary' },
+              ]
+        }
+        rightSlot={
+          <div className="flex gap-1">
+            {(
+              [
+                { id: 'proj', label: 'Projection' },
+                { id: 'dist', label: 'Distance' },
+              ] as const
+            ).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => setMode(t.id)}
+                className="rounded border px-2 py-0.5 text-[10px] font-semibold transition"
+                style={
+                  mode === t.id
+                    ? {
+                        backgroundColor: palette.primaryFill,
+                        borderColor: palette.primary,
+                        color: palette.primary,
+                      }
+                    : {
+                        backgroundColor: palette.surface,
+                        borderColor: palette.border,
+                        color: palette.textMuted,
+                      }
+                }
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+        }
+      />
 
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div
-          ref={containerRef}
-          className="relative h-[370px] overflow-hidden rounded-xl border border-slate-800 bg-[#090d14] lg:col-span-7"
-        >
-          <canvas
-            ref={canvasRef}
-            className="block h-full w-full cursor-grab touch-none active:cursor-grabbing"
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={(e) => {
-              setDraggingProj(null);
-              setDraggingP0(false);
-              e.currentTarget.releasePointerCapture(e.pointerId);
+      <div className="grid lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <div ref={containerRef} className="h-[360px] w-full" style={{ backgroundColor: palette.bg }}>
+            <canvas
+              ref={canvasRef}
+              className="block h-full w-full cursor-grab touch-none active:cursor-grabbing"
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={(e) => {
+                setDraggingProj(null);
+                setDraggingP0(false);
+                e.currentTarget.releasePointerCapture(e.pointerId);
+              }}
+            />
+          </div>
+          <div
+            className="border-t px-3.5 py-1.5 text-[11px]"
+            style={{
+              backgroundColor: palette.badgeBg,
+              borderColor: palette.border,
+              color: palette.textMuted,
             }}
-          />
-          <CanvasHUD
-            title={mode === 'proj' ? 'Right Triangle Split' : 'Normal Projection'}
-            items={
-              mode === 'proj'
-                ? [
-                    { label: '||w₁||', value: formatNum(projData.normW1, 2), tone: 'emerald' },
-                    { label: '||w₂||', value: formatNum(projData.normW2, 2), tone: 'rose' },
-                    { label: 'w₁·w₂', value: '0', tone: 'amber' },
-                  ]
-                : [
-                    { label: 'P₀', value: `(${formatNum(p0.x, 1)}, ${formatNum(p0.y, 1)})`, tone: 'cyan' },
-                    { label: 'Dist D', value: formatNum(distData.dist, 3), tone: 'rose' },
-                  ]
-            }
-          />
-          <div className="pointer-events-none absolute bottom-2.5 left-2.5 rounded-lg border border-slate-800/90 bg-slate-950/85 px-2.5 py-1 text-[11px] text-slate-300">
+          >
             {mode === 'proj'
-              ? 'Drag u (cyan) or axis a (amber)'
-              : 'Drag point P₀ (cyan) relative to the line'}
+              ? 'Drag u or axis a directly on the coordinate plane.'
+              : 'Drag point P₀ relative to the line.'}
           </div>
         </div>
 
-        <div className="flex flex-col justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/55 p-4 text-xs lg:col-span-5">
+        <div
+          className="flex flex-col justify-between gap-3 border-t p-4 text-xs lg:col-span-5 lg:border-l lg:border-t-0"
+          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+        >
           {mode === 'proj' ? (
             <div className="space-y-3">
-              <div className="rounded-xl border border-slate-800/80 bg-slate-900/80 p-3">
+              <div
+                className="rounded-lg border p-3"
+                style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+              >
                 <MathTex
                   block
-                  tex={String.raw`\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}(\mathbf{u}) = \frac{\mathbf{u}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a} = \frac{${formatNum(projData.ua, 2)}}{${formatNum(projData.aa, 2)}}\mathbf{a} = \begin{bmatrix}${formatNum(projData.w1.x, 2)}\\${formatNum(projData.w1.y, 2)}\end{bmatrix}`}
+                  tex={String.raw`\mathbf{w}_1 = \frac{\mathbf{u}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a} = \frac{${toLatexFraction(projData.ua)}}{${toLatexFraction(projData.aa)}}\mathbf{a} = \begin{bmatrix}${toLatexFraction(projData.w1.x)}\\${toLatexFraction(projData.w1.y)}\end{bmatrix}`}
                 />
                 <MathTex
                   block
-                  tex={String.raw`\mathbf{w}_2 = \mathbf{u} - \mathbf{w}_1 = \begin{bmatrix}${formatNum(projData.w2.x, 2)}\\${formatNum(projData.w2.y, 2)}\end{bmatrix}`}
+                  tex={String.raw`\mathbf{w}_2 = \mathbf{u} - \mathbf{w}_1 = \begin{bmatrix}${toLatexFraction(projData.w2.x)}\\${toLatexFraction(projData.w2.y)}\end{bmatrix}`}
                 />
               </div>
-              <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-2.5 text-emerald-200">
+              <div
+                className="rounded-lg border p-2.5"
+                style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+              >
                 <div>
                   Orthogonality check:{' '}
                   <MathTex
                     tex={String.raw`\mathbf{w}_1 \cdot \mathbf{w}_2 = ${formatNum(projData.w1.x * projData.w2.x + projData.w1.y * projData.w2.y, 3)} = 0`}
                   />
                 </div>
-                <div className="mt-1 text-[11px]">
+                <div className="mt-1 text-[11px]" style={{ color: palette.textMuted }}>
                   Pythagoras:{' '}
                   <MathTex
-                    tex={String.raw`\|\mathbf{w}_1\|^2 + \|\mathbf{w}_2\|^2 = ${formatNum(u.x * u.x + u.y * u.y, 2)} = \|\mathbf{u}\|^2`}
+                    tex={String.raw`\|\mathbf{w}_1\|^2 + \|\mathbf{w}_2\|^2 = ${toLatexFraction(u.x * u.x + u.y * u.y)} = \|\mathbf{u}\|^2`}
                   />
                 </div>
               </div>
-              <p className="text-[11px] text-slate-400">
-                Notice: Scaling <MathTex tex={String.raw`\mathbf{a}`} /> longer or shorter does NOT change{' '}
-                <MathTex tex={String.raw`\operatorname{proj}_{\mathbf{a}}(\mathbf{u})`} /> because the length cancels out!
+              <p className="text-[11px]" style={{ color: palette.textMuted }}>
+                Scaling <MathTex tex={String.raw`\mathbf{a}`} /> longer or shorter does not change{' '}
+                <MathTex tex={String.raw`\operatorname{proj}_{\mathbf{a}}(\mathbf{u})`} /> because its length cancels out.
               </p>
             </div>
           ) : (
             <div className="space-y-3">
               <div className="grid grid-cols-3 gap-2">
                 <label className="space-y-1">
-                  <span className="text-slate-400">a = {lineA}</span>
+                  <span style={{ color: palette.textMuted }}>a = {lineA}</span>
                   <input
                     type="range"
                     min={-3}
@@ -519,7 +759,7 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">b = {lineB}</span>
+                  <span style={{ color: palette.textMuted }}>b = {lineB}</span>
                   <input
                     type="range"
                     min={-3}
@@ -534,7 +774,7 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
                   />
                 </label>
                 <label className="space-y-1">
-                  <span className="text-slate-400">c = {lineC}</span>
+                  <span style={{ color: palette.textMuted }}>c = {lineC}</span>
                   <input
                     type="range"
                     min={-5}
@@ -546,13 +786,16 @@ export const ProjectionVisualizer: React.FC<VisualizerGuidedProps> = ({
                   />
                 </label>
               </div>
-              <div className="rounded-xl border border-slate-800/80 bg-slate-900/80 p-3">
+              <div
+                className="rounded-lg border p-3"
+                style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+              >
                 <MathTex
                   block
-                  tex={String.raw`D = \frac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}} = \frac{|${formatNum(distData.signed, 2)}|}{\sqrt{${lineA * lineA + lineB * lineB}}} = ${formatNum(distData.dist, 3)}`}
+                  tex={String.raw`D = \frac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}} = \frac{|${toLatexFraction(distData.signed)}|}{\sqrt{${lineA * lineA + lineB * lineB}}} = ${formatNum(distData.dist, 3)}`}
                 />
               </div>
-              <p className="text-[11px] text-slate-300">
+              <p className="text-[11px]" style={{ color: palette.textMuted }}>
                 In <MathTex tex={String.raw`\mathbb{R}^3`} />, the distance from{' '}
                 <MathTex tex={String.raw`P_0(x_0, y_0, z_0)`} /> to plane{' '}
                 <MathTex tex={String.raw`ax + by + cz + d = 0`} /> is the exact same normal projection:{' '}
