@@ -12,6 +12,7 @@ references/
 .env
 .env.*
 *.local
+.vercel
 
 # Logs & editor artifacts
 *.log

@@ -587,7 +587,7 @@ $$\mathbf{c} \equiv A\mathbf{p} \pmod{26}.$$
 
 Because $c_1 = a_{11}p_1 + a_{12}p_2$ mixes BOTH letters together, the same letter encrypts differently depending on its partner. Yet for your recipient to decrypt via $A^{-1}\mathbf{c} \pmod{26}$, $\det(A)$ must have a **modular reciprocal** $\pmod{26}$ (we CANNOT divide by fractions like $\frac{1}{4}$ inside whole integers). The Hill 2-cipher diagram on the right shows encryption and modular invertibility for a sample key.`,
         visualCaption:
-          'Anton Table 1 maps A=1..Y=25, Z=0. Valid keys satisfy gcd(det(A), 26) = 1 so A⁻¹ (mod 26) exists cleanly',
+          'Anton Table 1 maps A=1..Y=25, Z=0. Valid keys satisfy gcd(det(A), 26) = 1 so A⁻¹ (mod 26) exists cleanly.',
         takeaway:
           'Hill ciphers multiply digraph vectors p by A mod 26—mixing letters pairwise—and are decryptable iff det(A) is neither even nor divisible by 13.',
       },

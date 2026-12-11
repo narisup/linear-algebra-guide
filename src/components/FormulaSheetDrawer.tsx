@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { BookOpen, X } from 'lucide-react';
 import { useSettings } from '../settings/settingsContext';
 import { MathTex, RichMath } from './MathTex';
+import { ImtCheckerPanel } from './ImtCheckerPanel';
 
 export type FormulaTabId =
   | 'unit-1-matrices'
@@ -12,10 +13,13 @@ export type FormulaTabId =
   | 'unit-6-eigen'
   | 'special';
 
+type DrawerSection = 'formulas' | 'imt';
+
 interface FormulaSheetDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   defaultTab?: FormulaTabId;
+  onNavigateLecture?: (lectureId: string) => void;
 }
 
 const FORMULA_TABS: { id: FormulaTabId; label: string }[] = [
@@ -32,7 +36,9 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
   isOpen,
   onClose,
   defaultTab = 'unit-1-matrices',
+  onNavigateLecture,
 }) => {
+  const [section, setSection] = useState<DrawerSection>('formulas');
   const [tab, setTab] = useState<FormulaTabId>(defaultTab);
   const { settings } = useSettings();
 
@@ -41,6 +47,11 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
   }, [defaultTab]);
 
   if (!isOpen) return null;
+
+  const handleNavigateLecture = (lectureId: string) => {
+    onClose();
+    onNavigateLecture?.(lectureId);
+  };
 
   const cardStyle: React.CSSProperties = {
     backgroundColor: 'var(--bg-page)',
@@ -67,7 +78,9 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
               <div>
                 <h2 className="text-base font-semibold">Formula Reference</h2>
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Key identities, geometric rules, and pitfalls organized by unit
+                  {section === 'formulas'
+                    ? 'Key identities, geometric rules, and pitfalls organized by unit'
+                    : 'Test any 2×2 or 3×3 matrix and observe all 10 equivalences together'}
                 </p>
               </div>
             </div>
@@ -82,40 +95,88 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </button>
           </div>
 
-          {/* 7 Tabs: Units 1–6 + Special Topics */}
-          <div className="mt-4 flex flex-wrap gap-1.5 text-xs">
-            {FORMULA_TABS.map((t) => {
-              const active = tab === t.id;
+          {/* Primary Segmented Switch: Formulas | Invertible Matrix Theorem */}
+          <div
+            className="mt-3.5 grid grid-cols-2 rounded-lg border p-0.5 text-xs"
+            style={{
+              backgroundColor: 'var(--bg-page)',
+              borderColor: 'var(--border-subtle)',
+            }}
+            role="tablist"
+            aria-label="Reference mode"
+          >
+            {(
+              [
+                { id: 'formulas', label: 'Formulas' },
+                { id: 'imt', label: 'Invertible Matrix Theorem' },
+              ] as { id: DrawerSection; label: string }[]
+            ).map((item) => {
+              const active = section === item.id;
               return (
                 <button
-                  key={t.id}
+                  key={item.id}
                   type="button"
-                  onClick={() => setTab(t.id)}
-                  className="rounded-md border px-3 py-1.5 font-medium transition"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSection(item.id)}
+                  className="rounded-md px-3 py-1.5 font-medium transition"
                   style={
                     active
                       ? {
                           backgroundColor: 'var(--accent)',
-                          borderColor: 'var(--accent)',
                           color: '#FFFFFF',
                         }
                       : {
-                          backgroundColor: 'var(--bg-page)',
-                          borderColor: 'var(--border-subtle)',
                           color: 'var(--text-secondary)',
                         }
                   }
                 >
-                  {t.label}
+                  {item.label}
                 </button>
               );
             })}
           </div>
+
+          {/* 7 Unit Tabs when Formulas is active */}
+          {section === 'formulas' && (
+            <div className="mt-3 flex flex-wrap gap-1.5 text-xs">
+              {FORMULA_TABS.map((t) => {
+                const active = tab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTab(t.id)}
+                    className="rounded-md border px-3 py-1.5 font-medium transition"
+                    style={
+                      active
+                        ? {
+                            backgroundColor: 'var(--accent)',
+                            borderColor: 'var(--accent)',
+                            color: '#FFFFFF',
+                          }
+                        : {
+                            backgroundColor: 'var(--bg-page)',
+                            borderColor: 'var(--border-subtle)',
+                            color: 'var(--text-secondary)',
+                          }
+                    }
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Scrollable Content */}
         <div className="lesson-prose flex-1 space-y-4 overflow-y-auto px-6 py-5 text-xs">
-          {tab === 'unit-1-matrices' && (
+          {section === 'imt' && (
+            <ImtCheckerPanel onNavigateLecture={handleNavigateLecture} />
+          )}
+
+          {section === 'formulas' && tab === 'unit-1-matrices' && (
             <>
               <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
                 <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
@@ -149,7 +210,7 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </>
           )}
 
-          {tab === 'unit-2-determinants' && (
+          {section === 'formulas' && tab === 'unit-2-determinants' && (
             <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
               <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
                 Determinants, Row Operations &amp; Multiplicative Laws
@@ -166,7 +227,7 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </div>
           )}
 
-          {tab === 'unit-3-vectors' && (
+          {section === 'formulas' && tab === 'unit-3-vectors' && (
             <>
               <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
                 <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
@@ -198,7 +259,7 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </>
           )}
 
-          {tab === 'unit-4-spaces' && (
+          {section === 'formulas' && tab === 'unit-4-spaces' && (
             <>
               <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
                 <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
@@ -231,7 +292,7 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </>
           )}
 
-          {tab === 'unit-5-basis' && (
+          {section === 'formulas' && tab === 'unit-5-basis' && (
             <>
               <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
                 <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
@@ -296,7 +357,7 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </>
           )}
 
-          {tab === 'unit-6-eigen' && (
+          {section === 'formulas' && tab === 'unit-6-eigen' && (
             <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
               <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>
                 Eigenvalues, Diagonalization &amp; Markov Chains
@@ -313,7 +374,7 @@ export const FormulaSheetDrawer: React.FC<FormulaSheetDrawerProps> = ({
             </div>
           )}
 
-          {tab === 'special' && (
+          {section === 'formulas' && tab === 'special' && (
             <>
               <div className="space-y-2 rounded-lg border p-4" style={cardStyle}>
                 <div className="font-semibold uppercase tracking-wider" style={{ color: 'var(--accent-text)' }}>

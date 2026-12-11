@@ -860,7 +860,7 @@ In the diagram on the right, the amber arrow ($\operatorname{proj}_{\mathbf{v}_1
 
 Dividing each perpendicular vector by its length then places both axes on the unit circle. This two-part idea—subtract the shadow, then normalize—is the **Gram–Schmidt Process**.`,
         visualCaption:
-          'Subtracting the shadow proj_v₁(u₂) leaves v₂ perpendicular to v₁ (v₁·v₂ = 0) whenever u₁ and u₂ are not collinear.',
+          'Step through 3D Gram–Schmidt as projection drop-lines strip away parallel components, carving three tilted vectors in ℝ³ into a mutually perpendicular orthogonal (and orthonormal) frame.',
         takeaway:
           'Gram–Schmidt subtracts away the parallel shadow of each new vector onto all already-orthogonal axes, keeping only the pure 90° piece.',
       },

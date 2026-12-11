@@ -63,7 +63,7 @@ Deleting row $i$ and column $j$ from an $n \times n$ matrix leaves an $(n-1) \ti
 
 Choosing a row or column rich in zeros eliminates most cofactor terms immediately, and for triangular matrices this collapses the entire calculation to multiplying the main diagonal.`,
         visualCaption:
-          'In 2×2, det(A) = ad - bc equals the signed area of the parallelogram spanned by the columns of A.',
+          'Hover or click any entry aᵢⱼ in the 3×3 matrix to cross out row i and column j, revealing the surviving 2×2 minor Mᵢⱼ and checkerboard sign (−1)ⁱ⁺ʲ for cofactor Cᵢⱼ.',
         takeaway:
           'Cofactor expansion computes det(A) recursively along any row or column; picking rows or columns packed with zeros collapses higher-order determinants quickly.',
       },
@@ -575,7 +575,7 @@ Because volume scaling composes by multiplication, applying $B$ and then $A$ mul
 
 By contrast, matrix addition does **not** preserve volume scaling: adding two invertible matrices $I_2 + (-I_2)$ gives $0$, collapsing area from $1 + 1 = 2$ down to $0$.`,
         visualCaption:
-          'Comparing "2 × Row 1" vs. "2A" in the 2×2 diagram illustrates why scaling all n rows scales area by 2ⁿ.',
+          'Switch between 2D Area and 3D Volume to watch det(A) track signed area or parallelepiped volume—including why 2A scales 3D volume by 2³ = 8, row swaps flip orientation, and singular matrices collapse to zero volume.',
         takeaway:
           'det(AB) = det(A)det(B), det(A⁻¹) = 1/det(A), det(kA) = kⁿ det(A), and A is invertible if and only if det(A) ≠ 0.',
       },

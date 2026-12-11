@@ -1,10 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pause, Play, RefreshCw, RotateCcw } from 'lucide-react';
 import { BracketedMatrixInput } from '../components/BracketedMatrixInput';
 import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
+import { Scene3DFallback } from '../components/Scene3DFallback';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
+import { Mat3, det3 } from './determinant3DMath';
+
+const DeterminantVolume3DScene = lazy(() =>
+  import('./DeterminantVolume3DScene').then((m) => ({ default: m.DeterminantVolume3DScene }))
+);
 import {
   CanvasLabelPlacer,
   chooseNiceTickStep,
@@ -77,14 +83,110 @@ const PRESETS: Preset[] = [
   },
 ];
 
+interface Preset3D {
+  id: string;
+  label: string;
+  shortLabel: string;
+  m: Mat3;
+  note: string;
+}
+
+const PRESETS_3D: Preset3D[] = [
+  {
+    id: 'stretch',
+    label: 'Stretch [2, 3/2, 1]',
+    shortLabel: 'Stretch',
+    m: [
+      [2, 0, 0],
+      [0, 1.5, 0],
+      [0, 0, 1],
+    ],
+    note: 'Non-uniform scaling along axes: det(A) = 2 × 3/2 × 1 = +3 (volume tripled, orientation kept).',
+  },
+  {
+    id: 'scale2a',
+    label: 'Scale by 2A (det × 8)',
+    shortLabel: 'Scale by 2A (det × 8)',
+    m: [
+      [2, 0, 0],
+      [0, 2, 0],
+      [0, 0, 2],
+    ],
+    note: 'Scaling all 3 rows by 2 multiplies volume by 2³ = 8: det(2I) = 8.',
+  },
+  {
+    id: 'rowswap',
+    label: 'Row Swap (Orientation Flip)',
+    shortLabel: 'Row Swap (Orientation Flip)',
+    m: [
+      [0, 1.5, 0],
+      [2, 0, 0],
+      [0, 0, 1],
+    ],
+    note: 'Swapping R₁ ↔ R₂ flips orientation: det(A) = −3 (same volume 3, negative sign).',
+  },
+  {
+    id: 'singular',
+    label: 'Singular (2D Plane, det = 0)',
+    shortLabel: 'Singular (Flattens to 2D Plane)',
+    m: [
+      [1.5, 0, 1.5],
+      [0, 1.5, 1.5],
+      [0.5, 0.5, 1],
+    ],
+    note: 'col₃ = col₁ + col₂: the parallelepiped collapses onto a 2D plane with zero volume (det = 0).',
+  },
+];
+
+const DEFAULT_MAT3: Mat3 = [
+  [2, 0, 0],
+  [0, 1.5, 0],
+  [0, 0, 1],
+];
+
 export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
   mode = 'sandbox',
   walkthroughStep = 0,
 }) => {
   const palette = useCanvasPalette();
+  const [dimMode, setDimMode] = useState<'2d' | '3d'>('2d');
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(containerRef, 340);
+
+  // 3D state
+  const [mat3, setMat3] = useState<Mat3>(DEFAULT_MAT3);
+  const [discoveryPreset3D, setDiscoveryPreset3D] = useState<number>(0);
+  const [morphT, setMorphT] = useState<number>(1);
+  const [autoOrbit, setAutoOrbit] = useState<boolean>(true);
+  const [resetCamSignal, setResetCamSignal] = useState<number>(0);
+  const [note3D, setNote3D] = useState<string>(
+    'Edit entries of A, choose a preset, or drag to orbit the parallelepiped.'
+  );
+  const [limitNotice3D, setLimitNotice3D] = useState<string | null>(null);
+  const morphRafRef = useRef<number>(0);
+
+  const triggerMorphReplay = useCallback(() => {
+    cancelAnimationFrame(morphRafRef.current);
+    setMorphT(0);
+    const start = performance.now();
+    const duration = 950;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setMorphT(eased);
+      if (p < 1) {
+        morphRafRef.current = requestAnimationFrame(step);
+      }
+    };
+    morphRafRef.current = requestAnimationFrame(step);
+  }, []);
+
+  useEffect(() => () => cancelAnimationFrame(morphRafRef.current), []);
+
+  const handleUserInteract3D = useCallback(() => {
+    setAutoOrbit(false);
+  }, []);
 
   const [mat, setMat] = useState<[[number, number], [number, number]]>([
     [2, 0.5],
@@ -267,6 +369,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
   }, [dragTarget]);
 
   useEffect(() => {
+    if (dimMode === '3d') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = setupHiDPICanvas(canvas, size.width, size.height);
@@ -385,6 +488,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
     dragTarget,
     hoverTarget,
     palette,
+    dimMode,
   ]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -482,32 +586,571 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
     setMat(cleanNext);
   };
 
-  const hudItems: TelemetryItem[] = [
-    {
-      label: 'det(A)',
-      value: toFraction(det),
-      tone: isSingular ? 'secondary' : isFlipped ? 'err' : 'ok',
-    },
-    { label: 'Area Scale', value: `${toFraction(Math.abs(det))}×`, tone: 'tertiary' },
-    {
-      label: 'Orientation',
-      value: isSingular ? 'Collapsed' : isFlipped ? 'Flipped (−)' : 'Preserved (+)',
-      tone: isSingular ? 'secondary' : isFlipped ? 'err' : 'ok',
-    },
-  ];
+  const activeMatrix3D = useMemo<Mat3>(() => {
+    if (mode === 'hook') {
+      return DEFAULT_MAT3;
+    }
+    if (mode === 'discovery') {
+      return (PRESETS_3D[discoveryPreset3D] ?? PRESETS_3D[0]).m;
+    }
+    if (mode === 'walkthrough' || mode === 'walkthrough2') {
+      if (walkthroughStep <= 0) {
+        return [
+          [1, 0, 0],
+          [0, 1, 0],
+          [0, 0, 1],
+        ];
+      }
+      if (walkthroughStep === 1) return PRESETS_3D[0].m;
+      if (walkthroughStep === 2) return PRESETS_3D[2].m;
+      return PRESETS_3D[3].m;
+    }
+    return mat3;
+  }, [mode, discoveryPreset3D, walkthroughStep, mat3]);
+
+  const det3Val = det3(activeMatrix3D);
+  const isSingular3D = Math.abs(det3Val) < 0.025;
+  const isFlipped3D = det3Val < -0.025;
+
+  const applyRowOp3D = (op: 'scaleR1' | 'swap' | 'addR2toR1' | 'scaleAll2') => {
+    const [r0, r1, r2] = mat3;
+    let next: Mat3;
+    let note: string;
+    if (op === 'scaleR1') {
+      next = [[r0[0] * 2, r0[1] * 2, r0[2] * 2], [...r1] as [number, number, number], [...r2] as [number, number, number]];
+      note = 'Scaled Row 1 by 2 → det(A) doubles (2×).';
+    } else if (op === 'swap') {
+      next = [[...r1] as [number, number, number], [...r0] as [number, number, number], [...r2] as [number, number, number]];
+      note = 'Swapped Row 1 ↔ Row 2 → det(A) flips sign (−det).';
+    } else if (op === 'addR2toR1') {
+      next = [
+        [r0[0] + r1[0], r0[1] + r1[1], r0[2] + r1[2]],
+        [...r1] as [number, number, number],
+        [...r2] as [number, number, number],
+      ];
+      note = 'Applied R₁ ← R₁ + R₂ → det(A) stays unchanged (volume preserved).';
+    } else {
+      next = [
+        [r0[0] * 2, r0[1] * 2, r0[2] * 2],
+        [r1[0] * 2, r1[1] * 2, r1[2] * 2],
+        [r2[0] * 2, r2[1] * 2, r2[2] * 2],
+      ];
+      note = 'Scaled entire 3×3 matrix by 2 → det(2A) = 2³ det(A) = 8 det(A).';
+    }
+
+    const exceeds = next.some((row) =>
+      row.some((v) => !Number.isFinite(v) || Math.abs(v) > ROW_OP_LIMIT)
+    );
+    if (exceeds) {
+      setLimitNotice3D(`Ceiling reached (|entry| > ${ROW_OP_LIMIT}) — reset or reverse`);
+      return;
+    }
+
+    const cleanNext: Mat3 = [
+      [Math.round(next[0][0] * 1e6) / 1e6, Math.round(next[0][1] * 1e6) / 1e6, Math.round(next[0][2] * 1e6) / 1e6],
+      [Math.round(next[1][0] * 1e6) / 1e6, Math.round(next[1][1] * 1e6) / 1e6, Math.round(next[1][2] * 1e6) / 1e6],
+      [Math.round(next[2][0] * 1e6) / 1e6, Math.round(next[2][1] * 1e6) / 1e6, Math.round(next[2][2] * 1e6) / 1e6],
+    ];
+    setLimitNotice3D(null);
+    setNote3D(note);
+    setMat3(cleanNext);
+    setMorphT(1);
+  };
+
+  const hudItems: TelemetryItem[] =
+    dimMode === '2d'
+      ? [
+          {
+            label: 'det(A)',
+            value: toFraction(det),
+            tone: isSingular ? 'secondary' : isFlipped ? 'err' : 'ok',
+          },
+          { label: 'Area Scale', value: `${toFraction(Math.abs(det))}×`, tone: 'tertiary' },
+          {
+            label: 'Orientation',
+            value: isSingular ? 'Collapsed' : isFlipped ? 'Flipped (−)' : 'Preserved (+)',
+            tone: isSingular ? 'secondary' : isFlipped ? 'err' : 'ok',
+          },
+        ]
+      : [
+          {
+            label: 'det(A)',
+            value: toFraction(det3Val),
+            tone: isSingular3D ? 'secondary' : isFlipped3D ? 'err' : 'ok',
+          },
+          { label: 'Volume Scale', value: `${toFraction(Math.abs(det3Val))}×`, tone: 'tertiary' },
+          {
+            label: 'Orientation',
+            value: isSingular3D ? 'Flattened (2D)' : isFlipped3D ? 'Flipped (−)' : 'Preserved (+)',
+            tone: isSingular3D ? 'secondary' : isFlipped3D ? 'err' : 'ok',
+          },
+        ];
 
   const isTwoColumn = mode === 'discovery' || mode === 'sandbox';
+
+  const activeSingular = dimMode === '2d' ? isSingular : isSingular3D;
+  const activeFlipped = dimMode === '2d' ? isFlipped : isFlipped3D;
+
+  const modeToggle = (
+    <div
+      className="inline-flex rounded-md border p-0.5 text-[10px] font-semibold"
+      style={{ backgroundColor: palette.surface, borderColor: palette.borderStrong }}
+      role="tablist"
+      aria-label="Dimension mode"
+    >
+      {(['2d', '3d'] as const).map((m) => {
+        const active = dimMode === m;
+        return (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => setDimMode(m)}
+            className="rounded px-2 py-0.5 transition"
+            style={
+              active
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    color: palette.primary,
+                  }
+                : {
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {m === '2d' ? '2D Area' : '3D Volume'}
+          </button>
+        );
+      })}
+    </div>
+  );
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
-        title="Signed Area Scaling"
+        title={dimMode === '2d' ? 'Signed Area Scaling' : '3D Signed Volume Scaling'}
         badge={{
-          text: isSingular ? 'DET = 0 · SINGULAR' : isFlipped ? 'ORIENTATION FLIPPED' : 'INVERTIBLE',
-          tone: isSingular ? 'secondary' : isFlipped ? 'err' : 'ok',
+          text: activeSingular
+            ? dimMode === '2d'
+              ? 'DET = 0 · SINGULAR'
+              : 'DET = 0 · 2D PLANE'
+            : activeFlipped
+              ? 'ORIENTATION FLIPPED'
+              : 'INVERTIBLE',
+          tone: activeSingular ? 'secondary' : activeFlipped ? 'err' : 'ok',
         }}
         items={hudItems}
+        rightSlot={modeToggle}
       />
+
+      {dimMode === '3d' ? (
+        <>
+          <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+            <div
+              className={`${
+                isTwoColumn
+                  ? 'border-b lg:col-span-7 lg:border-b-0 lg:border-r'
+                  : ''
+              } w-full`}
+              style={{ borderColor: palette.border }}
+            >
+              <Suspense fallback={<Scene3DFallback height={isTwoColumn ? 350 : 330} />}>
+                <DeterminantVolume3DScene
+                  matrix={activeMatrix3D}
+                  morphT={morphT}
+                  autoOrbit={autoOrbit}
+                  onUserInteract={handleUserInteract3D}
+                  resetCameraSignal={resetCamSignal}
+                  height={isTwoColumn ? 350 : 330}
+                />
+              </Suspense>
+            </div>
+
+            {mode === 'discovery' && (
+              <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="text-[11px] font-semibold uppercase tracking-wider"
+                      style={{ color: palette.textMuted }}
+                    >
+                      3D Presets
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setAutoOrbit((o) => !o)}
+                        className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px]"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.border,
+                          color: autoOrbit ? palette.primary : palette.textMuted,
+                        }}
+                      >
+                        {autoOrbit ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
+                        Orbit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setResetCamSignal((s) => s + 1)}
+                        className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px]"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.border,
+                          color: palette.textMuted,
+                        }}
+                      >
+                        <RotateCcw className="h-2.5 w-2.5" /> View
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {PRESETS_3D.map((p, idx) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => {
+                          setDiscoveryPreset3D(idx);
+                          setMorphT(1);
+                        }}
+                        className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                        style={
+                          discoveryPreset3D === idx
+                            ? {
+                                backgroundColor: palette.primaryFill,
+                                borderColor: palette.primary,
+                                color: palette.primary,
+                              }
+                            : {
+                                backgroundColor: palette.badgeBg,
+                                borderColor: palette.border,
+                                color: palette.textMuted,
+                              }
+                        }
+                      >
+                        {p.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div
+                    className="rounded-lg border p-3"
+                    style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+                  >
+                    <BracketedMatrixInput label="A =" values={activeMatrix3D} cellWidthClass="w-12" />
+                  </div>
+
+                  <div
+                    className="space-y-1.5 rounded-lg border px-3 py-2"
+                    style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+                  >
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span style={{ color: palette.textMuted }}>
+                        Morph Cube I → A ({Math.round(morphT * 100)}%)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={triggerMorphReplay}
+                        className="font-semibold hover:underline"
+                        style={{ color: palette.primary }}
+                      >
+                        Replay Morph
+                      </button>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={morphT}
+                      onChange={(e) => {
+                        cancelAnimationFrame(morphRafRef.current);
+                        setMorphT(parseFloat(e.target.value));
+                      }}
+                      className="w-full accent-current"
+                      style={{ color: palette.primary }}
+                    />
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                    {PRESETS_3D[discoveryPreset3D]?.note}
+                  </p>
+                </div>
+
+                <div
+                  className="rounded-lg border px-3 py-2 font-mono text-[11px]"
+                  style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+                >
+                  det(A) ={' '}
+                  <span
+                    className="font-bold"
+                    style={{
+                      color: isSingular3D
+                        ? palette.secondary
+                        : isFlipped3D
+                          ? palette.err
+                          : palette.ok,
+                    }}
+                  >
+                    {toFraction(det3Val)}
+                  </span>{' '}
+                  <span style={{ color: palette.textMuted }}>
+                    · Vol = {toFraction(Math.abs(det3Val))}× unit cube
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {mode === 'sandbox' && (
+              <div className="space-y-2.5 p-4 text-xs lg:col-span-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-medium" style={{ color: palette.primary }}>
+                    {note3D}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setAutoOrbit((o) => !o)}
+                      className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px]"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        borderColor: palette.border,
+                        color: autoOrbit ? palette.primary : palette.textMuted,
+                      }}
+                    >
+                      {autoOrbit ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                      Orbit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setResetCamSignal((s) => s + 1)}
+                      className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px]"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        borderColor: palette.border,
+                        color: palette.textMuted,
+                      }}
+                    >
+                      <RotateCcw className="h-3 w-3" /> View
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMat3(DEFAULT_MAT3);
+                        setMorphT(1);
+                        setLimitNotice3D(null);
+                        setNote3D('Reset to default 3×3 stretch matrix.');
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[10px]"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        borderColor: palette.border,
+                        color: palette.textMuted,
+                      }}
+                    >
+                      <RefreshCw className="h-3 w-3" /> Reset
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-2.5"
+                  style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+                >
+                  <BracketedMatrixInput
+                    label="A ="
+                    values={mat3}
+                    step={0.5}
+                    min={-ROW_OP_LIMIT}
+                    max={ROW_OP_LIMIT}
+                    cellWidthClass="w-12"
+                    onChange={(r, cIdx, numVal) => {
+                      const next: Mat3 = [
+                        [...mat3[0]] as [number, number, number],
+                        [...mat3[1]] as [number, number, number],
+                        [...mat3[2]] as [number, number, number],
+                      ];
+                      next[r][cIdx] = numVal;
+                      setLimitNotice3D(null);
+                      setMat3(next);
+                      setMorphT(1);
+                      setNote3D('Edited 3×3 matrix entry directly.');
+                    }}
+                  />
+                  <div className="space-y-1 font-mono text-[11px]" style={{ color: palette.textMuted }}>
+                    <div>
+                      det(A) ={' '}
+                      <span
+                        className="font-bold"
+                        style={{
+                          color: isSingular3D
+                            ? palette.secondary
+                            : isFlipped3D
+                              ? palette.err
+                              : palette.ok,
+                        }}
+                      >
+                        {toFraction(det3Val)}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-[10px]">
+                      <span style={{ color: palette.primary }}>■ col₁</span>
+                      <span style={{ color: palette.tertiary }}>■ col₂</span>
+                      <span style={{ color: palette.secondary }}>■ col₃</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div
+                  className="flex items-center gap-3 rounded-lg border px-3 py-1.5"
+                  style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+                >
+                  <span className="whitespace-nowrap text-[11px]" style={{ color: palette.textMuted }}>
+                    Morph ({Math.round(morphT * 100)}%)
+                  </span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.01}
+                    value={morphT}
+                    onChange={(e) => {
+                      cancelAnimationFrame(morphRafRef.current);
+                      setMorphT(parseFloat(e.target.value));
+                    }}
+                    className="w-full accent-current"
+                    style={{ color: palette.primary }}
+                  />
+                  <button
+                    type="button"
+                    onClick={triggerMorphReplay}
+                    className="whitespace-nowrap text-[11px] font-semibold hover:underline"
+                    style={{ color: palette.primary }}
+                  >
+                    Replay
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESETS_3D.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setMat3([
+                          [...p.m[0]] as [number, number, number],
+                          [...p.m[1]] as [number, number, number],
+                          [...p.m[2]] as [number, number, number],
+                        ]);
+                        setMorphT(1);
+                        setLimitNotice3D(null);
+                        setNote3D(p.note);
+                      }}
+                      className="rounded-md border px-2 py-1 text-[11px] font-medium transition"
+                      style={{
+                        backgroundColor: palette.badgeBg,
+                        borderColor: palette.borderStrong,
+                        color: palette.text,
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div
+                  className="space-y-1.5 border-t pt-2"
+                  style={{ borderColor: palette.border }}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      className="text-[10px] font-semibold uppercase tracking-wider"
+                      style={{ color: palette.textMuted }}
+                    >
+                      3D Row Operations
+                    </span>
+                    {limitNotice3D && (
+                      <span
+                        className="rounded border px-2 py-0.5 font-mono text-[10px] font-semibold"
+                        style={{
+                          color: palette.err,
+                          borderColor: palette.err,
+                          backgroundColor: palette.errFill,
+                        }}
+                      >
+                        {limitNotice3D}
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { op: 'scaleR1' as const, label: '2 × Row 1 (det ×2)', color: palette.tertiary },
+                      { op: 'swap' as const, label: 'Swap R₁ ↔ R₂ (−det)', color: palette.err },
+                      { op: 'addR2toR1' as const, label: 'R₁ + R₂ (Same det)', color: palette.ok },
+                      { op: 'scaleAll2' as const, label: '2A (det ×8)', color: palette.secondary },
+                    ].map((btn) => (
+                      <button
+                        key={btn.op}
+                        type="button"
+                        onClick={() => applyRowOp3D(btn.op)}
+                        className="rounded-md border px-2 py-1 text-[11px] font-semibold transition"
+                        style={{
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.borderStrong,
+                          color: btn.color,
+                        }}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {!isTwoColumn && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2.5 text-xs"
+              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+            >
+              <MathTex
+                tex={String.raw`A = \begin{bmatrix} ${toLatexFraction(activeMatrix3D[0][0])} & ${toLatexFraction(activeMatrix3D[0][1])} & ${toLatexFraction(activeMatrix3D[0][2])} \\ ${toLatexFraction(activeMatrix3D[1][0])} & ${toLatexFraction(activeMatrix3D[1][1])} & ${toLatexFraction(activeMatrix3D[1][2])} \\ ${toLatexFraction(activeMatrix3D[2][0])} & ${toLatexFraction(activeMatrix3D[2][1])} & ${toLatexFraction(activeMatrix3D[2][2])} \end{bmatrix}, \qquad \det(A) = ${toLatexFraction(det3Val)}`}
+                block
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={triggerMorphReplay}
+                  className="rounded border px-2 py-1 text-[11px] font-semibold"
+                  style={{
+                    backgroundColor: palette.surface,
+                    borderColor: palette.borderStrong,
+                    color: palette.primary,
+                  }}
+                >
+                  Replay Morph
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResetCamSignal((s) => s + 1)}
+                  className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px]"
+                  style={{
+                    backgroundColor: palette.surface,
+                    borderColor: palette.borderStrong,
+                    color: palette.textMuted,
+                  }}
+                >
+                  <RotateCcw className="h-3 w-3" /> Reset View
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
 
       <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
         <div
@@ -746,6 +1389,8 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
             block
           />
         </div>
+      )}
+        </>
       )}
     </div>
   );

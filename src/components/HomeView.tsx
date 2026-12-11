@@ -9,6 +9,7 @@ import { HeroTransformPreview } from './HeroTransformPreview';
 interface HomeViewProps {
   onNavigate: (route: ActiveRoute) => void;
   onOpenFormulas: () => void;
+  searchInputRef?: React.RefObject<HTMLInputElement>;
 }
 
 function readLastLessonId(): string | null {
@@ -20,7 +21,11 @@ function readLastLessonId(): string | null {
   }
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenFormulas }) => {
+export const HomeView: React.FC<HomeViewProps> = ({
+  onNavigate,
+  onOpenFormulas,
+  searchInputRef,
+}) => {
   const [query, setQuery] = useState('');
   const [lastLessonId, setLastLessonId] = useState<string | null>(() => readLastLessonId());
   const missedEntries = useMissedQuestions();
@@ -170,18 +175,27 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenFormulas }
             style={{ color: 'var(--text-muted)' }}
           />
           <input
+            ref={searchInputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                if (query) setQuery('');
+                e.currentTarget.blur();
+              }
+            }}
             placeholder="Search topics, theorems, or terms... e.g., RREF, null space, Gram–Schmidt"
-            className="w-full rounded-lg border py-3 pl-10 pr-10 text-sm transition focus:outline-none"
+            className={`w-full rounded-lg border py-3 pl-10 text-sm transition focus:outline-none ${
+              query ? 'pr-10' : 'pr-20'
+            }`}
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: query.trim() ? 'var(--accent)' : 'var(--border-strong)',
               color: 'var(--text-primary)',
             }}
           />
-          {query && (
+          {query ? (
             <button
               type="button"
               onClick={() => setQuery('')}
@@ -191,6 +205,31 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenFormulas }
             >
               <X className="h-4 w-4" />
             </button>
+          ) : (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-1 text-[11px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <kbd
+                className="rounded border px-1.5 py-0.5 font-mono leading-none"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                ⌘K
+              </kbd>
+              <kbd
+                className="rounded border px-1.5 py-0.5 font-mono leading-none"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                /
+              </kbd>
+            </span>
           )}
         </div>
 
@@ -346,21 +385,48 @@ export const HomeView: React.FC<HomeViewProps> = ({ onNavigate, onOpenFormulas }
         </div>
       </section>
 
-      {/* Low-emphasis About Card */}
+      {/* Editor's Note */}
       <footer
-        className="rounded-lg border px-5 py-4 text-xs leading-relaxed"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-          color: 'var(--text-muted)',
-        }}
+        className="border-t pt-8"
+        style={{ borderColor: 'var(--border-subtle)' }}
       >
-        <div className="mb-1 font-semibold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-          About
+        <div className="max-w-2xl space-y-3 text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+          <h2
+            className="text-[11px] font-semibold uppercase tracking-wider"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            EDITOR&apos;S NOTE
+          </h2>
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Made by a first-year linear algebra student studying for finals who got tired of learning from static textbooks and dry lecture slides with barely any visuals. Play around with the 2D/3D labs as you go, then lock in each topic with the worked examples and practice MCQs.
+          </p>
+          <p>
+            <span className="font-medium" style={{ color: 'var(--text-secondary)' }}>
+              Disclaimer:
+            </span>{' '}
+            This is an independent, student-built passion project loosely following a standard introductory textbook, so it may not match every university syllabus. Spot a bug or typo? Email{' '}
+            <a
+              href="mailto:nicksoldatenkov07@gmail.com"
+              className="underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[var(--text-primary)]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              nicksoldatenkov07@gmail.com
+            </a>{' '}
+            or open an issue on GitHub. Thanks for using the site.
+          </p>
+          <p className="pt-1 font-mono text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            — Nick ·{' '}
+            <a
+              href="https://github.com/narisup"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[var(--text-primary)]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              github.com/narisup
+            </a>
+          </p>
         </div>
-        <p>
-          This project started as a personal undergraduate linear algebra study notebook and grew into an interactive visual guide. Each topic pairs geometric intuition and step-by-step worked examples with live 2D and 3D diagrams.
-        </p>
       </footer>
     </div>
   );

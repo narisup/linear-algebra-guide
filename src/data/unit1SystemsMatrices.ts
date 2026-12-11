@@ -63,7 +63,7 @@ Keeping track of variable names $x_1, x_2, \dots, x_n$ and plus signs across fou
 
 The accompanying diagram pairs two lines in $\mathbb{R}^2$ with their linear equations and augmented matrix $[A \mid \mathbf{b}]$, illustrating how algebraic coefficients, matrix layout, and geometric intersections correspond.`,
         visualCaption:
-          'Two lines in ℝ² either cross at a single point, run parallel (0 solutions), or coincide along one line (infinitely many solutions).',
+          'Switch between 2D Lines and 3D Planes to see linear systems produce a unique intersection point, infinitely many solutions along a line, or no common solution.',
         takeaway:
           'Linear equations represent flat lines or hyperplanes, so every linear system has 0, 1, or infinitely many solutions and packs cleanly into an augmented matrix.',
       },
@@ -585,7 +585,7 @@ When $A$ multiplies a vector $\mathbf{x} = (x_1, \dots, x_n)^T$, the output $A\m
 
 The diagram on the right illustrates how the columns of a $2 \times 2$ matrix determine where the standard unit vectors land, shaping the transformed plane.`,
         visualCaption:
-          'The columns of a matrix A tell you directly where the coordinate axes land under multiplication A·x.',
+          'Hover or tap any entry in AB to trace its Row i × Col j dot product—or switch to the column-combination view A·bⱼ and transpose reversal (AB)ᵀ = BᵀAᵀ.',
         takeaway:
           'Viewing AB column-by-column (A·bⱼ) and block-by-block links raw row-column dot products directly to linear combinations and geometric transformations.',
       },
@@ -842,7 +842,7 @@ Order matters everywhere in matrix algebra. Two matrices $A$ and $B$ typically s
 
 In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a parallelogram of signed area $ad - bc$. When $ad - bc \neq 0$, the mapping can be reversed uniquely back to the unit square via $A^{-1}$; when $ad - bc = 0$, space collapses flat and no inverse exists.`,
         visualCaption:
-          'A 2×2 matrix A is invertible precisely when the transformed parallelogram has nonzero area (ad - bc ≠ 0).',
+          'Compare the 2×2 inverse formula alongside live AB vs. BA products: A⁻¹ exists precisely when ad − bc ≠ 0, while matrix multiplication generally fails to commute.',
         takeaway:
           'Matrix algebra breaks commutativity, zero-product rules, and blind cancellation; whenever AB = BA = I, the inverse A⁻¹ is unique and reverses products via (AB)⁻¹ = B⁻¹A⁻¹.',
       },
@@ -1356,7 +1356,7 @@ Alongside that equivalence theorem, three structured matrix families govern much
 
 Notice one subtle rule for symmetric matrices: sums and scalar multiples stay symmetric, yet the product $AB$ of two symmetric matrices is symmetric **if and only if** $AB = BA$.`,
         visualCaption:
-          'When square RREF reaches Iₙ (2 pivots in 2×2), every target vector b has a unique solution; fewer pivots create free variables or inconsistent b.',
+          'Inspect diagonal, upper triangular, and symmetric (Aᵀ = A) matrices to see how zero zones and mirrored off-diagonal entries simplify powers, inverses, and determinants.',
         takeaway:
           'Square invertibility unites existence, uniqueness, trivial null space, and RREF = Iₙ, while triangular and symmetric structures preserve key properties under operations.',
       },

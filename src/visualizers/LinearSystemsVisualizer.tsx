@@ -1,10 +1,16 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshCw, RotateCcw } from 'lucide-react';
 import { BracketedMatrixInput } from '../components/BracketedMatrixInput';
 import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
+import { Scene3DFallback } from '../components/Scene3DFallback';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
+import { PRESETS_3D, System3DPresetId } from './linearSystems3DData';
+
+const LinearSystems3DScene = lazy(() =>
+  import('./LinearSystems3DScene').then((m) => ({ default: m.LinearSystems3DScene }))
+);
 import {
   CanvasLabelPlacer,
   drawDraggableHandle,
@@ -71,6 +77,22 @@ function formatLinearEqTex(row: [number, number, number]): string {
   }
   if (parts.length === 0) parts.push('0');
   return `${parts.join('')} = ${toLatexFraction(c)}`;
+}
+
+function formatLinearEq3DTex(coeffs: [number, number, number, number]): string {
+  const [a, b, c, d] = coeffs;
+  const vars = ['x', 'y', 'z'];
+  const vals = [a, b, c];
+  const parts: string[] = [];
+  vals.forEach((v, idx) => {
+    if (Math.abs(v) < 1e-9) return;
+    const sign = v > 0 ? (parts.length > 0 ? ' + ' : '') : parts.length > 0 ? ' - ' : '-';
+    const absV = Math.abs(v);
+    const coeff = Math.abs(absV - 1) < 1e-9 ? '' : toLatexFraction(absV);
+    parts.push(`${sign}${coeff}${vars[idx]}`);
+  });
+  if (parts.length === 0) parts.push('0');
+  return `${parts.join('')} = ${toLatexFraction(d)}`;
 }
 
 function classify2x2(
@@ -314,6 +336,10 @@ export const LinearSystemsVisualizer: React.FC<VisualizerGuidedProps> = ({
   const wrapRef = useRef<HTMLDivElement>(null);
   const size = useCanvasSize(wrapRef, 320);
 
+  const [dimMode, setDimMode] = useState<'2d' | '3d'>('2d');
+  const [preset3DId, setPreset3DId] = useState<System3DPresetId>('unique');
+  const [reset3DSignal, setReset3DSignal] = useState<number>(0);
+
   const [presetIdx, setPresetIdx] = useState<number>(0);
   const [r1, setR1] = useState<[number, number, number]>([1, -1, 1]);
   const [r2, setR2] = useState<[number, number, number]>([2, 1, 6]);
@@ -356,7 +382,7 @@ export const LinearSystemsVisualizer: React.FC<VisualizerGuidedProps> = ({
   }, [size.width, size.height, result]);
 
   useEffect(() => {
-    if (mode === 'walkthrough') return;
+    if (mode === 'walkthrough' || dimMode === '3d') return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = setupHiDPICanvas(canvas, size.width, size.height);
@@ -411,10 +437,210 @@ export const LinearSystemsVisualizer: React.FC<VisualizerGuidedProps> = ({
     placer.addLineLabel('Eq 1', activeRows.r1[0], activeRows.r1[1], activeRows.r1[2], palette.primary, 1);
     placer.addLineLabel('Eq 2', activeRows.r2[0], activeRows.r2[1], activeRows.r2[2], palette.tertiary, -1);
     placer.drawAll();
-  }, [mode, vp, size, activeRows, result, palette]);
+  }, [mode, dimMode, vp, size, activeRows, result, palette]);
 
   if (mode === 'walkthrough') {
     return <Example1MatrixBuilder step={walkthroughStep} />;
+  }
+
+  const dimToggle = (
+    <div
+      className="inline-flex rounded-md border p-0.5"
+      style={{ backgroundColor: palette.surface, borderColor: palette.borderStrong }}
+      role="group"
+      aria-label="Dimension mode"
+    >
+      {(
+        [
+          { id: '2d', label: '2D Lines' },
+          { id: '3d', label: '3D Planes' },
+        ] as const
+      ).map((opt) => {
+        const active = dimMode === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            onClick={() => setDimMode(opt.id)}
+            className="rounded px-2.5 py-0.5 text-[10px] font-semibold transition"
+            style={
+              active
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    color: palette.primary,
+                  }
+                : {
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {opt.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+
+  if (dimMode === '3d') {
+    const active3D = PRESETS_3D.find((p) => p.id === preset3DId) ?? PRESETS_3D[0];
+    const planePaletteColors = [palette.primary, palette.tertiary, palette.secondary];
+    const aug3DTex = String.raw`[A \mid \mathbf{b}] = \left[\begin{array}{ccc|c} ${active3D.planes
+      .map((pl) => pl.coeffs.map((v) => toLatexFraction(v)).join(' & '))
+      .join(String.raw` \\ `)} \end{array}\right]`;
+
+    const telemetry3D: TelemetryItem[] = [
+      {
+        label: 'Geometry',
+        value: active3D.geometryDesc,
+        tone: active3D.badgeTone,
+      },
+      {
+        label: 'Drag',
+        value: 'Orbit · Scroll to zoom',
+        tone: 'tertiary',
+      },
+    ];
+
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <DockedTelemetryBar
+          title="3D Planes System (3 × 3)"
+          badge={{ text: active3D.badgeText, tone: active3D.badgeTone }}
+          items={telemetry3D}
+          rightSlot={dimToggle}
+        />
+
+        <div className="grid lg:grid-cols-12">
+          <div
+            className="border-b lg:col-span-7 lg:border-b-0 lg:border-r"
+            style={{ borderColor: palette.border }}
+          >
+            <Suspense fallback={<Scene3DFallback height={350} />}>
+              <LinearSystems3DScene
+                preset={active3D}
+                height={350}
+                resetSignal={reset3DSignal}
+              />
+            </Suspense>
+          </div>
+
+          {/* Docked controls, equations, matrix, and legend outside 3D viewport */}
+          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className="text-[11px] font-semibold uppercase tracking-wider"
+                  style={{ color: palette.textMuted }}
+                >
+                  3D System Presets
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setReset3DSignal((n) => n + 1)}
+                  className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[10px] font-medium transition"
+                  style={{
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.border,
+                    color: palette.textMuted,
+                  }}
+                >
+                  <RotateCcw className="h-3 w-3" /> Reset View
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {PRESETS_3D.map((p) => {
+                  const active = p.id === active3D.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setPreset3DId(p.id)}
+                      className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                      style={
+                        active
+                          ? {
+                              backgroundColor: palette.primaryFill,
+                              borderColor: palette.primary,
+                              color: palette.primary,
+                            }
+                          : {
+                              backgroundColor: palette.badgeBg,
+                              borderColor: palette.border,
+                              color: palette.textMuted,
+                            }
+                      }
+                    >
+                      {p.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                {active3D.summary}
+              </p>
+            </div>
+
+            <div
+              className="space-y-2 rounded-lg border p-3"
+              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+            >
+              <div
+                className="text-[10px] font-semibold uppercase tracking-wider"
+                style={{ color: palette.textMuted }}
+              >
+                Planes &amp; Equations
+              </div>
+              <div className="space-y-1">
+                {active3D.planes.map((pl, idx) => (
+                  <div key={pl.label} className="flex items-center gap-2">
+                    <span
+                      className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
+                      style={{ backgroundColor: planePaletteColors[idx] }}
+                    />
+                    <span
+                      className="w-12 shrink-0 text-[10px] font-semibold"
+                      style={{ color: palette.textMuted }}
+                    >
+                      {pl.label}
+                    </span>
+                    <MathTex tex={formatLinearEq3DTex(pl.coeffs)} />
+                  </div>
+                ))}
+              </div>
+
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 border-t pt-2"
+                style={{ borderColor: palette.border }}
+              >
+                <div className="flex items-center gap-2">
+                  <span
+                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{
+                      backgroundColor:
+                        active3D.id === 'none' ? palette.err : palette.ok,
+                    }}
+                  />
+                  <span className="text-[10px] font-semibold" style={{ color: palette.textMuted }}>
+                    {active3D.id === 'unique'
+                      ? 'Intersection Point'
+                      : active3D.id === 'line'
+                      ? 'Intersection Line'
+                      : 'Pairwise Prism Edges'}
+                  </span>
+                </div>
+                <MathTex tex={active3D.solutionTex} />
+              </div>
+
+              <div className="overflow-x-auto border-t pt-2" style={{ borderColor: palette.border }}>
+                <MathTex tex={aug3DTex} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const badge =
@@ -447,7 +673,12 @@ export const LinearSystemsVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar title="Linear System & Matrix" badge={badge} items={telemetryItems} />
+      <DockedTelemetryBar
+        title="Linear System & Matrix"
+        badge={badge}
+        items={telemetryItems}
+        rightSlot={dimToggle}
+      />
 
       <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
         <div

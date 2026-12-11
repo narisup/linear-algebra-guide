@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { VisualizerGuidedProps, VisualizerId } from '../types/curriculum';
+import { Scene3DFallback } from '../components/Scene3DFallback';
 import { LinearSystemsVisualizer } from './LinearSystemsVisualizer';
 import {
   CofactorExpansionVisualizer,
@@ -15,16 +16,25 @@ import { ArgandVisualizer } from './ArgandVisualizer';
 import { PolarRootsVisualizer } from './PolarRootsVisualizer';
 import { DotProductVisualizer } from './DotProductVisualizer';
 import { ProjectionVisualizer } from './ProjectionVisualizer';
-import { CrossProduct3DVisualizer } from './CrossProduct3DVisualizer';
 import { AxiomTesterVisualizer } from './AxiomTesterVisualizer';
-import { SubspaceSandboxVisualizer } from './SubspaceSandboxVisualizer';
 import { RowReductionVisualizer } from './RowReductionVisualizer';
 import { DeterminantScalingVisualizer } from './DeterminantScalingVisualizer';
-import { SpanIndependence3DVisualizer } from './SpanIndependence3DVisualizer';
 import { BasisCoordinatesVisualizer } from './BasisCoordinatesVisualizer';
 import { GramSchmidtVisualizer } from './GramSchmidtVisualizer';
 import { FundamentalSpacesVisualizer } from './FundamentalSpacesVisualizer';
 import { HillCipherVisualizer } from './HillCipherVisualizer';
+
+const CrossProduct3DVisualizer = lazy(() =>
+  import('./CrossProduct3DVisualizer').then((m) => ({ default: m.CrossProduct3DVisualizer }))
+);
+const SubspaceSandboxVisualizer = lazy(() =>
+  import('./SubspaceSandboxVisualizer').then((m) => ({ default: m.SubspaceSandboxVisualizer }))
+);
+const SpanIndependence3DVisualizer = lazy(() =>
+  import('./SpanIndependence3DVisualizer').then((m) => ({
+    default: m.SpanIndependence3DVisualizer,
+  }))
+);
 
 const THEMED_VISUALIZERS = new Set<VisualizerId>([
   'linear-systems',
@@ -96,17 +106,29 @@ export const VisualizerRegistry: React.FC<RegistryProps> = ({
     case 'projection':
       return <ProjectionVisualizer {...props} />;
     case 'cross-product-3d':
-      return <CrossProduct3DVisualizer {...props} />;
+      return (
+        <Suspense fallback={<Scene3DFallback height={mode === 'sandbox' ? 480 : 440} />}>
+          <CrossProduct3DVisualizer {...props} />
+        </Suspense>
+      );
     case 'axiom-tester':
       return <AxiomTesterVisualizer {...props} />;
     case 'subspace-sandbox':
-      return <SubspaceSandboxVisualizer {...props} />;
+      return (
+        <Suspense fallback={<Scene3DFallback height={440} />}>
+          <SubspaceSandboxVisualizer {...props} />
+        </Suspense>
+      );
     case 'row-reduction':
       return <RowReductionVisualizer {...props} />;
     case 'determinant-scaling':
       return <DeterminantScalingVisualizer {...props} />;
     case 'span-independence-3d':
-      return <SpanIndependence3DVisualizer {...props} />;
+      return (
+        <Suspense fallback={<Scene3DFallback height={460} />}>
+          <SpanIndependence3DVisualizer {...props} />
+        </Suspense>
+      );
     case 'basis-coordinates':
       return <BasisCoordinatesVisualizer {...props} />;
     case 'gram-schmidt':

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ChevronDown,
   ChevronRight,
@@ -17,6 +17,7 @@ interface SidebarProps {
   onSelectRoute: (route: ActiveRoute) => void;
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  searchFocusSignal?: number;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -24,10 +25,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onSelectRoute,
   mobileOpen,
   onCloseMobile,
+  searchFocusSignal = 0,
 }) => {
   const [collapsedUnits, setCollapsedUnits] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState('');
+  const desktopSearchRef = useRef<HTMLInputElement>(null);
+  const mobileSearchRef = useRef<HTMLInputElement>(null);
   const missedEntries = useMissedQuestions();
+
+  useEffect(() => {
+    if (searchFocusSignal === 0) return;
+    const rafId = window.requestAnimationFrame(() => {
+      const target = mobileOpen ? mobileSearchRef.current : desktopSearchRef.current;
+      target?.focus();
+      target?.select();
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [searchFocusSignal, mobileOpen]);
 
   const searchResults = useMemo(() => searchCurriculum(query), [query]);
 
@@ -137,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     );
   };
 
-  const sidebarContent = (
+  const renderSidebarContent = (inputRef: React.RefObject<HTMLInputElement>) => (
     <div
       className="flex h-full flex-col border-r"
       style={{
@@ -182,18 +196,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
             style={{ color: 'var(--text-muted)' }}
           />
           <input
+            ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') {
+                if (query) setQuery('');
+                e.currentTarget.blur();
+              }
+            }}
             placeholder="Search topics..."
-            className="w-full rounded-md border py-1.5 pl-8 pr-7 text-xs focus:outline-none"
+            className={`w-full rounded-md border py-1.5 pl-8 text-xs focus:outline-none ${
+              query ? 'pr-7' : 'pr-14'
+            }`}
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: query ? 'var(--accent)' : 'var(--border-subtle)',
               color: 'var(--text-primary)',
             }}
           />
-          {query && (
+          {query ? (
             <button
               type="button"
               onClick={() => setQuery('')}
@@ -203,6 +226,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
             >
               <X className="h-3.5 w-3.5" />
             </button>
+          ) : (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2 top-1/2 flex -translate-y-1/2 items-center gap-0.5 text-[10px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <kbd
+                className="rounded border px-1 py-0.5 font-mono leading-none"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                ⌘K
+              </kbd>
+              <kbd
+                className="rounded border px-1 py-0.5 font-mono leading-none"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                /
+              </kbd>
+            </span>
           )}
         </div>
       </div>
@@ -321,12 +369,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      <aside className="hidden w-[280px] shrink-0 lg:block">{sidebarContent}</aside>
+      <aside className="hidden w-[280px] shrink-0 lg:block">
+        {renderSidebarContent(desktopSearchRef)}
+      </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onCloseMobile} />
-          <aside className="relative z-10 h-full w-[280px] max-w-[85vw]">{sidebarContent}</aside>
+          <aside className="relative z-10 h-full w-[280px] max-w-[85vw]">
+            {renderSidebarContent(mobileSearchRef)}
+          </aside>
         </div>
       )}
     </>
