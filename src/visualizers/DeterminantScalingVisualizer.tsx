@@ -381,7 +381,11 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
       ctx,
       vp,
       morphMatrix,
-      morphFlipped ? palette.warpedGridFlip : palette.warpedGrid
+      mode === 'sandbox'
+        ? morphFlipped
+          ? palette.warpedGridFlip
+          : palette.warpedGrid
+        : palette.warpedGrid
     );
 
     const [ox, oy] = worldToScreen(vp, 0, 0);
@@ -416,12 +420,28 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
     ctx.lineTo(c2x, c2y);
     ctx.closePath();
 
-    const fillColor = morphSingular
-      ? palette.secondaryFill
-      : morphFlipped
-      ? palette.errFill
-      : palette.okFill;
-    const strokeColor = morphSingular ? palette.secondary : morphFlipped ? palette.err : palette.ok;
+    const col1Color = mode === 'sandbox' ? palette.primary : palette.tertiary;
+    const col2Color = mode === 'sandbox' ? palette.tertiary : palette.secondary;
+    const fillColor =
+      mode === 'sandbox'
+        ? morphSingular
+          ? palette.secondaryFill
+          : morphFlipped
+          ? palette.errFill
+          : palette.okFill
+        : morphSingular || morphFlipped
+        ? palette.secondaryFill
+        : palette.tertiaryFill;
+    const strokeColor =
+      mode === 'sandbox'
+        ? morphSingular
+          ? palette.secondary
+          : morphFlipped
+          ? palette.err
+          : palette.ok
+        : morphSingular || morphFlipped
+        ? palette.secondary
+        : palette.tertiary;
     ctx.fillStyle = fillColor;
     ctx.fill();
     ctx.strokeStyle = strokeColor;
@@ -429,15 +449,15 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
     ctx.stroke();
     ctx.restore();
 
-    drawArrow(ctx, ox, oy, c1x, c1y, palette.primary, 2.8, undefined, false, false, palette);
-    drawArrow(ctx, ox, oy, c2x, c2y, palette.tertiary, 2.8, undefined, false, false, palette);
+    drawArrow(ctx, ox, oy, c1x, c1y, col1Color, 2.8, undefined, false, false, palette);
+    drawArrow(ctx, ox, oy, c2x, c2y, col2Color, 2.8, undefined, false, false, palette);
 
     if (canDrag) {
       drawDraggableHandle(
         ctx,
         c1x,
         c1y,
-        palette.primary,
+        col1Color,
         dragTarget === 'col1' || hoverTarget === 'col1',
         palette
       );
@@ -445,7 +465,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
         ctx,
         c2x,
         c2y,
-        palette.tertiary,
+        col2Color,
         dragTarget === 'col2' || hoverTarget === 'col2',
         palette
       );
@@ -460,7 +480,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
       oy,
       c1x,
       c1y,
-      palette.primary,
+      col1Color,
       { offset: 22, normalSign: -1 }
     );
     placer.addVectorLabel(
@@ -469,11 +489,12 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
       oy,
       c2x,
       c2y,
-      palette.tertiary,
+      col2Color,
       { offset: 22, normalSign: 1 }
     );
     placer.drawAll();
   }, [
+    mode,
     vp,
     size,
     morphMatrix,
@@ -573,7 +594,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
       row.some((v) => !Number.isFinite(v) || Math.abs(v) > ROW_OP_LIMIT)
     );
     if (exceeds) {
-      setLimitNotice(`Ceiling reached (|entry| > ${ROW_OP_LIMIT}) — reset or reverse`);
+      setLimitNotice(`Ceiling reached (|entry| > ${ROW_OP_LIMIT}): reset or reverse`);
       return;
     }
 
@@ -642,7 +663,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
       row.some((v) => !Number.isFinite(v) || Math.abs(v) > ROW_OP_LIMIT)
     );
     if (exceeds) {
-      setLimitNotice3D(`Ceiling reached (|entry| > ${ROW_OP_LIMIT}) — reset or reverse`);
+      setLimitNotice3D(`Ceiling reached (|entry| > ${ROW_OP_LIMIT}): reset or reverse`);
       return;
     }
 
@@ -726,6 +747,180 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
     </div>
   );
 
+  if (mode !== 'sandbox') {
+    const activeDetStr = dimMode === '2d' ? toFraction(det) : toFraction(det3Val);
+    const mat3Tex = String.raw`A = \begin{bmatrix} ${toLatexFraction(activeMatrix3D[0][0])} & ${toLatexFraction(activeMatrix3D[0][1])} & ${toLatexFraction(activeMatrix3D[0][2])} \\ ${toLatexFraction(activeMatrix3D[1][0])} & ${toLatexFraction(activeMatrix3D[1][1])} & ${toLatexFraction(activeMatrix3D[1][2])} \\ ${toLatexFraction(activeMatrix3D[2][0])} & ${toLatexFraction(activeMatrix3D[2][1])} & ${toLatexFraction(activeMatrix3D[2][2])} \end{bmatrix}, \qquad \det(A) = ${toLatexFraction(det3Val)}`;
+    const mat2Tex = String.raw`A = \begin{bmatrix} ${toLatexFraction(a)} & ${toLatexFraction(b)} \\ ${toLatexFraction(c)} & ${toLatexFraction(d)} \end{bmatrix}, \qquad \det(A) = (${toLatexFraction(a)})(${toLatexFraction(d)}) - (${toLatexFraction(b)})(${toLatexFraction(c)}) = ${toLatexFraction(det)}`;
+
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            {dimMode === '2d' ? (
+              <>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+                  col₁
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+                  col₂
+                </span>
+              </>
+            ) : (
+              <span>3D Parallelepiped · Drag to orbit</span>
+            )}
+            <span className="font-mono font-medium" style={{ color: palette.text }}>
+              det(A) = {activeDetStr}
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            {dimMode === '3d' && (
+              <button
+                type="button"
+                onClick={() => setResetCamSignal((s) => s + 1)}
+                className="inline-flex items-center gap-1 text-[11px] hover:underline"
+                style={{ color: palette.textMuted }}
+              >
+                <RotateCcw className="h-3 w-3" /> Reset
+              </button>
+            )}
+            {modeToggle}
+          </div>
+        </div>
+
+        {dimMode === '3d' ? (
+          <>
+            <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+              <div
+                className={`${
+                  isTwoColumn ? 'border-b lg:col-span-7 lg:border-b-0 lg:border-r' : ''
+                } w-full`}
+                style={{ borderColor: palette.border }}
+              >
+                <Suspense fallback={<Scene3DFallback height={isTwoColumn ? 330 : 310} />}>
+                  <DeterminantVolume3DScene
+                    matrix={activeMatrix3D}
+                    morphT={1}
+                    autoOrbit={false}
+                    onUserInteract={handleUserInteract3D}
+                    resetCameraSignal={resetCamSignal}
+                    height={isTwoColumn ? 330 : 310}
+                  />
+                </Suspense>
+              </div>
+
+              {mode === 'discovery' && (
+                <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {PRESETS_3D.map((p, idx) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setDiscoveryPreset3D(idx)}
+                          className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                          style={
+                            discoveryPreset3D === idx
+                              ? {
+                                  backgroundColor: palette.primaryFill,
+                                  borderColor: palette.primary,
+                                  color: palette.primary,
+                                }
+                              : {
+                                  backgroundColor: palette.badgeBg,
+                                  borderColor: palette.border,
+                                  color: palette.textMuted,
+                                }
+                          }
+                        >
+                          {p.shortLabel}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                      {PRESETS_3D[discoveryPreset3D]?.note}
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto border-t pt-3" style={{ borderColor: palette.border }}>
+                    <MathTex tex={mat3Tex} block />
+                  </div>
+                </div>
+              )}
+            </div>
+            {!isTwoColumn && (
+              <div className="overflow-x-auto border-t px-4 py-2.5 text-xs" style={{ borderColor: palette.border }}>
+                <MathTex tex={mat3Tex} block />
+              </div>
+            )}
+          </>
+        ) : (
+          <>
+            <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+              <div
+                ref={containerRef}
+                className={`${
+                  isTwoColumn
+                    ? 'h-[330px] border-b lg:col-span-7 lg:border-b-0 lg:border-r'
+                    : 'h-[310px]'
+                } w-full`}
+                style={{ backgroundColor: palette.bg, borderColor: palette.border }}
+              >
+                <canvas ref={canvasRef} className="block h-full w-full" />
+              </div>
+
+              {mode === 'discovery' && (
+                <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+                  <div className="space-y-3">
+                    <div className="flex flex-wrap gap-1.5">
+                      {PRESETS.slice(0, 3).map((p, idx) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setDiscoveryPreset(idx)}
+                          className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                          style={
+                            discoveryPreset === idx
+                              ? {
+                                  backgroundColor: palette.primaryFill,
+                                  borderColor: palette.primary,
+                                  color: palette.primary,
+                                }
+                              : {
+                                  backgroundColor: palette.badgeBg,
+                                  borderColor: palette.border,
+                                  color: palette.textMuted,
+                                }
+                          }
+                        >
+                          {p.shortLabel}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                      {PRESETS[discoveryPreset]?.note}
+                    </p>
+                  </div>
+                  <div className="overflow-x-auto border-t pt-3" style={{ borderColor: palette.border }}>
+                    <MathTex tex={mat2Tex} block />
+                  </div>
+                </div>
+              )}
+            </div>
+            {!isTwoColumn && (
+              <div className="overflow-x-auto border-t px-4 py-2.5 text-xs" style={{ borderColor: palette.border }}>
+                <MathTex tex={mat2Tex} block />
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
@@ -766,142 +961,6 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
                 />
               </Suspense>
             </div>
-
-            {mode === 'discovery' && (
-              <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="text-[11px] font-semibold uppercase tracking-wider"
-                      style={{ color: palette.textMuted }}
-                    >
-                      3D Presets
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setAutoOrbit((o) => !o)}
-                        className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px]"
-                        style={{
-                          backgroundColor: palette.badgeBg,
-                          borderColor: palette.border,
-                          color: autoOrbit ? palette.primary : palette.textMuted,
-                        }}
-                      >
-                        {autoOrbit ? <Pause className="h-2.5 w-2.5" /> : <Play className="h-2.5 w-2.5" />}
-                        Orbit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setResetCamSignal((s) => s + 1)}
-                        className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px]"
-                        style={{
-                          backgroundColor: palette.badgeBg,
-                          borderColor: palette.border,
-                          color: palette.textMuted,
-                        }}
-                      >
-                        <RotateCcw className="h-2.5 w-2.5" /> View
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5">
-                    {PRESETS_3D.map((p, idx) => (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() => {
-                          setDiscoveryPreset3D(idx);
-                          setMorphT(1);
-                        }}
-                        className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                        style={
-                          discoveryPreset3D === idx
-                            ? {
-                                backgroundColor: palette.primaryFill,
-                                borderColor: palette.primary,
-                                color: palette.primary,
-                              }
-                            : {
-                                backgroundColor: palette.badgeBg,
-                                borderColor: palette.border,
-                                color: palette.textMuted,
-                              }
-                        }
-                      >
-                        {p.shortLabel}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div
-                    className="rounded-lg border p-3"
-                    style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-                  >
-                    <BracketedMatrixInput label="A =" values={activeMatrix3D} cellWidthClass="w-12" />
-                  </div>
-
-                  <div
-                    className="space-y-1.5 rounded-lg border px-3 py-2"
-                    style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-                  >
-                    <div className="flex items-center justify-between text-[11px]">
-                      <span style={{ color: palette.textMuted }}>
-                        Morph Cube I → A ({Math.round(morphT * 100)}%)
-                      </span>
-                      <button
-                        type="button"
-                        onClick={triggerMorphReplay}
-                        className="font-semibold hover:underline"
-                        style={{ color: palette.primary }}
-                      >
-                        Replay Morph
-                      </button>
-                    </div>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={morphT}
-                      onChange={(e) => {
-                        cancelAnimationFrame(morphRafRef.current);
-                        setMorphT(parseFloat(e.target.value));
-                      }}
-                      className="w-full accent-current"
-                      style={{ color: palette.primary }}
-                    />
-                  </div>
-
-                  <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
-                    {PRESETS_3D[discoveryPreset3D]?.note}
-                  </p>
-                </div>
-
-                <div
-                  className="rounded-lg border px-3 py-2 font-mono text-[11px]"
-                  style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-                >
-                  det(A) ={' '}
-                  <span
-                    className="font-bold"
-                    style={{
-                      color: isSingular3D
-                        ? palette.secondary
-                        : isFlipped3D
-                          ? palette.err
-                          : palette.ok,
-                    }}
-                  >
-                    {toFraction(det3Val)}
-                  </span>{' '}
-                  <span style={{ color: palette.textMuted }}>
-                    · Vol = {toFraction(Math.abs(det3Val))}× unit cube
-                  </span>
-                </div>
-              </div>
-            )}
 
             {mode === 'sandbox' && (
               <div className="space-y-2.5 p-4 text-xs lg:col-span-5">
@@ -1184,63 +1243,7 @@ export const DeterminantScalingVisualizer: React.FC<VisualizerGuidedProps> = ({
           />
         </div>
 
-        {/* Side panel for Stage 2 (discovery) and Stage 5 (sandbox) */}
-        {mode === 'discovery' && (
-          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
-            <div className="space-y-3">
-              <div
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: palette.textMuted }}
-              >
-                Presets
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESETS.slice(0, 3).map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setDiscoveryPreset(idx)}
-                    className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                    style={
-                      discoveryPreset === idx
-                        ? {
-                            backgroundColor: palette.primaryFill,
-                            borderColor: palette.primary,
-                            color: palette.primary,
-                          }
-                        : {
-                            backgroundColor: palette.badgeBg,
-                            borderColor: palette.border,
-                            color: palette.textMuted,
-                          }
-                    }
-                  >
-                    {p.shortLabel}
-                  </button>
-                ))}
-              </div>
-              <div
-                className="rounded-lg border p-3"
-                style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-              >
-                <BracketedMatrixInput label="A =" values={activeMatrix} />
-              </div>
-              <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
-                {PRESETS[discoveryPreset]?.note}
-              </p>
-            </div>
-            <div
-              className="rounded-lg border px-3 py-2"
-              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-            >
-              <MathTex
-                tex={String.raw`\det(A) = (${toLatexFraction(a)})(${toLatexFraction(d)}) - (${toLatexFraction(b)})(${toLatexFraction(c)}) = ${toLatexFraction(det)}`}
-                block
-              />
-            </div>
-          </div>
-        )}
-
+        {/* Side panel for Stage 5 (sandbox) */}
         {mode === 'sandbox' && (
           <div className="space-y-3 p-4 text-xs lg:col-span-5">
             <div className="flex flex-wrap items-center justify-between gap-2">

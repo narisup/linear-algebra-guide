@@ -170,8 +170,8 @@ const GuidedCross3DCanvas: React.FC<{
     if (mode === 'hook') {
       out.push(
         { id: 'u', text: 'u', pos: [2.7, 0, 0], color: palette.tertiary },
-        { id: 'v', text: 'v', pos: [0.6, 2.4, 0], color: palette.ok },
-        { id: 'uv', text: 'u × v (90° Normal)', pos: [0, 0, 4.1], color: palette.primary }
+        { id: 'v', text: 'v', pos: [0.6, 2.4, 0], color: palette.tertiary },
+        { id: 'uv', text: 'u × v (90° Normal)', pos: [0, 0, 4.1], color: palette.secondary }
       );
       return out;
     }
@@ -182,7 +182,7 @@ const GuidedCross3DCanvas: React.FC<{
           id: 'v',
           text: `v (${discAngleDeg}°)`,
           pos: [discV[0] * 1.12, discV[1] * 1.12, 0.15],
-          color: palette.ok,
+          color: palette.tertiary,
         }
       );
       if (discArea > 0.15) {
@@ -191,7 +191,7 @@ const GuidedCross3DCanvas: React.FC<{
           id: 'uv',
           text: discFlip ? 'v × u (−Z Down)' : 'u × v (+Z Up)',
           pos: [0, 0, zTip + (zTip >= 0 ? 0.35 : -0.35)],
-          color: palette.primary,
+          color: palette.secondary,
         });
       }
       return out;
@@ -205,24 +205,24 @@ const GuidedCross3DCanvas: React.FC<{
 
       out.push(
         { id: 'A', text: 'A(2,1,3)', pos: add3(A, [0, 0, 0.35]), color: palette.tertiary },
-        { id: 'B', text: 'B(3,−1,5)', pos: add3(B, [0, 0, 0.35]), color: palette.ok },
-        { id: 'C', text: 'C(1,2,−3)', pos: add3(C, [0, 0, -0.35]), color: palette.secondary }
+        { id: 'B', text: 'B(3,−1,5)', pos: add3(B, [0, 0, 0.35]), color: palette.tertiary },
+        { id: 'C', text: 'C(1,2,−3)', pos: add3(C, [0, 0, -0.35]), color: palette.tertiary }
       );
       if (step >= 2) {
         out.push({
           id: 'n',
           text: 'n = AB × AC = (10,4,−1)',
           pos: add3(A, add3(nScaled, [0.2, 0, 0.28])),
-          color: palette.primary,
+          color: palette.secondary,
         });
       }
       if (step >= 4) {
         const pPos = testPointMode === 'on' ? scale3([2, 0, -1], s) : ([0, 0, 0] as Vec3);
         out.push({
           id: 'P',
-          text: testPointMode === 'on' ? 'P₁(2,0,−1) ON PLANE ✓' : 'P₂(0,0,0) OFF PLANE ✗',
+          text: testPointMode === 'on' ? 'P₁(2,0,−1) on plane' : 'P₂(0,0,0) off plane',
           pos: add3(pPos, [0, 0, 0.38]),
-          color: testPointMode === 'on' ? palette.ok : palette.err,
+          color: palette.secondary,
         });
       }
       return out;
@@ -235,87 +235,28 @@ const GuidedCross3DCanvas: React.FC<{
       const C = scale3([1, 3, 3], s);
       out.push(
         { id: 'A', text: 'A(1,1,2)', pos: add3(A, [0, 0, 0.28]), color: palette.tertiary },
-        { id: 'B', text: 'B(2,1,3)', pos: add3(B, [0, 0, 0.28]), color: palette.ok },
-        { id: 'C', text: 'C(1,3,3)', pos: add3(C, [0, 0, 0.28]), color: palette.secondary },
-        { id: 'cr', text: 'AB × AC = (−2,−1,2)', pos: add3(A, [-1.5, -0.8, 1.8]), color: palette.primary }
+        { id: 'B', text: 'B(2,1,3)', pos: add3(B, [0, 0, 0.28]), color: palette.tertiary },
+        { id: 'C', text: 'C(1,3,3)', pos: add3(C, [0, 0, 0.28]), color: palette.tertiary },
+        { id: 'cr', text: 'AB × AC = (−2,−1,2)', pos: add3(A, [-1.5, -0.8, 1.8]), color: palette.secondary }
       );
     } else if (step === 2) {
       out.push(
         { id: 'u', text: 'u', pos: [1.2, 0.8, 2.3], color: palette.secondary },
         { id: 'v', text: 'v', pos: [2.7, 0.4, 0.1], color: palette.tertiary },
-        { id: 'w', text: 'w', pos: [0.6, 2.5, 0.1], color: palette.ok },
-        { id: 'n', text: 'v × w', pos: [0, 0, 2.8], color: palette.primary }
+        { id: 'w', text: 'w', pos: [0.6, 2.5, 0.1], color: palette.tertiary },
+        { id: 'n', text: 'v × w', pos: [0, 0, 2.8], color: palette.secondary }
       );
     } else {
       out.push(
         { id: 'p0', text: 'P₀(2,3,−1)', pos: [1.2, 1.8, -0.6], color: palette.tertiary },
-        { id: 'q', text: 'Q(1,0,2)', pos: [0.6, 0, 1.2], color: palette.ok },
-        { id: 'n', text: 'n = QP₀ × d (90°)', pos: [1.0, 1.2, 2.4], color: palette.primary }
+        { id: 'q', text: 'Q(1,0,2)', pos: [0.6, 0, 1.2], color: palette.tertiary },
+        { id: 'n', text: 'n = QP₀ × d (90°)', pos: [1.0, 1.2, 2.4], color: palette.secondary }
       );
     }
     return out;
   }, [mode, step, testPointMode, discAngleDeg, discFlip, discV, discArea, discCrRaw, axisLabels, palette]);
 
   labelsDataRef.current = labels;
-
-  const hudItems = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: '||u||', value: '5/2', tone: 'tertiary' },
-        { label: '||v||', value: '2.28', tone: 'ok' },
-        { label: '||u×v|| (Area)', value: '11/2', tone: 'primary' },
-      ];
-    }
-    if (mode === 'discovery') {
-      return [
-        { label: 'Angle θ', value: `${discAngleDeg}°`, tone: 'secondary' },
-        { label: 'Area', value: formatNum(discArea, 2), tone: discArea > 0.05 ? 'ok' : 'err' },
-        {
-          label: 'Direction',
-          value: discArea < 0.05 ? '0 (Parallel)' : discFlip ? '−Z (Down)' : '+Z (Up)',
-          tone: 'primary',
-        },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const arr: TelemetryItem[][] = [
-        [{ label: 'A, B, C', value: '3 noncollinear points', tone: 'tertiary' }],
-        [
-          { label: 'AB', value: '(1, −2, 2)', tone: 'tertiary' },
-          { label: 'AC', value: '(−1, 1, −6)', tone: 'ok' },
-        ],
-        [
-          { label: 'n = AB×AC', value: '(10, 4, −1)', tone: 'primary' },
-          { label: 'Angle', value: '90°', tone: 'secondary' },
-        ],
-        [{ label: 'Plane', value: '10x + 4y − z = 21', tone: 'tertiary' }],
-        [
-          { label: 'n·AP₁', value: '0 ✓', tone: 'ok' },
-          { label: 'n·AP₂', value: '−21 ✗', tone: 'err' },
-        ],
-      ];
-      return arr[Math.max(0, Math.min(step, 4))];
-    }
-    if (step <= 0) {
-      return [{ label: 'AB × AC', value: '(−2, −1, 2), ||·|| = 3', tone: 'primary' }];
-    }
-    if (step === 1) {
-      return [
-        { label: 'Parallelogram', value: '3', tone: 'tertiary' },
-        { label: 'ΔABC Area', value: '3/2', tone: 'secondary' },
-      ];
-    }
-    if (step === 2) {
-      return [
-        { label: 'Volume', value: '|u·(v×w)| = |det|', tone: 'secondary' },
-        { label: 'Altitude', value: '||u|| cos φ', tone: 'primary' },
-      ];
-    }
-    return [
-      { label: 'Point + Line', value: 'P₀ + Line → Plane', tone: 'ok' },
-      { label: 'Normal', value: 'QP₀ × d', tone: 'primary' },
-    ];
-  }, [mode, step, discAngleDeg, discArea, discFlip]);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -338,8 +279,7 @@ const GuidedCross3DCanvas: React.FC<{
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.autoRotate = mode === 'hook';
-    controls.autoRotateSpeed = 0.7;
+    controls.autoRotate = false;
     controlsRef.current = controls;
 
     scene.add(new THREE.AmbientLight(0xffffff, palette.isDark ? 0.85 : 1.05));
@@ -422,9 +362,9 @@ const GuidedCross3DCanvas: React.FC<{
       const rawCr = mode === 'discovery' ? discCrRaw : cross3(u, v);
       const cr = scale3(rawCr, 0.68);
       dyn.add(createArrowMesh([0, 0, 0], u, t.tertiary, palette.isDark, 0.062));
-      dyn.add(createArrowMesh([0, 0, 0], v, t.ok, palette.isDark, 0.062));
+      dyn.add(createArrowMesh([0, 0, 0], v, t.tertiary, palette.isDark, 0.062));
       if (norm3(cr) > 0.08) {
-        dyn.add(createArrowMesh([0, 0, 0], cr, t.primary, palette.isDark, 0.075));
+        dyn.add(createArrowMesh([0, 0, 0], cr, t.secondary, palette.isDark, 0.075));
         const ra = createRightAngle3D([0, 0, 0], u, cr, t.secondary, 0.45);
         if (ra) dyn.add(ra);
       }
@@ -448,13 +388,13 @@ const GuidedCross3DCanvas: React.FC<{
         dyn.add(
           new THREE.Mesh(
             g,
-            new THREE.MeshBasicMaterial({ color: t.ok, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: t.tertiary, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
           )
         );
         dyn.add(
           new THREE.Line(
             new THREE.BufferGeometry().setFromPoints([p0, pu, puv, pv, p0]),
-            new THREE.LineBasicMaterial({ color: t.ok })
+            new THREE.LineBasicMaterial({ color: t.tertiary })
           )
         );
       }
@@ -471,16 +411,16 @@ const GuidedCross3DCanvas: React.FC<{
       const nScaled = scale3([10, 4, -1], 0.25);
 
       dyn.add(createPointSphere(A, t.tertiary, palette.isDark, 0.16));
-      dyn.add(createPointSphere(B, t.ok, palette.isDark, 0.16));
-      dyn.add(createPointSphere(C, t.secondary, palette.isDark, 0.16));
+      dyn.add(createPointSphere(B, t.tertiary, palette.isDark, 0.16));
+      dyn.add(createPointSphere(C, t.tertiary, palette.isDark, 0.16));
 
       if (step >= 1) {
         dyn.add(createArrowMesh(A, AB, t.tertiary, palette.isDark, 0.052));
-        dyn.add(createArrowMesh(A, AC, t.ok, palette.isDark, 0.052));
+        dyn.add(createArrowMesh(A, AC, t.tertiary, palette.isDark, 0.052));
       }
 
       if (step >= 2) {
-        dyn.add(createArrowMesh(A, nScaled, t.primary, palette.isDark, 0.07));
+        dyn.add(createArrowMesh(A, nScaled, t.secondary, palette.isDark, 0.07));
         const ra = createRightAngle3D(A, AB, nScaled, t.secondary, 0.42);
         if (ra) dyn.add(ra);
         const pA = toThree(A);
@@ -501,7 +441,7 @@ const GuidedCross3DCanvas: React.FC<{
         dyn.add(
           new THREE.Mesh(
             pg,
-            new THREE.MeshBasicMaterial({ color: t.secondary, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: t.tertiary, transparent: true, opacity: 0.2, side: THREE.DoubleSide })
           )
         );
       }
@@ -537,16 +477,15 @@ const GuidedCross3DCanvas: React.FC<{
         dyn.add(
           new THREE.Mesh(
             planeGeo,
-            new THREE.MeshBasicMaterial({ color: t.ok, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
+            new THREE.MeshBasicMaterial({ color: t.tertiary, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
           )
         );
       }
 
       if (step >= 4) {
         const pPos = testPointMode === 'on' ? scale3([2, 0, -1], s) : ([0, 0, 0] as Vec3);
-        const col = testPointMode === 'on' ? t.ok : t.err;
-        dyn.add(createPointSphere(pPos, col, palette.isDark, 0.18));
-        dyn.add(createArrowMesh(A, sub3(pPos, A), col, palette.isDark, 0.048));
+        dyn.add(createPointSphere(pPos, t.secondary, palette.isDark, 0.18));
+        dyn.add(createArrowMesh(A, sub3(pPos, A), t.secondary, palette.isDark, 0.048));
       }
       return;
     }
@@ -561,11 +500,11 @@ const GuidedCross3DCanvas: React.FC<{
       const AC = sub3(C, A);
       const cr = scale3(cross3(AB, AC), 0.72);
       dyn.add(createPointSphere(A, t.tertiary, palette.isDark, 0.14));
-      dyn.add(createPointSphere(B, t.ok, palette.isDark, 0.14));
-      dyn.add(createPointSphere(C, t.secondary, palette.isDark, 0.14));
+      dyn.add(createPointSphere(B, t.tertiary, palette.isDark, 0.14));
+      dyn.add(createPointSphere(C, t.tertiary, palette.isDark, 0.14));
       dyn.add(createArrowMesh(A, AB, t.tertiary, palette.isDark, 0.05));
-      dyn.add(createArrowMesh(A, AC, t.ok, palette.isDark, 0.05));
-      dyn.add(createArrowMesh(A, cr, t.primary, palette.isDark, 0.064));
+      dyn.add(createArrowMesh(A, AC, t.tertiary, palette.isDark, 0.05));
+      dyn.add(createArrowMesh(A, cr, t.secondary, palette.isDark, 0.064));
       const ra = createRightAngle3D(A, AB, cr, t.secondary, 0.35);
       if (ra) dyn.add(ra);
       if (step === 1) {
@@ -574,22 +513,22 @@ const GuidedCross3DCanvas: React.FC<{
         const pC = toThree(C);
         const tri = new THREE.BufferGeometry();
         tri.setAttribute('position', new THREE.BufferAttribute(new Float32Array([pA.x, pA.y, pA.z, pB.x, pB.y, pB.z, pC.x, pC.y, pC.z]), 3));
-        dyn.add(new THREE.Mesh(tri, new THREE.MeshBasicMaterial({ color: t.secondary, transparent: true, opacity: 0.36, side: THREE.DoubleSide })));
+        dyn.add(new THREE.Mesh(tri, new THREE.MeshBasicMaterial({ color: t.tertiary, transparent: true, opacity: 0.32, side: THREE.DoubleSide })));
       }
     } else if (step === 2) {
       const v: Vec3 = [2.4, 0.4, 0];
       const w: Vec3 = [0.5, 2.2, 0];
       const u: Vec3 = [0.8, 0.8, 2.2];
       dyn.add(createArrowMesh([0, 0, 0], v, t.tertiary, palette.isDark, 0.055));
-      dyn.add(createArrowMesh([0, 0, 0], w, t.ok, palette.isDark, 0.055));
+      dyn.add(createArrowMesh([0, 0, 0], w, t.tertiary, palette.isDark, 0.055));
       dyn.add(createArrowMesh([0, 0, 0], u, t.secondary, palette.isDark, 0.06));
-      dyn.add(createArrowMesh([0, 0, 0], scale3(cross3(v, w), 0.48), t.primary, palette.isDark, 0.055, 0.88));
+      dyn.add(createArrowMesh([0, 0, 0], scale3(cross3(v, w), 0.48), t.secondary, palette.isDark, 0.055, 0.88));
       const pts = [
         toThree([0, 0, 0]), toThree(v), toThree(add3(v, w)), toThree(w),
         toThree(u), toThree(add3(u, v)), toThree(add3(u, add3(v, w))), toThree(add3(u, w)),
       ];
       [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a, b]) => {
-        dyn.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[a], pts[b]]), new THREE.LineBasicMaterial({ color: t.ok, transparent: true, opacity: 0.75 })));
+        dyn.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[a], pts[b]]), new THREE.LineBasicMaterial({ color: t.tertiary, transparent: true, opacity: 0.7 })));
       });
     } else {
       const P0: Vec3 = [1.2, 1.8, -0.6];
@@ -598,10 +537,10 @@ const GuidedCross3DCanvas: React.FC<{
       const QP0 = sub3(P0, Q);
       const n = scale3(cross3(QP0, d), 0.7);
       dyn.add(createPointSphere(P0, t.tertiary, palette.isDark, 0.16));
-      dyn.add(createPointSphere(Q, t.ok, palette.isDark, 0.16));
+      dyn.add(createPointSphere(Q, t.tertiary, palette.isDark, 0.16));
       dyn.add(createArrowMesh(Q, QP0, t.tertiary, palette.isDark, 0.052));
-      dyn.add(createArrowMesh(Q, d, t.ok, palette.isDark, 0.052));
-      dyn.add(createArrowMesh(Q, n, t.primary, palette.isDark, 0.068));
+      dyn.add(createArrowMesh(Q, d, t.tertiary, palette.isDark, 0.052));
+      dyn.add(createArrowMesh(Q, n, t.secondary, palette.isDark, 0.068));
       const ra = createRightAngle3D(Q, d, n, t.secondary, 0.36);
       if (ra) dyn.add(ra);
     }
@@ -631,49 +570,49 @@ const GuidedCross3DCanvas: React.FC<{
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={
-          mode === 'discovery'
-            ? '3D Cross Product Presets'
-            : mode === 'hook'
-            ? '3D Right-Hand Rule'
-            : mode === 'walkthrough'
-            ? '3-Point Plane'
-            : 'Area, Volume & Plane'
-        }
-        items={hudItems}
-        rightSlot={
-          <>
-            <button
-              type="button"
-              onClick={snapEdgeOn}
-              className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold"
-              style={{
-                backgroundColor: palette.surface,
-                borderColor: palette.borderStrong,
-                color: palette.ok,
-              }}
-            >
-              <Compass className="h-3 w-3" /> Edge-On
-            </button>
-            <button
-              type="button"
-              onClick={resetCam}
-              className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px]"
-              style={{
-                backgroundColor: palette.surface,
-                borderColor: palette.border,
-                color: palette.textMuted,
-              }}
-              aria-label="Reset camera"
-            >
-              <RotateCcw className="h-3 w-3" />
-            </button>
-          </>
-        }
-      />
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
+      >
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            u, v (base plane)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Normal (90°)
+          </span>
+          {mode === 'discovery' && (
+            <span className="font-mono" style={{ color: palette.text }}>
+              θ = {discAngleDeg}° · Area = {formatNum(discArea, 2)}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-3 text-[11px]">
+          <button
+            type="button"
+            onClick={snapEdgeOn}
+            className="inline-flex items-center gap-1 font-medium hover:underline"
+            style={{ color: palette.secondary }}
+          >
+            <Compass className="h-3 w-3" /> Edge-On
+          </button>
+          <button
+            type="button"
+            onClick={resetCam}
+            className="inline-flex items-center gap-1 hover:underline"
+            style={{ color: palette.textMuted }}
+          >
+            <RotateCcw className="h-3 w-3" /> Reset
+          </button>
+        </div>
+      </div>
 
-      <div className="relative h-[350px] w-full overflow-hidden" style={{ backgroundColor: palette.bg }}>
+      <div
+        className={`relative ${mode === 'hook' ? 'h-[310px]' : 'h-[330px]'} w-full overflow-hidden`}
+        style={{ backgroundColor: palette.bg }}
+      >
         <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
         {labels.map((lbl) => (
           <div
@@ -694,9 +633,8 @@ const GuidedCross3DCanvas: React.FC<{
       </div>
 
       <div
-        className="border-t px-3.5 py-1.5 text-[11px]"
+        className="border-t px-4 py-1.5 text-[11px]"
         style={{
-          backgroundColor: palette.badgeBg,
           borderColor: palette.border,
           color: palette.textMuted,
         }}
@@ -706,8 +644,8 @@ const GuidedCross3DCanvas: React.FC<{
 
       {mode === 'discovery' && (
         <div
-          className="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2.5 text-xs"
-          style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+          className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
         >
           <div className="flex flex-wrap items-center gap-1.5">
             {[
@@ -752,8 +690,8 @@ const GuidedCross3DCanvas: React.FC<{
 
       {mode === 'walkthrough' && step >= 4 && (
         <div
-          className="flex flex-wrap items-center gap-2 border-t px-3.5 py-2.5 text-xs"
-          style={{ backgroundColor: palette.surface, borderColor: palette.border }}
+          className="flex flex-wrap items-center gap-2 border-t px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
         >
           <span className="font-semibold" style={{ color: palette.textMuted }}>
             Test Point P:
@@ -764,11 +702,11 @@ const GuidedCross3DCanvas: React.FC<{
             className="rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold"
             style={
               testPointMode === 'on'
-                ? { backgroundColor: palette.okFill, borderColor: palette.ok, color: palette.ok }
+                ? { backgroundColor: palette.primaryFill, borderColor: palette.primary, color: palette.primary }
                 : { backgroundColor: palette.badgeBg, borderColor: palette.border, color: palette.textMuted }
             }
           >
-            P₁(2, 0, −1): 0 = 0 ✓ ON plane
+            P₁(2, 0, −1): 0 = 0 (on plane)
           </button>
           <button
             type="button"
@@ -776,11 +714,11 @@ const GuidedCross3DCanvas: React.FC<{
             className="rounded-md border px-2.5 py-1 font-mono text-[11px] font-semibold"
             style={
               testPointMode === 'off'
-                ? { backgroundColor: palette.errFill, borderColor: palette.err, color: palette.err }
+                ? { backgroundColor: palette.primaryFill, borderColor: palette.primary, color: palette.primary }
                 : { backgroundColor: palette.badgeBg, borderColor: palette.border, color: palette.textMuted }
             }
           >
-            P₂(0, 0, 0): −21 ≠ 0 ✗ OFF plane
+            P₂(0, 0, 0): −21 ≠ 0 (off plane)
           </button>
         </div>
       )}

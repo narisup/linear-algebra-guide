@@ -18,7 +18,7 @@ export const UNIT_2: UnitData = {
       referencePdf: '10.1.pdf & 10.2.pdf (§10.1–§10.2)',
       title: 'Complex Plane & Arithmetic',
       bigIdea:
-        'Complex numbers z = a + bi turn the 2D plane into a number system where addition is vector addition, conjugation z̄ reflects across the real axis, and multiplying by i rotates 90° counterclockwise.',
+        'Plot complex numbers on a 2D plane, see conjugation as mirroring and multiplication by i as a quarter-turn, and divide complex numbers cleanly using conjugates.',
       flowType: 'rules-first',
       visualizerId: 'argand',
       quickFormulas: [
@@ -49,53 +49,51 @@ export const UNIT_2: UnitData = {
         String.raw`Walk me through solving an equation where both $z$ and $\bar{z}$ appear, like $(2 - i)\bar{z} = 5 + i$.`,
       ],
       stage1Hook: {
-        question: String.raw`Why introduce $i = \sqrt{-1}$, and what do multiplying by $i$ and taking a conjugate $\bar{z}$ represent geometrically?`,
-        narrative: String.raw`A $90^\circ$ rotation matrix $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ has characteristic equation $\lambda^2 + 1 = 0$, which has no real roots. Real numbers live on a 1D line, so squaring to $-1$ requires stepping off the real line into a second dimension.
+        question: String.raw`Why step off the real number line into a 2D plane for $i = \sqrt{-1}$, and what do $\bar{z}$ and $iz$ look like geometrically?`,
+        narrative: String.raw`On the 1D real number line, multiplying by $-1$ is a $180^\circ$ flip, so squaring any real number always lands on the positive side. To find an operation whose square is a $180^\circ$ flip, we step into a 2D plane where a **$90^\circ$ quarter-turn** plays the role of $i$.
 
-Plotting $z = a + bi$ at $(a, b)$ on the Argand plane gives each algebraic operation a direct geometric meaning:
-- Taking the **conjugate $\bar{z} = a - bi$** reflects $z$ across the horizontal real axis.
-- Multiplying by **$i$** maps $z = a + bi \mapsto iz = -b + ai$, rotating the vector **$90^\circ$ counterclockwise**. Applying it twice gives $i^2 z = -z$, a $180^\circ$ reversal.
+Plotting $z = 2 + i$ at coordinates $(2, 1)$ turns algebra into geometry:
+- Its **conjugate** $\bar{z} = 2 - i$ at $(2, -1)$ mirrors $z$ across the horizontal real axis.
+- Multiplying by $i$ gives $iz = i(2 + i) = 2i + i^2 = -1 + 2i$ at $(-1, 2)$, which rotates $z$ by **$90^\circ$ counterclockwise**.
 
-Seen as rotation in the plane, $i^2 = -1$ simply expresses that two quarter-turns make a half-turn.`,
+Doing that quarter-turn twice produces $i^2 z = -z$, a $180^\circ$ reversal, so $i^2 = -1$ simply says two quarter-turns make a half-turn.`,
         visualCaption:
-          'On the Argand plane, conjugation mirrors z across the real axis while multiplying by i rotates z by 90° counterclockwise.',
+          'On the Argand plane, conjugation mirrors z = 2 + i across the real axis to 2 − i, while multiplying by i rotates z by 90° counterclockwise to −1 + 2i.',
         takeaway:
-          'Conjugation reflects across the real axis; multiplication by i rotates 90° counterclockwise; division multiplies numerator and denominator by the denominator’s conjugate.',
+          String.raw`Conjugation $\bar{z}$ reflects across the real axis; multiplying by $i$ rotates $90^\circ$ counterclockwise; complex division multiplies top and bottom by the denominator's conjugate.`,
       },
       stage2Theory: {
         sourcePdf: '10.1.pdf & 10.2.pdf (§10.1–§10.2)',
         items: [
           {
-            badge: 'Definitions (§10.1, pp. 1–7)',
-            title: 'Complex Numbers, Real/Imaginary Parts & Argand Operations',
-            formalStatement: String.raw`A **complex number** is an ordered pair $(a, b)$ written $z = a + bi$ where $i^2 = -1$, with **real part** $\operatorname{Re}(z) = a$ and **imaginary part** $\operatorname{Im}(z) = b$ (both $a, b \in \mathbb{R}$). Equality requires $a = c$ and $b = d$.
+            badge: 'A.1 Standard Form & Arithmetic',
+            title: 'Complex Numbers, Real/Imaginary Parts & Operations',
+            formalStatement: String.raw`A **complex number** has standard form $z = a + bi$ with $i^2 = -1$, **real part** $\operatorname{Re}(z) = a$, and **imaginary part** $\operatorname{Im}(z) = b$, where both $a$ and $b$ are real numbers. Multiplication expands distributively with $i^2 = -1$:
 
-Multiplication uses the distributive law with $i^2 = -1$:
 $$(a + bi)(c + di) = (ac - bd) + (ad + bc)i.$$`,
-            math: String.raw`z = a + bi \implies \operatorname{Re}(z) = a,\quad \operatorname{Im}(z) = b \in \mathbb{R}, \qquad iz = -b + ai`,
-            bullets: [
-              String.raw`**No Order Relation (§10.1):** Unlike $\mathbb{R}$, complex numbers have no order relation—never write $z_1 < z_2$. Inequalities apply only to real quantities like $|z|$, $\operatorname{Re}(z)$, or $\operatorname{Im}(z)$.`,
-            ],
-            visualTranslation: String.raw`Addition $(a+bi)+(c+di)$ obeys the 2D vector parallelogram rule. Multiplication combines scaling and rotation in the plane.`,
+            math: String.raw`z = a + bi \implies \operatorname{Re}(z) = a \in \mathbb{R},\quad \operatorname{Im}(z) = b \in \mathbb{R}, \qquad iz = -b + ai`,
+            visualTranslation: String.raw`Two common pitfalls: for $z = 3 + 2i$, $\operatorname{Im}(z)$ is the real number $2$ (never $2i$). Also, complex numbers have no order relation like $z_1 < z_2$, because inequalities break as soon as $i^2 = -1$.`,
           },
           {
-            badge: 'Theorems 10.2.1 & 10.2.2 (§10.2, pp. 1–5)',
-            title: 'Conjugate, Modulus & Complex Division Formula',
-            formalStatement: String.raw`For $z = a + bi$, its **complex conjugate** is $\bar{z} = a - bi$ and its **modulus (absolute value)** is $|z| = \sqrt{a^2 + b^2}$.
-
-- **Theorem 10.2.1:** $z\bar{z} = |z|^2 = a^2 + b^2$ (always a nonnegative real number).
-- **Theorem 10.2.2 (Division Formula):** For any $z_2 \neq 0$, $z_1 = z_2 z$ has the unique solution:`,
-            math: String.raw`\frac{z_1}{z_2} = \frac{z_1 \bar{z}_2}{z_2 \bar{z}_2} = \frac{1}{|z_2|^2} z_1 \bar{z}_2`,
-            visualTranslation: String.raw`Multiplying numerator and denominator by $\bar{z}_2$ reflects the denominator across the real axis, cancelling its angle so $z_2 \bar{z}_2 = |z_2|^2$ lies on the positive real axis.`,
+            badge: 'A.1 Conjugate & Modulus',
+            title: 'Conjugate, Modulus & Distance Circles',
+            formalStatement: String.raw`For $z = a + bi$, the **complex conjugate** is $\bar{z} = a - bi$ and the **modulus** (length) is $|z| = \sqrt{a^2 + b^2}$. Multiplying a number by its own conjugate cancels the imaginary cross-terms and gives the squared length $z\bar{z} = |z|^2 = a^2 + b^2$.`,
+            math: String.raw`\bar{z} = a - bi, \qquad |z| = \sqrt{a^2 + b^2}, \qquad z\bar{z} = |z|^2, \qquad |z - z_0| = r`,
+            visualTranslation: String.raw`For $z = 3 + 4i$, $|z| = \sqrt{3^2 + 4^2} = 5$ and $(3 + 4i)(3 - 4i) = 9 + 16 = 25$. Because $|z - z_0|$ measures distance from $z$ to $z_0$, $|z - 2i| = 3$ describes a circle of radius $3$ centered at $(0, 2)$.`,
           },
           {
-            badge: 'Theorem 10.2.3 (§10.2, p. 7)',
-            title: 'Properties of Conjugation & Real/Imaginary Recovery',
-            formalStatement: String.raw`Conjugation distributes across arithmetic operations:
-$$\overline{z_1 \pm z_2} = \bar{z}_1 \pm \bar{z}_2, \qquad \overline{z_1 z_2} = \bar{z}_1 \bar{z}_2, \qquad \overline{(z_1 / z_2)} = \bar{z}_1 / \bar{z}_2, \qquad \overline{\bar{z}} = z.$$
-Moreover, $z = \bar{z} \iff z \in \mathbb{R}$, and adding/subtracting $z$ and $\bar{z}$ isolates its parts:`,
+            badge: 'A.1 Complex Division',
+            title: 'Complex Division via the Denominator Conjugate',
+            formalStatement: String.raw`To write a quotient $z_1 / z_2$ ($z_2 \neq 0$) in standard form $a + bi$, multiply both numerator and denominator by $\bar{z}_2$. That turns the denominator into the positive real number $z_2\bar{z}_2 = |z_2|^2$.`,
+            math: String.raw`\frac{z_1}{z_2} = \frac{z_1 \bar{z}_2}{z_2 \bar{z}_2} = \frac{z_1 \bar{z}_2}{|z_2|^2} \qquad (z_2 \neq 0)`,
+            visualTranslation: String.raw`Failure case: multiplying by the numerator's conjugate $\bar{z}_1$ instead of $\bar{z}_2$ leaves $i$ in the denominator, and dividing by $z_2 = 0$ fails because $|0|^2 = 0$.`,
+          },
+          {
+            badge: 'A.1 Conjugate Laws & Quarter-Turns',
+            title: 'Conjugate Identities & Real/Imaginary Recovery',
+            formalStatement: String.raw`Conjugation distributes cleanly over sums, products, and quotients, and $z = \bar{z}$ holds if and only if $z$ is real. Adding or subtracting $z$ and $\bar{z}$ isolates its real and imaginary parts:`,
             math: String.raw`z + \bar{z} = 2\operatorname{Re}(z), \qquad z - \bar{z} = 2i\operatorname{Im}(z), \qquad \operatorname{Re}(iz) = -\operatorname{Im}(z)`,
-            visualTranslation: String.raw`Adding $z$ and its vertical reflection $\bar{z}$ cancels the imaginary parts, leaving $2a$ on the real axis; subtracting cancels the real parts, leaving $2bi$ on the imaginary axis.`,
+            visualTranslation: String.raw`Check on $z = 1 + 2i$: $z - \bar{z} = (1 + 2i) - (1 - 2i) = 4i = 2i(2) = 2i\operatorname{Im}(z)$, while $iz = -2 + i$ gives $\operatorname{Re}(iz) = -2 = -\operatorname{Im}(z)$ (not $+\operatorname{Im}(z)$).`,
           },
         ],
         examRadar: [
@@ -148,7 +146,7 @@ Moreover, $z = \bar{z} \iff z \in \mathbb{R}$, and adding/subtracting $z$ and $\
           {
             stepNumber: 3,
             title: 'Collapse the Denominator Using z₂ z̄₂ = |z₂|²',
-            narration: String.raw`Apply Theorem 10.2.1 to the denominator: the imaginary cross-terms cancel identically, leaving the pure real squared modulus $1^2 + (-2)^2 = 5$.`,
+            narration: String.raw`Expanding $(1 - 2i)(1 + 2i)$ cancels the imaginary cross-terms identically, leaving the pure real squared modulus $1^2 + (-2)^2 = 5$.`,
             algebra: String.raw`z_2 \bar{z}_2 = (1 - 2i)(1 + 2i) = 1^2 - (2i)^2 = 1 + 4 = 5 = |z_2|^2`,
             visualCue: 'Denominator product z₂z̄₂ = 5 lands on the positive real axis.',
           },
@@ -222,7 +220,7 @@ Moreover, $z = \bar{z} \iff z \in \mathbb{R}$, and adding/subtracting $z$ and $\
               studentInitials: 'OW',
               avatarColor: 'cyan',
               question: String.raw`Could I have conjugated both sides of $(4-3i)\bar{z} = i$ first before dividing?`,
-              answer: String.raw`Yes. By Theorem 10.2.3, $\overline{(4-3i)\bar{z}} = \bar{i} \implies (4+3i)z = -i \implies z = \frac{-i(4-3i)}{25} = -\frac{3}{25} - \frac{4}{25}i$, which avoids forgetting the final conjugate.`,
+              answer: String.raw`Yes. Conjugating both sides gives $\overline{(4-3i)\bar{z}} = \bar{i} \implies (4+3i)z = -i \implies z = \frac{-i(4-3i)}{25} = -\frac{3}{25} - \frac{4}{25}i$, which avoids forgetting the final conjugate.`,
             },
           },
         ],
@@ -326,7 +324,7 @@ Moreover, $z = \bar{z} \iff z \in \mathbb{R}$, and adding/subtracting $z$ and $\
       referencePdf: '10.3.pdf (§10.3, Polar Form, DeMoivre & n-th Roots)',
       title: 'Polar Form, De Moivre & Roots',
       bigIdea:
-        String.raw`Writing $z = r e^{i\theta}$ turns complex multiplication into multiplying radii and adding angles, simplifying high powers $z^n$ and showing that all $n$-th roots of $w$ sit as vertices of a regular $n$-gon on a single circle.`,
+        'Describe complex numbers by distance and angle so high powers become repeated rotations and all n-th roots form evenly spaced vertices on a single circle.',
       flowType: 'rules-first',
       visualizerId: 'polar-roots',
       quickFormulas: [
@@ -357,14 +355,16 @@ Moreover, $z = \bar{z} \iff z \in \mathbb{R}$, and adding/subtracting $z$ and $\
         String.raw`Walk me through finding all $4$-th roots of $-16$ and sketching their square on the Argand plane.`,
       ],
       stage1Hook: {
-        question: String.raw`How can a power like $\left(-\frac{\sqrt{3}}{2} + \frac{i}{2}\right)^{107}$ be evaluated without expanding 108 binomial terms?`,
-        narrative: String.raw`Expanding $\left(-\frac{\sqrt{3}}{2} + \frac{i}{2}\right)^{107}$ directly in Cartesian form $a + bi$ would require 108 binomial terms.
+        question: String.raw`How can you compute $(1 + i)^{10}$ or find all three cube roots of $-8$ without expanding huge polynomials?`,
+        narrative: String.raw`In Cartesian form $a + bi$, multiplying numbers mixes real and imaginary terms at every step. Using **polar coordinates** instead describes $z$ by its distance from the origin $r = |z| > 0$ and its angle $\theta$ from the positive real axis:
 
-Switching to **polar coordinates** describes any nonzero complex number $z = x + iy$ by its distance from the origin $r = |z| = \sqrt{x^2 + y^2} > 0$ and its angle $\theta$ from the $+x$-axis, so $x = r\cos\theta$, $y = r\sin\theta$, and:
 $$z = r(\cos\theta + i\sin\theta) = r e^{i\theta}.$$
-When two numbers are multiplied in polar form, lengths multiply and angles add, so raising $z$ to power $n$ multiplies length to $r^n$ and multiplies the angle by $n$: $(r e^{i\phi})^n = r^n e^{in\phi}$. Reversing that operation to solve $z^n = w$ divides the full $360^\circ$ circle into $n$ equal steps, forming a **regular $n$-gon**.`,
+
+Take $z = 1 + i$, which has radius $r = \sqrt{2}$ and angle $\theta = 45^\circ$. Squaring it gives $z^2 = 2i$ (radius $2$, angle $90^\circ$), and cubing gives $z^3 = -2 + 2i$ (radius $2\sqrt{2}$, angle $135^\circ$).
+
+Each power multiplies the radius by $r$ and adds $\theta$ to the angle, while taking $n$-th roots reverses the process by splitting a full $360^\circ$ circle into $n$ equal slices.`,
         visualCaption:
-          String.raw`In polar form $z = r e^{i\theta}$, each power $z, z^2, z^3$ scales radius to $r^n$ and adds angle $\theta$ repeatedly—turning algebra into geometry.`,
+          String.raw`For z = 1 + i (radius √2, 45°), powers z² and z³ multiply the radius by √2 and rotate another +45° at each step.`,
         takeaway:
           String.raw`Cartesian form ($a + bi$) is built for adding; polar form $z = r(\cos\theta + i\sin\theta) = r e^{i\theta}$ turns powers and $n$-th roots into radius scaling and angle rotation.`,
       },
@@ -372,30 +372,32 @@ When two numbers are multiplied in polar form, lengths multiply and angles add, 
         sourcePdf: '10.3.pdf (§10.3, pp. 1–11)',
         items: [
           {
-            badge: 'Polar & Exponential Form (§10.3, Eqs. 1–2, 11–14)',
+            badge: 'A.2 Polar & Exponential Form',
             title: 'Polar Form, Principal Argument & Euler’s Formula',
-            formalStatement: String.raw`Every nonzero complex number $z = x + iy$ can be written in **polar form** using $r = |z| = \sqrt{x^2 + y^2}$, $x = r\cos\theta$, and $y = r\sin\theta$, and in **exponential form** via Euler's formula $e^{i\theta} = \cos\theta + i\sin\theta$:
-
-- **Argument $\arg z$** (lowercase ` + "`a`" + String.raw`): ANY angle $\theta$ from $+x$ axis (not unique: $\theta + 2k\pi$ also works).
-- **Principal argument $\operatorname{Arg} z$** (capital ` + "`A`" + String.raw`): the **unique** angle strictly in **$(-\pi, \pi]$**.`,
-            math: String.raw`z = r(\cos\theta + i\sin\theta) = r e^{i\theta}, \qquad -\pi < \operatorname{Arg} z \le \pi, \qquad \bar{z} = r e^{-i\theta}`,
-            visualTranslation: String.raw`Think of $e^{i\theta}$ as the unit-length pointer at angle $\theta$ on the unit circle. Multiplying by $r$ scales the pointer to length $r$; conjugating ($\bar{z} = r e^{-i\theta}$) negates the angle (reflection across the real axis).`,
+            formalStatement: String.raw`Any nonzero complex number $z = x + iy$ has radius $r = |z| = \sqrt{x^2 + y^2} > 0$, $x = r\cos\theta$, and $y = r\sin\theta$. Using Euler's formula $e^{i\theta} = \cos\theta + i\sin\theta$, we write $z = r e^{i\theta}$. The **principal argument** $\operatorname{Arg} z$ is the unique angle in $(-\pi, \pi]$.`,
+            math: String.raw`z = r(\cos\theta + i\sin\theta) = r e^{i\theta}, \qquad r > 0, \qquad -\pi < \operatorname{Arg} z \le \pi`,
+            visualTranslation: String.raw`Two common pitfalls: for $z = -1 - i$ in Quadrant III, $\arctan((-1)/(-1)) = \pi/4$ is $180^\circ$ off (the true principal argument is $-3\pi/4$). Also, $-3 e^{i\phi}$ has an invalid negative radius until rewritten as $3 e^{i(\phi + \pi)}$.`,
           },
           {
-            badge: 'Products, Quotients & DeMoivre’s Formula (§10.3, Eqs. 3–7)',
-            title: 'Polar Arithmetic & Integer Powers',
-            formalStatement: String.raw`For $z_1 = r_1 e^{i\theta_1}$ and $z_2 = r_2 e^{i\theta_2}$ ($z_2 \neq 0$) and any integer $n$ (positive, zero, or negative for $z \neq 0$):
-$$z_1 z_2 = r_1 r_2 e^{i(\theta_1 + \theta_2)}, \qquad \frac{z_1}{z_2} = \frac{r_1}{r_2} e^{i(\theta_1 - \theta_2)}$$
-Repeating $n$ times gives the power rule and **DeMoivre's Formula** ($r = 1$):`,
-            math: String.raw`z^n = r^n(\cos n\theta + i\sin n\theta) = r^n e^{in\theta}, \qquad (\cos\theta + i\sin\theta)^n = \cos n\theta + i\sin n\theta`,
-            visualTranslation: String.raw`Raising $z$ to power $n$ multiplies its radius $n$ times ($r^n$) and multiplies its angle by $n$ ($n\theta$). If $r = 1$, it stays on the unit circle—just reduce $n\theta$ modulo $2\pi$.`,
+            badge: 'A.2 Polar Powers (De Moivre)',
+            title: 'Polar Multiplication & Integer Powers',
+            formalStatement: String.raw`In polar form, multiplying two complex numbers multiplies their radii and adds their angles, while dividing divides radii and subtracts angles. Repeating $n$ times gives the integer power rule (De Moivre's formula when $r = 1$):`,
+            math: String.raw`z_1 z_2 = r_1 r_2 e^{i(\theta_1 + \theta_2)}, \qquad \frac{z_1}{z_2} = \frac{r_1}{r_2} e^{i(\theta_1 - \theta_2)}, \qquad z^n = r^n e^{in\theta}`,
+            visualTranslation: String.raw`Failure case: when reducing an angle like $\frac{535\pi}{6}$ modulo $2\pi$, divide $535$ by $12$ (since $2\pi = \frac{12\pi}{6}$), not by $6$. Dividing by $6$ strips odd multiples of $\pi$ and flips the sign.`,
           },
           {
-            badge: 'Formula (10) (§10.3, pp. 6–9)',
-            title: 'All n Distinct n-th Roots of z (Regular Polygon Theorem)',
-            formalStatement: String.raw`Every nonzero complex number $z = r(\cos\theta + i\sin\theta)$ has **exactly $n$ distinct $n$-th roots** ($w^n = z$), given by:`,
-            math: String.raw`w_k = \sqrt[n]{r}\left[\cos\!\left(\frac{\theta + 2k\pi}{n}\right) + i\sin\!\left(\frac{\theta + 2k\pi}{n}\right)\right] = \sqrt[n]{r}\,e^{i(\theta + 2k\pi)/n}, \quad k = 0, 1, \dots, n - 1`,
-            visualTranslation: String.raw`Find one root ($k = 0$, at angle $\theta/n$ on circle radius $\sqrt[n]{r}$), then rotate around that circle by $\frac{2\pi}{n}$ ($360^\circ / n$) repeatedly until returning to the first root. All $n$ roots form a symmetric regular $n$-gon.`,
+            badge: 'A.2 Complex Roots',
+            title: 'All n Distinct n-th Roots on a Circle',
+            formalStatement: String.raw`Every nonzero complex number $z = r e^{i\theta}$ has **exactly $n$ distinct $n$-th roots** solving $w^n = z$. They all share radius $\sqrt[n]{r}$ and sit at evenly spaced angles separated by $\frac{2\pi}{n}$:`,
+            math: String.raw`w_k = \sqrt[n]{r}\,e^{i(\theta + 2k\pi)/n}, \qquad k = 0, 1, \dots, n - 1`,
+            visualTranslation: String.raw`At $k = n$, the angle increases by $2\pi$ and lands back on $w_0$, so there are never more than $n$ roots. Check pure-imaginary guesses directly: for $z^3 = 27i$, $(3i)^3 = -27i$ fails, whereas $(-3i)^3 = +27i$ works.`,
+          },
+          {
+            badge: 'A.2 Polar Conjugates & Matrices',
+            title: 'Polar Conjugates & Conjugate Matrix Transpose',
+            formalStatement: String.raw`In polar form, conjugating $z = r e^{i\theta}$ negates its angle to $\bar{z} = r e^{-i\theta}$, and taking the reciprocal inverts the radius as well: $z^{-1} = \frac{1}{r} e^{-i\theta}$. For complex matrices, the **conjugate (Hermitian) transpose** $A^* = \bar{A}^T$ both transposes and conjugates every entry.`,
+            math: String.raw`\bar{z} = r e^{-i\theta}, \qquad z^{-1} = \frac{1}{r} e^{-i\theta}, \qquad A^* = \bar{A}^T \neq A^T`,
+            visualTranslation: String.raw`Notice that $z^{-1} = \bar{z}$ holds only on the unit circle $|z| = 1$. For complex matrices, forgetting to conjugate entries when forming $A^*$ gives the plain transpose $A^T$ instead.`,
           },
         ],
         examRadar: [
@@ -464,7 +466,7 @@ Repeating $n$ times gives the power rule and **DeMoivre's Formula** ($r = 1$):`,
               studentInitials: 'AS',
               avatarColor: 'amber',
               question: String.raw`What happens if I plug in $k = 3$?`,
-              answer: String.raw`At $k = 3$, the angle becomes $\frac{\pi}{3} + \frac{6\pi}{3} = \frac{\pi}{3} + 2\pi$, which lands back on $z_0 = 1 + \sqrt{3}i$. That is why $k$ runs strictly from $0$ to $n - 1$—there are always **exactly $n$ distinct roots**.`,
+              answer: String.raw`At $k = 3$, the angle becomes $\frac{\pi}{3} + \frac{6\pi}{3} = \frac{\pi}{3} + 2\pi$, which lands back on $z_0 = 1 + \sqrt{3}i$. That is why $k$ runs strictly from $0$ to $n - 1$: there are always **exactly $n$ distinct roots**.`,
             },
           },
           {

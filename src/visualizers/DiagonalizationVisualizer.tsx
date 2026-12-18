@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -101,7 +101,7 @@ const GuidedDiagView: React.FC<{
   const palette = useCanvasPalette();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 340);
+  const size = useCanvasSize(containerRef, mode === 'hook' ? 320 : 340);
 
   useEffect(() => {
     if (mode === 'walkthrough2') return;
@@ -176,15 +176,31 @@ const GuidedDiagView: React.FC<{
 
     if (mode === 'hook') {
       drawWarpedGrid(ctx, vp, A, palette.warpedGrid, 5);
-      drawEigenAxes(vp, true);
+      [
+        { v: [3, 2] as [number, number] },
+        { v: [1, -1] as [number, number] },
+      ].forEach((ax) => {
+        const [x1, y1] = worldToScreen(vp, -ax.v[0] * 4, -ax.v[1] * 4);
+        const [x2, y2] = worldToScreen(vp, ax.v[0] * 4, ax.v[1] * 4);
+        ctx.save();
+        ctx.strokeStyle = palette.axes;
+        ctx.globalAlpha = 0.7;
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      });
       drawPoly(vp, [[1, 0], [0, 1]], palette.tertiaryFill, palette.tertiary);
-      drawPoly(vp, A, palette.okFill, palette.ok);
+      drawPoly(vp, A, palette.secondaryFill, palette.secondary);
       const [p1x, p1y] = worldToScreen(vp, 3, 2);
       const [p2x, p2y] = worldToScreen(vp, 1, -1);
-      drawArrow(ctx, ox, oy, p1x, p1y, palette.secondary, 2.8, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, p2x, p2y, palette.primary, 2.8, undefined, false, false, palette);
-      placer.addVectorLabel('p₁ (×2)', ox, oy, p1x, p1y, palette.secondary);
-      placer.addVectorLabel('p₂ (×−3)', ox, oy, p2x, p2y, palette.primary);
+      drawArrow(ctx, ox, oy, p1x, p1y, palette.tertiary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, p2x, p2y, palette.secondary, 2.8, undefined, false, false, palette);
+      placer.addVectorLabel('E₂ (×2)', ox, oy, p1x, p1y, palette.tertiary);
+      placer.addVectorLabel('E₋₃ (×−3)', ox, oy, p2x, p2y, palette.secondary);
       placer.drawAll();
       return;
     }
@@ -195,21 +211,21 @@ const GuidedDiagView: React.FC<{
     if (step === 0) {
       drawWarpedGrid(ctx, vp, A, palette.warpedGrid, 5);
       drawPoly(vp, [[1, 0], [0, 1]], palette.tertiaryFill, palette.tertiary);
-      drawPoly(vp, A, palette.okFill, palette.ok);
+      drawPoly(vp, A, palette.secondaryFill, palette.secondary);
       const ax = apply2(A, testX);
       const [tx, ty] = worldToScreen(vp, ax[0], ax[1]);
       drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 2.8, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, tx, ty, palette.ok, 3, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, tx, ty, palette.secondary, 3, undefined, false, false, palette);
       placer.addVectorLabel('x = (2, 1)', ox, oy, sx, sy, palette.tertiary);
-      placer.addVectorLabel('Ax = (3, 3)', ox, oy, tx, ty, palette.ok);
+      placer.addVectorLabel('Ax = (3, 3)', ox, oy, tx, ty, palette.secondary);
     } else if (step === 1) {
       drawEigenAxes(vp, true);
       const [p1x, p1y] = worldToScreen(vp, 3, 2);
       const [p2x, p2y] = worldToScreen(vp, 1, -1);
-      drawArrow(ctx, ox, oy, p1x, p1y, palette.secondary, 3.2, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, p2x, p2y, palette.primary, 3.2, undefined, false, false, palette);
-      placer.addVectorLabel('p₁ = (3, 2) [λ₁ = 2]', ox, oy, p1x, p1y, palette.secondary);
-      placer.addVectorLabel('p₂ = (1, −1) [λ₂ = −3]', ox, oy, p2x, p2y, palette.primary);
+      drawArrow(ctx, ox, oy, p1x, p1y, palette.tertiary, 3.2, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, p2x, p2y, palette.secondary, 3.2, undefined, false, false, palette);
+      placer.addVectorLabel('p₁ = (3, 2) [λ₁ = 2]', ox, oy, p1x, p1y, palette.tertiary);
+      placer.addVectorLabel('p₂ = (1, −1) [λ₂ = −3]', ox, oy, p2x, p2y, palette.secondary);
     } else if (step === 2) {
       drawWarpedGrid(ctx, vp, PInv, palette.warpedGrid, 5);
       drawEigenAxes(vp, false);
@@ -234,9 +250,9 @@ const GuidedDiagView: React.FC<{
       const a2x = apply2(A2, testX);
       const [tx, ty] = worldToScreen(vp, a2x[0] * 0.48, a2x[1] * 0.48);
       drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 2.4, undefined, true, false, palette);
-      drawArrow(ctx, ox, oy, tx, ty, palette.ok, 3.4, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, tx, ty, palette.secondary, 3.4, undefined, false, false, palette);
       placer.addVectorLabel('x = (2, 1)', ox, oy, sx, sy, palette.tertiary);
-      placer.addVectorLabel('P D² P⁻¹x = (9, 3)', ox, oy, tx, ty, palette.ok);
+      placer.addVectorLabel('P D² P⁻¹x = (9, 3)', ox, oy, tx, ty, palette.secondary);
     }
     placer.drawAll();
   }, [size, mode, step, palette]);
@@ -253,12 +269,12 @@ const GuidedDiagView: React.FC<{
       {
         title: 'Step 2 · Test A₁: rank(2I − A₁) = 1 ⇒ dim(E₂) = 2',
         tex: String.raw`2I - A_1 \xrightarrow{\text{RREF}} \begin{bmatrix}1&0&1\\0&0&0\\0&0&0\end{bmatrix} \implies \operatorname{nullity}(2I - A_1) = 3 - 1 = 2 = \text{AM}(2)`,
-        note: 'A₁ has 2 + 1 = 3 independent eigenvectors → Diagonalizable!',
+        note: 'A₁ has 2 + 1 = 3 independent eigenvectors, so it is diagonalizable.',
       },
       {
         title: 'Step 3 · Test A₂: rank(2I − A₂) = 2 ⇒ dim(E₂) = 1 < 2',
         tex: String.raw`2I - A_2 \xrightarrow{\text{RREF}} \begin{bmatrix}1&0&0\\0&1&0\\0&0&0\end{bmatrix} \implies \operatorname{nullity}(2I - A_2) = 3 - 2 = 1 < 2`,
-        note: 'Even though det(A₂) = 4 ≠ 0 (invertible!), A₂ is defective and NOT diagonalizable.',
+        note: 'Even though det(A₂) = 4 ≠ 0 (invertible), A₂ is defective and not diagonalizable.',
       },
       {
         title: 'Step 4 · Fast Matrix Power A₁¹³ = P D¹³ P⁻¹',
@@ -269,27 +285,11 @@ const GuidedDiagView: React.FC<{
     const cur = cards[s];
     return (
       <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-        <DockedTelemetryBar
-          title="Rank–Nullity Diagonalizability Test"
-          badge={{
-            text: s === 2 ? 'A₂ DEFECTIVE (NOT DIAG)' : s >= 1 ? 'A₁ DIAGONALIZABLE' : 'TEST λ = 2',
-            tone: s === 2 ? 'err' : 'ok',
-          }}
-          items={[
-            { label: 'Step', value: `${s + 1} / 4`, tone: 'primary' },
-            { label: 'p(λ)', value: '(λ − 1)(λ − 2)²', tone: 'secondary' },
-          ]}
-        />
         <div className="space-y-3 p-4 text-xs">
           <div className="font-semibold" style={{ color: palette.primary }}>
             {cur.title}
           </div>
-          <div
-            className="rounded-lg border px-4 py-3"
-            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-          >
-            <MathTex tex={cur.tex} block />
-          </div>
+          <MathTex tex={cur.tex} block />
           <p className="text-[11px]" style={{ color: palette.textMuted }}>
             {cur.note}
           </p>
@@ -298,26 +298,265 @@ const GuidedDiagView: React.FC<{
     );
   }
 
-  const hudItems: TelemetryItem[] =
-    mode === 'hook'
-      ? [
-          { label: 'p₁', value: '(3, 2)', tone: 'secondary' },
-          { label: 'p₂', value: '(1, −1)', tone: 'primary' },
-          { label: 'D', value: 'diag(2, −3)', tone: 'ok' },
-        ]
-      : [
-          [{ label: 'A', value: '[0 3; 2 −1]', tone: 'ok' as const }, { label: 'x', value: '(2, 1)', tone: 'tertiary' as const }],
-          [{ label: 'λ₁, λ₂', value: '2, −3', tone: 'secondary' as const }, { label: 'P', value: '[3 1; 2 −1]', tone: 'primary' as const }],
-          [{ label: 'Step 1', value: 'P⁻¹x = (3/5, 1/5)', tone: 'tertiary' as const }],
-          [{ label: 'Step 2', value: 'D²(P⁻¹x) = (12/5, 9/5)', tone: 'secondary' as const }],
-          [{ label: 'Result', value: 'P D² P⁻¹x = (9, 3)', tone: 'ok' as const }],
-        ][Math.min(step, 4)];
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Along eigenvector axes p₁ and p₂, A acts as pure diagonal scaling
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Unit square
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Image under A
+            </span>
+          </div>
+        </div>
+        <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const stepCaption = [
+    'Standard action: A transforms the unit square and vector x',
+    'Eigenvector basis P = [p₁ p₂] defines natural scaling axes',
+    'Step 1: P⁻¹x converts x into eigenbasis coordinates',
+    'Step 2: D² scales eigenbasis coordinates along each axis',
+    'Step 3: P converts back to P D² P⁻¹x = (9, 3)',
+  ][Math.min(step, 4)];
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar title="P D P⁻¹ Diagonalization Pipeline" items={hudItems} />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {stepCaption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Input / E₂
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Transformed / E₋₃
+          </span>
+        </div>
+      </div>
       <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+    </div>
+  );
+};
+
+interface DiagDiscoveryCase {
+  id: string;
+  label: string;
+  A: Mat2;
+  eigenLines: [number, number][];
+  diagonalizable: boolean;
+  tex: string;
+  note: string;
+}
+
+const DIAG_DISCOVERY_CASES: DiagDiscoveryCase[] = [
+  {
+    id: 'distinct',
+    label: 'Distinct λ [0 3; 2 −1]',
+    A: [
+      [0, 3],
+      [2, -1],
+    ],
+    eigenLines: [
+      [3, 2],
+      [1, -1],
+    ],
+    diagonalizable: true,
+    tex: String.raw`A = \begin{bmatrix}0&3\\2&-1\end{bmatrix} = \begin{bmatrix}3&1\\2&-1\end{bmatrix}\begin{bmatrix}2&0\\0&-3\end{bmatrix}\begin{bmatrix}3&1\\2&-1\end{bmatrix}^{-1}`,
+    note: 'Two distinct eigenvalues (2 and −3) guarantee two independent eigenvector axes.',
+  },
+  {
+    id: 'singular',
+    label: 'Singular yet Diag [1 1; 1 1]',
+    A: [
+      [1, 1],
+      [1, 1],
+    ],
+    eigenLines: [
+      [1, 1],
+      [-1, 1],
+    ],
+    diagonalizable: true,
+    tex: String.raw`A = \begin{bmatrix}1&1\\1&1\end{bmatrix}, \quad D = \begin{bmatrix}2&0\\0&0\end{bmatrix}, \quad \det(A) = 0`,
+    note: 'Even with λ₂ = 0 (not invertible), two independent eigenlines still diagonalize A.',
+  },
+  {
+    id: 'reflect',
+    label: 'Reflection [0 1; 1 0]',
+    A: [
+      [0, 1],
+      [1, 0],
+    ],
+    eigenLines: [
+      [1, 1],
+      [-1, 1],
+    ],
+    diagonalizable: true,
+    tex: String.raw`A = \begin{bmatrix}0&1\\1&0\end{bmatrix}, \quad D = \begin{bmatrix}1&0\\0&-1\end{bmatrix}, \quad A^2 = P D^2 P^{-1} = I_2`,
+    note: 'Stretches by 1 along y = x and flips by −1 along y = −x, so squaring returns I₂.',
+  },
+  {
+    id: 'shear',
+    label: 'Defective Shear [1 1; 0 1]',
+    A: [
+      [1, 1],
+      [0, 1],
+    ],
+    eigenLines: [[1, 0]],
+    diagonalizable: false,
+    tex: String.raw`S = \begin{bmatrix}1&1\\0&1\end{bmatrix}, \quad p(\lambda) = (\lambda - 1)^2, \quad \dim(E_1) = 1 < 2`,
+    note: 'Repeated λ = 1 yields only one eigenline (the x-axis), so no invertible P exists.',
+  },
+];
+
+const DiscoveryDiagView: React.FC = () => {
+  const palette = useCanvasPalette();
+  const [idx, setIdx] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = useCanvasSize(containerRef, 300);
+
+  const cur = DIAG_DISCOVERY_CASES[idx] ?? DIAG_DISCOVERY_CASES[0];
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = setupHiDPICanvas(canvas, size.width, size.height);
+    if (!ctx) return;
+
+    const corners: [number, number][] = [
+      [0, 0],
+      [1, 0],
+      [1, 1],
+      [0, 1],
+    ];
+    const warpedCorners = corners.map((c) => apply2(cur.A, c));
+    const vp = makeTightViewport(size.width, size.height, [...corners, ...warpedCorners], {
+      minRange: 3.0,
+      maxRange: 6.0,
+      padFactor: 1.25,
+      padAbs: 0.7,
+    });
+
+    drawThemedGrid(ctx, vp, palette, 1);
+    drawWarpedGrid(ctx, vp, cur.A, palette.warpedGrid, 5);
+
+    cur.eigenLines.forEach((ev) => {
+      const [x1, y1] = worldToScreen(vp, -ev[0] * 10, -ev[1] * 10);
+      const [x2, y2] = worldToScreen(vp, ev[0] * 10, ev[1] * 10);
+      ctx.save();
+      ctx.strokeStyle = palette.axes;
+      ctx.globalAlpha = 0.75;
+      ctx.setLineDash([6, 5]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    const drawQuad = (pts: [number, number][], fill: string, stroke: string) => {
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach((pt, i) => {
+        const [sx, sy] = worldToScreen(vp, pt[0], pt[1]);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 2;
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawQuad(corners, palette.tertiaryFill, palette.tertiary);
+    drawQuad(warpedCorners, palette.secondaryFill, palette.secondary);
+  }, [size, cur, palette]);
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {cur.diagonalizable
+            ? 'Diagonalizable: two independent eigenlines span the plane'
+            : 'Not diagonalizable: missing a second independent eigenline'}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Unit square
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Image under A
+          </span>
+        </div>
+      </div>
+
+      <div className="grid border-t lg:grid-cols-12" style={{ borderColor: palette.border }}>
+        <div
+          className="border-b lg:col-span-6 lg:border-b-0 lg:border-r"
+          style={{ borderColor: palette.border }}
+        >
+          <div ref={containerRef} className="h-[300px] w-full" style={{ backgroundColor: palette.bg }}>
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center space-y-3 p-5 text-xs lg:col-span-6">
+          <div className="overflow-x-auto">
+            <MathTex block tex={cur.tex} />
+          </div>
+          <p className="border-t pt-3 text-[11px] leading-relaxed" style={{ borderColor: palette.border, color: palette.textMuted }}>
+            {cur.note}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 border-t px-5 py-3" style={{ borderColor: palette.border }}>
+        {DIAG_DISCOVERY_CASES.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setIdx(i)}
+            className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+            style={
+              idx === i
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    borderColor: palette.primary,
+                    color: palette.primary,
+                  }
+                : {
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.border,
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -454,6 +693,9 @@ export const DiagonalizationVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   if (mode === 'hook' || mode === 'walkthrough' || mode === 'walkthrough2') {
     return <GuidedDiagView mode={mode} step={walkthroughStep} />;
+  }
+  if (mode === 'discovery') {
+    return <DiscoveryDiagView />;
   }
 
   const runStepper = () => {

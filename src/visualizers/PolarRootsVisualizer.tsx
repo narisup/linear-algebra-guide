@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -9,7 +9,6 @@ import {
   drawAngleSector,
   drawArrow,
   drawDraggableHandle,
-  drawPillLabel,
   drawThemedGrid,
   formatNum,
   makeTightViewport,
@@ -28,50 +27,6 @@ const GuidedPolarView: React.FC<{
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(containerRef, 340);
 
-  // Synced 1-to-1 with Lesson A.2 Example 1 & Example 2 (0..2 = Part A, 3 = Part B)
-  const hudItems = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: 'z', value: 'r∠45°', tone: 'tertiary' },
-        { label: 'z²', value: 'r²∠90°', tone: 'ok' },
-        { label: 'z³', value: 'r³∠135°', tone: 'secondary' },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const steps: TelemetryItem[][] = [
-        [{ label: 'Target', value: 'w = −8 (r = 8, θ = π)', tone: 'err' }],
-        [
-          { label: 'Root Radius', value: '∛8 = 2', tone: 'ok' },
-          { label: 'Spacing', value: '120°', tone: 'secondary' },
-        ],
-        [{ label: 'Principal k = 0', value: '2e^(iπ/3) = 1 + √3i', tone: 'ok' }],
-        [{ label: 'Roots', value: '1 ± √3i, −2', tone: 'tertiary' }],
-        [{ label: 'Geometry', value: 'Equilateral Δ on r = 2', tone: 'primary' }],
-      ];
-      return steps[Math.min(step, 4)];
-    }
-    if (step <= 2) {
-      return [
-        { label: 'Base', value: 'e^(i5π/6) (150°)', tone: 'tertiary' },
-        {
-          label: 'n = 107',
-          value: step === 0 ? 'r = 1, θ = 5π/6' : '535 ≡ 7 (mod 12) → 7π/6',
-          tone: 'secondary',
-        },
-        {
-          label: 'Result',
-          value: step >= 2 ? '−√3/2 − i/2' : 'QIII (210°)',
-          tone: 'primary',
-        },
-      ];
-    }
-    return [
-      { label: 'Solve', value: 'z³ = 27i (90°)', tone: 'err' },
-      { label: 'Radius', value: '∛27 = 3', tone: 'ok' },
-      { label: 'Angles', value: '30°, 150°, 270° (−3i)', tone: 'secondary' },
-    ];
-  }, [mode, step]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -79,11 +34,11 @@ const GuidedPolarView: React.FC<{
     if (!ctx) return;
 
     if (mode === 'hook') {
-      const vp = makeTightViewport(size.width, size.height, 2.5);
+      const vp = makeTightViewport(size.width, size.height, 3.2);
       drawThemedGrid(ctx, vp, palette, 1, 'Re', 'Im');
       const [ox, oy] = worldToScreen(vp, 0, 0);
 
-      [1, 1.4, 1.85].forEach((rr) => {
+      [Math.SQRT2, 2, 2 * Math.SQRT2].forEach((rr) => {
         ctx.save();
         ctx.strokeStyle = palette.grid;
         ctx.setLineDash([4, 4]);
@@ -93,30 +48,21 @@ const GuidedPolarView: React.FC<{
         ctx.restore();
       });
 
-      drawAngleSector(ctx, ox, oy, 0, -Math.PI / 4, true, 42, palette.tertiary, 0.14, 'θ', palette);
-      drawAngleSector(ctx, ox, oy, -Math.PI / 4, -(3 * Math.PI) / 4, true, 58, palette.secondary, 0.12, undefined, palette);
-      const label3ThetaAng = -(114 * Math.PI) / 180;
-      drawPillLabel(
-        ctx,
-        '3θ',
-        ox + Math.cos(label3ThetaAng) * 76,
-        oy + Math.sin(label3ThetaAng) * 76,
-        palette.secondary,
-        vp.width,
-        vp.height,
-        palette
-      );
+      drawAngleSector(ctx, ox, oy, 0, -Math.PI / 4, true, 40, palette.tertiary, 0.14, '45°', palette);
+      drawAngleSector(ctx, ox, oy, -Math.PI / 4, -(3 * Math.PI) / 4, true, 56, palette.secondary, 0.12, '+45°', palette);
 
-      const angs = [Math.PI / 4, Math.PI / 2, (3 * Math.PI) / 4];
-      const cols = [palette.tertiary, palette.ok, palette.secondary];
-      const labs = ['z (45°)', 'z² (90°)', 'z³ (135°)'];
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
-      angs.forEach((a, i) => {
-        const rad = 1.0 + i * 0.42;
-        const [sx, sy] = worldToScreen(vp, rad * Math.cos(a), rad * Math.sin(a));
-        drawArrow(ctx, ox, oy, sx, sy, cols[i], 3, undefined, false, false, palette);
-        placer.addVectorLabel(labs[i], ox, oy, sx, sy, cols[i]);
+
+      const pts: { x: number; y: number; label: string; color: string }[] = [
+        { x: 1, y: 1, label: 'z = 1 + i (45°)', color: palette.tertiary },
+        { x: 0, y: 2, label: 'z² = 2i (90°)', color: palette.secondary },
+        { x: -2, y: 2, label: 'z³ = −2 + 2i (135°)', color: palette.secondary },
+      ];
+      pts.forEach((p) => {
+        const [sx, sy] = worldToScreen(vp, p.x, p.y);
+        drawArrow(ctx, ox, oy, sx, sy, p.color, p.color === palette.tertiary ? 3.0 : 2.8, undefined, false, false, palette);
+        placer.addVectorLabel(p.label, ox, oy, sx, sy, p.color);
       });
       placer.drawAll();
       return;
@@ -212,7 +158,7 @@ const GuidedPolarView: React.FC<{
       drawThemedGrid(ctx, vp, palette, 1, 'Re', 'Im');
       const [ox, oy] = worldToScreen(vp, 0, 0);
       ctx.save();
-      ctx.strokeStyle = palette.primary;
+      ctx.strokeStyle = palette.secondary;
       ctx.globalAlpha = 0.45;
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1.6;
@@ -233,15 +179,15 @@ const GuidedPolarView: React.FC<{
 
       if (step >= 1) {
         const [fx, fy] = worldToScreen(vp, Math.cos(aFin), Math.sin(aFin));
-        drawAngleSector(ctx, ox, oy, 0, -aFin, true, 52, palette.primary, 0.12, '210°', palette);
-        drawArrow(ctx, ox, oy, fx, fy, palette.primary, 3.4, undefined, false, false, palette);
+        drawAngleSector(ctx, ox, oy, 0, -aFin, true, 52, palette.secondary, 0.12, '210°', palette);
+        drawArrow(ctx, ox, oy, fx, fy, palette.secondary, 3.4, undefined, false, false, palette);
         placer.addVectorLabel(
           step === 2 ? '−√3/2 − i/2' : 'e^(i 7π/6)',
           ox,
           oy,
           fx,
           fy,
-          palette.primary
+          palette.secondary
         );
       }
       placer.drawAll();
@@ -251,7 +197,7 @@ const GuidedPolarView: React.FC<{
       const [ox, oy] = worldToScreen(vp, 0, 0);
       const r3 = 3;
       ctx.save();
-      ctx.strokeStyle = palette.ok;
+      ctx.strokeStyle = palette.tertiary;
       ctx.globalAlpha = 0.45;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
@@ -263,8 +209,8 @@ const GuidedPolarView: React.FC<{
       const pts = angs.map((a) => worldToScreen(vp, r3 * Math.cos(a), r3 * Math.sin(a)));
 
       ctx.save();
-      ctx.fillStyle = palette.primaryFill;
-      ctx.strokeStyle = palette.primary;
+      ctx.fillStyle = palette.secondaryFill;
+      ctx.strokeStyle = palette.secondary;
       ctx.lineWidth = 2.4;
       ctx.beginPath();
       pts.forEach(([sx, sy], i) => (i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy)));
@@ -273,27 +219,301 @@ const GuidedPolarView: React.FC<{
       ctx.stroke();
       ctx.restore();
 
-      drawArrow(ctx, ox, oy, pts[0][0], pts[0][1], palette.ok, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, pts[0][0], pts[0][1], palette.tertiary, 2.8, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, pts[1][0], pts[1][1], palette.tertiary, 2.8, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, pts[2][0], pts[2][1], palette.secondary, 3.2, undefined, false, false, palette);
 
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
-      placer.addVectorLabel('3e^(iπ/6)', ox, oy, pts[0][0], pts[0][1], palette.ok);
+      placer.addVectorLabel('3e^(iπ/6)', ox, oy, pts[0][0], pts[0][1], palette.tertiary);
       placer.addVectorLabel('3e^(i5π/6) (QII)', ox, oy, pts[1][0], pts[1][1], palette.tertiary);
       placer.addVectorLabel('−3i (270°)', ox, oy, pts[2][0], pts[2][1], palette.secondary);
       placer.drawAll();
     }
   }, [size, mode, step, palette]);
 
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Each power multiplies the radius by r and rotates by +θ
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Base z = 1 + i
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Powers z², z³
+            </span>
+          </div>
+        </div>
+        <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const caption =
+    mode === 'walkthrough'
+      ? [
+          'Target w = −8 sits at radius 8 and angle π',
+          'Cube roots sit on radius 2, spaced 120° apart',
+          'Principal root k = 0: 2e^(iπ/3) = 1 + √3i',
+          'Remaining roots: −2 and 1 − √3i',
+          'All three roots form an equilateral triangle on r = 2',
+        ][Math.min(step, 4)]
+      : step <= 2
+      ? 'High power (−√3/2 + i/2)¹⁰⁷ wraps around the unit circle to 7π/6'
+      : 'Cube roots of 27i lie on r = 3 at 30°, 150°, and 270°';
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={mode === 'hook' ? 'Polar Powers' : mode === 'walkthrough' ? 'Cube Roots of −8' : 'High Powers & Roots'}
-        items={hudItems}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {caption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Base / Circle
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Roots / Power
+          </span>
+        </div>
+      </div>
       <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+    </div>
+  );
+};
+
+interface PolarDiscoveryCase {
+  id: string;
+  label: string;
+  subtitle: string;
+  r: number;
+  thetaRad: number;
+  n: number;
+  kind: 'spiral' | 'roots';
+  tex: string;
+  note: string;
+}
+
+const POLAR_DISCOVERY_CASES: PolarDiscoveryCase[] = [
+  {
+    id: 'unit',
+    label: 'Unit Circle (r = 1)',
+    subtitle: 'When r = 1, powers stay on the unit circle and cycle',
+    r: 1,
+    thetaRad: Math.PI / 3,
+    n: 6,
+    kind: 'spiral',
+    tex: String.raw`z = e^{i\pi/3} \implies z^6 = e^{i 2\pi} = 1`,
+    note: 'Every step rotates +60° without changing radius, returning to +1 after 6 steps.',
+  },
+  {
+    id: 'out',
+    label: 'Outward Spiral (r > 1)',
+    subtitle: 'When r > 1, powers spiral outward away from the origin',
+    r: 1.18,
+    thetaRad: Math.PI / 4,
+    n: 6,
+    kind: 'spiral',
+    tex: String.raw`z = 1.18\,e^{i\pi/4} \implies z^6 = 1.18^6\,e^{i 3\pi/2} \approx -2.70i`,
+    note: 'Radius grows exponentially (1.18ⁿ) while the angle turns +45° each step.',
+  },
+  {
+    id: 'in',
+    label: 'Inward Spiral (r < 1)',
+    subtitle: 'When r < 1, powers spiral inward toward 0',
+    r: 0.82,
+    thetaRad: Math.PI / 4,
+    n: 6,
+    kind: 'spiral',
+    tex: String.raw`z = 0.82\,e^{i\pi/4} \implies z^6 = 0.82^6\,e^{i 3\pi/2} \approx -0.30i`,
+    note: 'Radius shrinks exponentially (0.82ⁿ → 0) while the angle turns +45° each step.',
+  },
+  {
+    id: 'roots',
+    label: 'Cube Roots of −8',
+    subtitle: 'n-th roots share radius ∛r and split 360° into n equal slices',
+    r: 2,
+    thetaRad: Math.PI,
+    n: 3,
+    kind: 'roots',
+    tex: String.raw`w_k = 2\,e^{i(\pi + 2k\pi)/3} \quad (k = 0, 1, 2) \implies 1 + \sqrt{3}i,\; -2,\; 1 - \sqrt{3}i`,
+    note: 'All 3 cube roots of −8 sit on the circle r = 2 separated by 120°.',
+  },
+];
+
+const DiscoveryPolarView: React.FC = () => {
+  const palette = useCanvasPalette();
+  const [idx, setIdx] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = useCanvasSize(containerRef, 300);
+
+  const cur = POLAR_DISCOVERY_CASES[idx] ?? POLAR_DISCOVERY_CASES[0];
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = setupHiDPICanvas(canvas, size.width, size.height);
+    if (!ctx) return;
+
+    const range = cur.kind === 'roots' ? 2.8 : cur.r > 1 ? 3.1 : 1.7;
+    const vp = makeTightViewport(size.width, size.height, range);
+    drawThemedGrid(ctx, vp, palette, 1, 'Re', 'Im');
+    const [ox, oy] = worldToScreen(vp, 0, 0);
+    const placer = new CanvasLabelPlacer(ctx, vp, palette);
+    placer.addObstacle(ox, oy, 10);
+
+    if (cur.kind === 'spiral') {
+      ctx.save();
+      ctx.strokeStyle = palette.grid;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.arc(ox, oy, 1 * vp.scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const pts: [number, number][] = [];
+      for (let k = 1; k <= cur.n; k++) {
+        const mag = Math.pow(cur.r, k);
+        const ang = k * cur.thetaRad;
+        pts.push([mag * Math.cos(ang), mag * Math.sin(ang)]);
+      }
+
+      ctx.save();
+      ctx.strokeStyle = palette.secondary;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => {
+        const [sx, sy] = worldToScreen(vp, x, y);
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+      ctx.restore();
+
+      pts.forEach(([x, y], i) => {
+        const [sx, sy] = worldToScreen(vp, x, y);
+        ctx.beginPath();
+        ctx.arc(sx, sy, i === 0 || i === cur.n - 1 ? 4.5 : 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = i === 0 ? palette.tertiary : palette.secondary;
+        ctx.fill();
+      });
+
+      const [z1x, z1y] = worldToScreen(vp, pts[0][0], pts[0][1]);
+      const [znx, zny] = worldToScreen(vp, pts[cur.n - 1][0], pts[cur.n - 1][1]);
+      drawArrow(ctx, ox, oy, z1x, z1y, palette.tertiary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, znx, zny, palette.secondary, 3.2, undefined, false, false, palette);
+      placer.addVectorLabel('z', ox, oy, z1x, z1y, palette.tertiary);
+      placer.addVectorLabel(`z^${cur.n}`, ox, oy, znx, zny, palette.secondary);
+    } else {
+      ctx.save();
+      ctx.strokeStyle = palette.tertiary;
+      ctx.globalAlpha = 0.55;
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 2 * vp.scale, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      const angs = [Math.PI / 3, Math.PI, (5 * Math.PI) / 3];
+      const screenPts = angs.map((a) => worldToScreen(vp, 2 * Math.cos(a), 2 * Math.sin(a)));
+
+      ctx.save();
+      ctx.fillStyle = palette.secondaryFill;
+      ctx.strokeStyle = palette.secondary;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      screenPts.forEach(([sx, sy], i) => (i === 0 ? ctx.moveTo(sx, sy) : ctx.lineTo(sx, sy)));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      const labs = ['w₀ = 1 + √3i', 'w₁ = −2', 'w₂ = 1 − √3i'];
+      screenPts.forEach(([sx, sy], i) => {
+        drawArrow(ctx, ox, oy, sx, sy, palette.secondary, 2.8, undefined, false, false, palette);
+        placer.addVectorLabel(labs[i], ox, oy, sx, sy, palette.secondary);
+      });
+    }
+    placer.drawAll();
+  }, [size, cur, palette]);
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {cur.subtitle}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            {cur.kind === 'roots' ? 'Root circle' : 'Base z'}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            {cur.kind === 'roots' ? 'Roots wₖ' : 'Powers zⁿ'}
+          </span>
+        </div>
+      </div>
+
+      <div className="grid border-t lg:grid-cols-12" style={{ borderColor: palette.border }}>
+        <div
+          className="border-b lg:col-span-6 lg:border-b-0 lg:border-r"
+          style={{ borderColor: palette.border }}
+        >
+          <div ref={containerRef} className="h-[300px] w-full" style={{ backgroundColor: palette.bg }}>
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center space-y-3 p-5 text-xs lg:col-span-6">
+          <div className="overflow-x-auto">
+            <MathTex block tex={cur.tex} />
+          </div>
+          <p className="border-t pt-3 text-[11px] leading-relaxed" style={{ borderColor: palette.border, color: palette.textMuted }}>
+            {cur.note}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 border-t px-5 py-3" style={{ borderColor: palette.border }}>
+        {POLAR_DISCOVERY_CASES.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setIdx(i)}
+            className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+            style={
+              idx === i
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    borderColor: palette.primary,
+                    color: palette.primary,
+                  }
+                : {
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.border,
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -576,6 +796,9 @@ export const PolarRootsVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   if (mode === 'hook' || mode === 'walkthrough' || mode === 'walkthrough2') {
     return <GuidedPolarView mode={mode} step={walkthroughStep} />;
+  }
+  if (mode === 'discovery') {
+    return <DiscoveryPolarView />;
   }
 
   const handlePointer = (e: React.PointerEvent<HTMLCanvasElement>) => {

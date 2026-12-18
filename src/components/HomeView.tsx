@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, ListChecks, RotateCcw, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Calculator, ListChecks, RotateCcw, Search, X } from 'lucide-react';
 import { ActiveRoute } from '../types/curriculum';
 import { CORE_UNITS, SPECIAL_TOPIC_UNITS, findLecture, searchCurriculum } from '../data/curriculum';
 import { useMissedQuestions } from '../utils/missedQuestionsStore';
@@ -309,7 +309,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <h2 className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
           Study Tools
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <button
+            type="button"
+            onClick={() => onNavigate({ type: 'drills' })}
+            className="flex items-start gap-3 rounded-lg border p-4 text-left transition hover:border-[var(--accent-border)]"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <Calculator className="mt-0.5 h-4 w-4 shrink-0" style={{ color: 'var(--accent-text)' }} />
+            <div>
+              <div className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>
+                Computational Drills
+              </div>
+              <div className="mt-0.5 text-xs" style={{ color: 'var(--text-muted)' }}>
+                Infinite offline procedural problems with exact fraction checking.
+              </div>
+            </div>
+          </button>
+
           <button
             type="button"
             onClick={() => onNavigate({ type: 'practice' })}

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RefreshCw } from 'lucide-react';
 import { BracketedMatrixInput } from '../components/BracketedMatrixInput';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -192,34 +192,7 @@ const GuidedEigenView: React.FC<{
   const palette = useCanvasPalette();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 340);
-  const [hookPlaying, setHookPlaying] = useState(true);
-  const [hookAngle, setHookAngle] = useState(0.42);
-
-  useEffect(() => {
-    if (mode !== 'hook' || !hookPlaying) return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = (now - last) / 1000;
-      last = now;
-      setHookAngle((prev) => (prev + dt * 0.52) % (Math.PI * 2));
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [mode, hookPlaying]);
-
-  const hookVec = useMemo(() => {
-    const rx = 1.25 * Math.cos(hookAngle);
-    const ry = 1.25 * Math.sin(hookAngle);
-    const ax = 2 * rx + ry;
-    const ay = rx + 2 * ry;
-    const cosT = (rx * ax + ry * ay) / (Math.hypot(rx, ry) * Math.hypot(ax, ay) || 1);
-    const angDeg = (Math.acos(Math.max(-1, Math.min(1, cosT))) * 180) / Math.PI;
-    const aligned = angDeg < 4.5;
-    return { rx, ry, ax, ay, angDeg, aligned };
-  }, [hookAngle]);
+  const size = useCanvasSize(containerRef, mode === 'hook' ? 320 : 340);
 
   // Smoothly interpolate walkthrough step geometry (viewport, warped grid, and active vectors)
   const wtTarget = useMemo(() => {
@@ -271,29 +244,32 @@ const GuidedEigenView: React.FC<{
     };
 
     if (mode === 'hook') {
-      const vp = makeTightViewport(size.width, size.height, 4.0);
+      const vp = makeTightViewport(size.width, size.height, 3.8);
       drawThemedGrid(ctx, vp, palette, 1);
       drawWarpedGrid(ctx, vp, [[2, 1], [1, 2]], palette.warpedGrid, 6);
       const [ox, oy] = worldToScreen(vp, 0, 0);
 
-      drawLine(vp, 1, 1, palette.secondary, true, 1.8);
-      drawLine(vp, -1, 1, palette.primary, true, 1.8);
+      drawLine(vp, 1, 1, palette.axes, true, 1.6);
+      drawLine(vp, -1, 1, palette.axes, true, 1.6);
 
-      const { rx, ry, ax, ay, aligned } = hookVec;
-      const [sx, sy] = worldToScreen(vp, rx, ry);
-      const [sax, say] = worldToScreen(vp, ax, ay);
+      // Off-axis pair: (1, 0) -> (2, 1)
+      const [vx, vy] = worldToScreen(vp, 1, 0);
+      const [avx, avy] = worldToScreen(vp, 2, 1);
+      drawArrow(ctx, ox, oy, vx, vy, palette.tertiary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, avx, avy, palette.secondary, 2.8, undefined, true, false, palette);
 
-      if (aligned) {
-        drawHighlightRing(ctx, sx, sy, palette.secondary);
-        drawHighlightRing(ctx, sax, say, palette.secondary);
-      }
-      drawArrow(ctx, ox, oy, sax, say, aligned ? palette.secondary : palette.ok, 3.2, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 3, undefined, false, false, palette);
+      // Eigenvector pair: (1, 1) -> (3, 3) = 3(1, 1)
+      const [ex, ey] = worldToScreen(vp, 1, 1);
+      const [aex, aey] = worldToScreen(vp, 3, 3);
+      drawArrow(ctx, ox, oy, aex, aey, palette.secondary, 3.2, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, ex, ey, palette.tertiary, 3, undefined, false, false, palette);
 
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
-      placer.addVectorLabel('Ax', ox, oy, sax, say, aligned ? palette.secondary : palette.ok, { offset: 20 });
-      placer.addVectorLabel('x', ox, oy, sx, sy, palette.tertiary, { offset: 20 });
+      placer.addVectorLabel('(1, 0)', ox, oy, vx, vy, palette.tertiary);
+      placer.addVectorLabel('A(1, 0) = (2, 1)', ox, oy, avx, avy, palette.secondary);
+      placer.addVectorLabel('(1, 1)', ox, oy, ex, ey, palette.tertiary);
+      placer.addVectorLabel('A(1, 1) = (3, 3)', ox, oy, aex, aey, palette.secondary);
       placer.drawAll();
       return;
     }
@@ -309,15 +285,15 @@ const GuidedEigenView: React.FC<{
       const [sx, sy] = worldToScreen(vp, mvX, mvY);
       const [sax, say] = worldToScreen(vp, mAvX, mAvY);
       drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 3, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, sax, say, palette.err, 3, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, sax, say, palette.secondary, 3, undefined, true, false, palette);
       placer.addVectorLabel('v = (2, 0)', ox, oy, sx, sy, palette.tertiary);
-      placer.addVectorLabel('Av swings off line!', ox, oy, sax, say, palette.err);
+      placer.addVectorLabel('Av swings off line', ox, oy, sax, say, palette.secondary);
     } else if (step === 1) {
       drawWarpedGrid(ctx, vp, [[mgA, mgB], [mgC, mgD]], palette.warpedGrid, 6);
-      drawLine(vp, 1, 1, palette.secondary, true, 2);
-      drawLine(vp, -1.5, 1, palette.primary, true, 2);
-      placer.addLineLabel('E₂ (λ = 2)', 1, -1, 0, palette.secondary, 1);
-      placer.addLineLabel('E₋₃ (λ = −3)', 1, 1.5, 0, palette.primary, -1);
+      drawLine(vp, 1, 1, palette.tertiary, true, 2);
+      drawLine(vp, -1.5, 1, palette.secondary, true, 2);
+      placer.addLineLabel('E₂ (λ = 2)', 1, -1, 0, palette.tertiary, 1);
+      placer.addLineLabel('E₋₃ (λ = −3)', 1, 1.5, 0, palette.secondary, -1);
     } else if (step === 2) {
       drawLine(vp, 1, 1, palette.secondary, false, 2.4);
       const [x1, y1] = worldToScreen(vp, mvX, mvY);
@@ -329,32 +305,32 @@ const GuidedEigenView: React.FC<{
       placer.addVectorLabel('x₁ = (1, 1)', ox, oy, x1, y1, palette.tertiary);
     } else if (step === 3) {
       drawLine(vp, 1, 1, palette.dashedRef, true, 1.5);
-      drawLine(vp, -1.5, 1, palette.primary, false, 2.4);
+      drawLine(vp, -1.5, 1, palette.secondary, false, 2.4);
       const [x2, y2] = worldToScreen(vp, mvX, mvY);
       const [ax2, ay2] = worldToScreen(vp, mAvX, mAvY);
-      drawHighlightRing(ctx, ax2, ay2, palette.primary);
-      drawArrow(ctx, ox, oy, ax2, ay2, palette.primary, 3.2, undefined, false, false, palette);
+      drawHighlightRing(ctx, ax2, ay2, palette.secondary);
+      drawArrow(ctx, ox, oy, ax2, ay2, palette.secondary, 3.2, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, x2, y2, palette.tertiary, 3, undefined, false, false, palette);
-      placer.addVectorLabel('Ax₂ = −3x₂', ox, oy, ax2, ay2, palette.primary);
+      placer.addVectorLabel('Ax₂ = −3x₂', ox, oy, ax2, ay2, palette.secondary);
       placer.addVectorLabel('x₂ = (−3/2, 1)', ox, oy, x2, y2, palette.tertiary);
     } else {
-      drawLine(vp, 1, 1, palette.secondary, false, 2.2);
-      drawLine(vp, -1.5, 1, palette.primary, false, 2.2);
+      drawLine(vp, 1, 1, palette.tertiary, false, 2.2);
+      drawLine(vp, -1.5, 1, palette.secondary, false, 2.2);
       const [x1, y1] = worldToScreen(vp, 1, 1);
       const [ax1, ay1] = worldToScreen(vp, 2, 2);
       const [x2, y2] = worldToScreen(vp, -1.5, 1);
       const [ax2, ay2] = worldToScreen(vp, 4.5, -3);
       drawArrow(ctx, ox, oy, ax1, ay1, palette.secondary, 3, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, x1, y1, palette.tertiary, 2.6, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, ax2, ay2, palette.primary, 3, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, x2, y2, palette.ok, 2.6, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, ax2, ay2, palette.secondary, 3, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, x2, y2, palette.tertiary, 2.6, undefined, false, false, palette);
       placer.addVectorLabel('2x₁', ox, oy, ax1, ay1, palette.secondary);
       placer.addVectorLabel('x₁', ox, oy, x1, y1, palette.tertiary);
-      placer.addVectorLabel('−3x₂', ox, oy, ax2, ay2, palette.primary);
-      placer.addVectorLabel('x₂', ox, oy, x2, y2, palette.ok);
+      placer.addVectorLabel('−3x₂', ox, oy, ax2, ay2, palette.secondary);
+      placer.addVectorLabel('x₂', ox, oy, x2, y2, palette.tertiary);
     }
     placer.drawAll();
-  }, [size, mode, step, hookVec, palette, mRange, mgA, mgB, mgC, mgD, mvX, mvY, mAvX, mAvY]);
+  }, [size, mode, step, palette, mRange, mgA, mgB, mgC, mgD, mvX, mvY, mAvX, mAvY]);
 
   // Exact 1-to-1 Walkthrough 2 (Lesson 6.1 Example 2: 3I - A & Hidden-Row Problem)
   if (mode === 'walkthrough2') {
@@ -384,23 +360,11 @@ const GuidedEigenView: React.FC<{
     const cur = cards[s];
     return (
       <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-        <DockedTelemetryBar
-          title="3D Eigenspace & Hidden-Row Check"
-          items={[
-            { label: 'Step', value: `${s + 1} / 4`, tone: 'primary' },
-            { label: s < 3 ? 'λ = 3' : 'λ', value: s < 3 ? 'dim(E₃) = 2' : '−2', tone: 'ok' },
-          ]}
-        />
         <div className="space-y-3 p-4 text-xs">
           <div className="font-semibold" style={{ color: palette.primary }}>
-            {cur.title}
+            Step {s + 1} / 4 · {cur.title}
           </div>
-          <div
-            className="rounded-lg border px-4 py-3"
-            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-          >
-            <MathTex tex={cur.tex} block />
-          </div>
+          <MathTex tex={cur.tex} block />
           <p className="text-[11px]" style={{ color: palette.textMuted }}>
             {cur.note}
           </p>
@@ -409,47 +373,221 @@ const GuidedEigenView: React.FC<{
     );
   }
 
-  const hudItems: TelemetryItem[] =
-    mode === 'hook'
-      ? [
-          { label: 'x', value: `(${formatNum(hookVec.rx, 2)}, ${formatNum(hookVec.ry, 2)})`, tone: 'tertiary' },
-          { label: 'Ax', value: `(${formatNum(hookVec.ax, 2)}, ${formatNum(hookVec.ay, 2)})`, tone: 'ok' },
-          { label: '∠', value: `${hookVec.angDeg.toFixed(1)}°`, tone: hookVec.aligned ? 'secondary' : 'slate' },
-        ]
-      : [
-          [{ label: 'v', value: '(2, 0)', tone: 'tertiary' as const }, { label: 'Av', value: '(−2, 4)', tone: 'err' as const }],
-          [{ label: 'det(λI − A)', value: '(λ − 2)(λ + 3)', tone: 'secondary' as const }, { label: 'Roots', value: '2, −3', tone: 'ok' as const }],
-          [{ label: 'E₂ basis', value: '(1, 1)', tone: 'tertiary' as const }, { label: 'Ax₁', value: '2x₁', tone: 'secondary' as const }],
-          [{ label: 'E₋₃ basis', value: '(−3/2, 1)', tone: 'tertiary' as const }, { label: 'Ax₂', value: '−3x₂', tone: 'err' as const }],
-          [{ label: 'λ₁', value: '2 along (1,1)', tone: 'secondary' as const }, { label: 'λ₂', value: '−3 along (−3/2,1)', tone: 'primary' as const }],
-        ][Math.min(step, 4)];
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Generic vectors rotate off their line; eigenvectors stay on it
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Input x
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Output Ax
+            </span>
+          </div>
+        </div>
+        <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const stepCaption = [
+    'Test vector v = (2, 0) swings off its line under A',
+    'Characteristic roots λ = 2, −3 define two invariant eigenspaces',
+    'Along E₂, Ax₁ = 2x₁ stays on the same line',
+    'Along E₋₃, Ax₂ = −3x₂ flips and scales on the same line',
+    'Both eigen-directions scale without rotating',
+  ][Math.min(step, 4)];
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={mode === 'hook' ? 'Matrix Sweep' : 'Eigenvalues & Eigenvectors'}
-        badge={mode === 'hook' && hookVec.aligned ? { text: 'ALIGNED (Ax = λx)', tone: 'secondary' } : undefined}
-        items={hudItems}
-        rightSlot={
-          mode === 'hook' ? (
-            <button
-              type="button"
-              onClick={() => setHookPlaying((p) => !p)}
-              className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold"
-              style={{
-                backgroundColor: palette.surface,
-                borderColor: palette.borderStrong,
-                color: palette.tertiary,
-              }}
-            >
-              {hookPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-              {hookPlaying ? 'Pause' : 'Play'}
-            </button>
-          ) : undefined
-        }
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {stepCaption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Input x
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Output Ax
+          </span>
+        </div>
+      </div>
       <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+    </div>
+  );
+};
+
+const DiscoveryEigenView: React.FC = () => {
+  const palette = useCanvasPalette();
+  const [discoveryIdx, setDiscoveryIdx] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = useCanvasSize(containerRef, 300);
+
+  const preset = PRESETS[discoveryIdx] ?? PRESETS[0];
+  const m = preset.matrix;
+  const eigen = useMemo(() => solve2x2Eigen(m), [m]);
+  const [ma, mb, mc, md] = useInterpolatedValues([m.a, m.b, m.c, m.d], { durationMs: 420 });
+
+  const morphMatrix = useMemo<Matrix2x2>(() => ({ a: ma, b: mb, c: mc, d: md }), [ma, mb, mc, md]);
+  const morphEigen = useMemo(() => solve2x2Eigen(morphMatrix), [morphMatrix]);
+
+  const vx = 1.6;
+  const vy = 0.8;
+  const ax = m.a * vx + m.b * vy;
+  const ay = m.c * vx + m.d * vy;
+  const mAx = ma * vx + mb * vy;
+  const mAy = mc * vx + md * vy;
+
+  const vp = useMemo(
+    () =>
+      makeTightViewport(size.width, size.height, [[0, 0], [vx, vy], [mAx, mAy]], {
+        minRange: 2.6,
+        maxRange: 10,
+        padFactor: 1.2,
+        padAbs: 0.65,
+      }),
+    [size.width, size.height, mAx, mAy]
+  );
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = setupHiDPICanvas(canvas, size.width, size.height);
+    if (!ctx) return;
+
+    drawThemedGrid(ctx, vp, palette, chooseNiceTickStep(vp));
+    drawWarpedGrid(ctx, vp, [[ma, mb], [mc, md]], palette.warpedGrid);
+
+    const lineSpan = Math.hypot(vp.width, vp.height) / vp.scale;
+    morphEigen.eigenvectors.forEach((ev) => {
+      const [x1, y1] = worldToScreen(vp, -ev.vx * lineSpan, -ev.vy * lineSpan);
+      const [x2, y2] = worldToScreen(vp, ev.vx * lineSpan, ev.vy * lineSpan);
+      ctx.save();
+      ctx.strokeStyle = palette.axes;
+      ctx.globalAlpha = 0.75;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    const [ox, oy] = worldToScreen(vp, 0, 0);
+    const [sx, sy] = worldToScreen(vp, vx, vy);
+    const [sax, say] = worldToScreen(vp, mAx, mAy);
+
+    drawArrow(ctx, ox, oy, sax, say, palette.secondary, 3, undefined, false, false, palette);
+    drawArrow(ctx, ox, oy, sx, sy, palette.tertiary, 3, undefined, false, false, palette);
+
+    const placer = new CanvasLabelPlacer(ctx, vp, palette);
+    placer.addObstacle(ox, oy, 10);
+    placer.addVectorLabel('Ax', ox, oy, sax, say, palette.secondary);
+    placer.addVectorLabel('x', ox, oy, sx, sy, palette.tertiary);
+    placer.drawAll();
+  }, [size, vp, ma, mb, mc, md, mAx, mAy, morphEigen, palette]);
+
+  const trace = m.a + m.d;
+  const det = m.a * m.d - m.b * m.c;
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          Compare matrices with two, one, or zero real eigenlines
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Input x
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Output Ax
+          </span>
+        </div>
+      </div>
+
+      <div className="grid border-t lg:grid-cols-12" style={{ borderColor: palette.border }}>
+        <div
+          className="border-b lg:col-span-7 lg:border-b-0 lg:border-r"
+          style={{ borderColor: palette.border }}
+        >
+          <div ref={containerRef} className="h-[300px] w-full" style={{ backgroundColor: palette.bg }}>
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center space-y-3 p-5 text-xs lg:col-span-5">
+          <div className="overflow-x-auto">
+            <MathTex
+              block
+              tex={String.raw`A = \begin{bmatrix} ${m.a} & ${m.b} \\ ${m.c} & ${m.d} \end{bmatrix}, \quad A\mathbf{x} = \begin{bmatrix} ${formatNum(ax, 1)} \\ ${formatNum(ay, 1)} \end{bmatrix}`}
+            />
+          </div>
+          <div className="border-t pt-3" style={{ borderColor: palette.border }}>
+            <MathTex tex={formatCharPolyLatex(trace, det)} />
+          </div>
+          <div className="font-medium" style={{ color: palette.secondary }}>
+            {eigen.realEigenvalues.length === 0 ? (
+              <span>No real eigenvalues (complex roots ±i).</span>
+            ) : (
+              <span>
+                Real eigenvalues:{' '}
+                {eigen.realEigenvalues.map((l, idx) => (
+                  <React.Fragment key={idx}>
+                    {idx > 0 && ', '}
+                    <MathTex tex={String.raw`\lambda_${idx + 1} = ${formatNum(l, 2)}`} />
+                  </React.Fragment>
+                ))}
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+            {preset.note}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 border-t px-5 py-3" style={{ borderColor: palette.border }}>
+        {PRESETS.map((p, idx) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setDiscoveryIdx(idx)}
+            className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+            style={
+              discoveryIdx === idx
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    borderColor: palette.primary,
+                    color: palette.primary,
+                  }
+                : {
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.border,
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {p.shortLabel}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -810,6 +948,9 @@ export const EigenVisualizer: React.FC<VisualizerGuidedProps> = ({
   if (mode === 'hook' || mode === 'walkthrough' || mode === 'walkthrough2') {
     return <GuidedEigenView mode={mode} step={walkthroughStep} />;
   }
+  if (mode === 'discovery') {
+    return <DiscoveryEigenView />;
+  }
 
   const handlePointer = (e: React.PointerEvent<HTMLCanvasElement>, activeVp: Viewport) => {
     if (mode !== 'sandbox') return;
@@ -933,9 +1074,7 @@ export const EigenVisualizer: React.FC<VisualizerGuidedProps> = ({
                   }}
                   className="rounded-md border px-2 py-1 text-[11px] font-semibold transition"
                   style={
-                    (mode === 'discovery'
-                      ? discoveryIdx === idx
-                      : JSON.stringify(matrix) === JSON.stringify(p.matrix))
+                    JSON.stringify(matrix) === JSON.stringify(p.matrix)
                       ? {
                           backgroundColor: palette.primaryFill,
                           borderColor: palette.primary,
@@ -948,7 +1087,7 @@ export const EigenVisualizer: React.FC<VisualizerGuidedProps> = ({
                         }
                   }
                 >
-                  {mode === 'discovery' ? p.shortLabel : p.label}
+                  {p.label}
                 </button>
               ))}
             </div>

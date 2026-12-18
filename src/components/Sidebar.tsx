@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Calculator,
   ChevronDown,
   ChevronRight,
   Layers,
@@ -307,6 +308,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Bottom Study Tools */}
       <div className="space-y-1.5 border-t p-2.5" style={{ borderColor: 'var(--border-subtle)' }}>
+        <button
+          type="button"
+          onClick={() => handleNav({ type: 'drills' })}
+          className="flex w-full items-center gap-2.5 rounded-md border px-3 py-2 text-left text-xs font-medium transition hover:bg-[var(--bg-elevated)]"
+          style={
+            activeRoute.type === 'drills'
+              ? {
+                  borderColor: 'var(--accent)',
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--text-primary)',
+                }
+              : {
+                  borderColor: 'var(--border-subtle)',
+                  backgroundColor: 'var(--bg-surface)',
+                  color: 'var(--text-secondary)',
+                }
+          }
+        >
+          <Calculator className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-text)' }} />
+          <span>Computational Drills</span>
+        </button>
+
         <button
           type="button"
           onClick={() => handleNav({ type: 'practice' })}

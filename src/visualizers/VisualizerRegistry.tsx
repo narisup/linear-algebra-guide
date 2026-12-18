@@ -1,29 +1,67 @@
 import React, { Suspense, lazy } from 'react';
 import { VisualizerGuidedProps, VisualizerId } from '../types/curriculum';
 import { Scene3DFallback } from '../components/Scene3DFallback';
-import { LinearSystemsVisualizer } from './LinearSystemsVisualizer';
-import {
-  CofactorExpansionVisualizer,
-  ElementaryMatricesVisualizer,
-  MatrixArithmeticVisualizer,
-  MatrixInverseVisualizer,
-  SpecialMatricesVisualizer,
-} from './MatrixWorkbenchVisualizer';
-import { EigenVisualizer } from './EigenVisualizer';
-import { DiagonalizationVisualizer } from './DiagonalizationVisualizer';
-import { MarkovVisualizer } from './MarkovVisualizer';
-import { ArgandVisualizer } from './ArgandVisualizer';
-import { PolarRootsVisualizer } from './PolarRootsVisualizer';
-import { DotProductVisualizer } from './DotProductVisualizer';
-import { ProjectionVisualizer } from './ProjectionVisualizer';
-import { AxiomTesterVisualizer } from './AxiomTesterVisualizer';
-import { RowReductionVisualizer } from './RowReductionVisualizer';
-import { DeterminantScalingVisualizer } from './DeterminantScalingVisualizer';
-import { BasisCoordinatesVisualizer } from './BasisCoordinatesVisualizer';
-import { GramSchmidtVisualizer } from './GramSchmidtVisualizer';
-import { FundamentalSpacesVisualizer } from './FundamentalSpacesVisualizer';
-import { HillCipherVisualizer } from './HillCipherVisualizer';
 
+const LinearSystemsVisualizer = lazy(() =>
+  import('./LinearSystemsVisualizer').then((m) => ({ default: m.LinearSystemsVisualizer }))
+);
+const MatrixArithmeticVisualizer = lazy(() =>
+  import('./MatrixWorkbenchVisualizer').then((m) => ({ default: m.MatrixArithmeticVisualizer }))
+);
+const MatrixInverseVisualizer = lazy(() =>
+  import('./MatrixWorkbenchVisualizer').then((m) => ({ default: m.MatrixInverseVisualizer }))
+);
+const ElementaryMatricesVisualizer = lazy(() =>
+  import('./MatrixWorkbenchVisualizer').then((m) => ({ default: m.ElementaryMatricesVisualizer }))
+);
+const SpecialMatricesVisualizer = lazy(() =>
+  import('./MatrixWorkbenchVisualizer').then((m) => ({ default: m.SpecialMatricesVisualizer }))
+);
+const CofactorExpansionVisualizer = lazy(() =>
+  import('./MatrixWorkbenchVisualizer').then((m) => ({ default: m.CofactorExpansionVisualizer }))
+);
+const EigenVisualizer = lazy(() =>
+  import('./EigenVisualizer').then((m) => ({ default: m.EigenVisualizer }))
+);
+const DiagonalizationVisualizer = lazy(() =>
+  import('./DiagonalizationVisualizer').then((m) => ({ default: m.DiagonalizationVisualizer }))
+);
+const MarkovVisualizer = lazy(() =>
+  import('./MarkovVisualizer').then((m) => ({ default: m.MarkovVisualizer }))
+);
+const ArgandVisualizer = lazy(() =>
+  import('./ArgandVisualizer').then((m) => ({ default: m.ArgandVisualizer }))
+);
+const PolarRootsVisualizer = lazy(() =>
+  import('./PolarRootsVisualizer').then((m) => ({ default: m.PolarRootsVisualizer }))
+);
+const DotProductVisualizer = lazy(() =>
+  import('./DotProductVisualizer').then((m) => ({ default: m.DotProductVisualizer }))
+);
+const ProjectionVisualizer = lazy(() =>
+  import('./ProjectionVisualizer').then((m) => ({ default: m.ProjectionVisualizer }))
+);
+const AxiomTesterVisualizer = lazy(() =>
+  import('./AxiomTesterVisualizer').then((m) => ({ default: m.AxiomTesterVisualizer }))
+);
+const RowReductionVisualizer = lazy(() =>
+  import('./RowReductionVisualizer').then((m) => ({ default: m.RowReductionVisualizer }))
+);
+const DeterminantScalingVisualizer = lazy(() =>
+  import('./DeterminantScalingVisualizer').then((m) => ({ default: m.DeterminantScalingVisualizer }))
+);
+const BasisCoordinatesVisualizer = lazy(() =>
+  import('./BasisCoordinatesVisualizer').then((m) => ({ default: m.BasisCoordinatesVisualizer }))
+);
+const GramSchmidtVisualizer = lazy(() =>
+  import('./GramSchmidtVisualizer').then((m) => ({ default: m.GramSchmidtVisualizer }))
+);
+const FundamentalSpacesVisualizer = lazy(() =>
+  import('./FundamentalSpacesVisualizer').then((m) => ({ default: m.FundamentalSpacesVisualizer }))
+);
+const HillCipherVisualizer = lazy(() =>
+  import('./HillCipherVisualizer').then((m) => ({ default: m.HillCipherVisualizer }))
+);
 const CrossProduct3DVisualizer = lazy(() =>
   import('./CrossProduct3DVisualizer').then((m) => ({ default: m.CrossProduct3DVisualizer }))
 );
@@ -66,6 +104,19 @@ export function isThemedVisualizer(visualizerId: VisualizerId): boolean {
   return THEMED_VISUALIZERS.has(visualizerId);
 }
 
+const VisualizerFallback: React.FC<{ height?: number }> = ({ height = 320 }) => (
+  <div
+    className="flex w-full items-center justify-center text-xs"
+    style={{
+      height,
+      backgroundColor: 'var(--bg-surface)',
+      color: 'var(--text-muted)',
+    }}
+  >
+    Loading interactive visual...
+  </div>
+);
+
 interface RegistryProps extends VisualizerGuidedProps {
   visualizerId: VisualizerId;
 }
@@ -78,66 +129,91 @@ export const VisualizerRegistry: React.FC<RegistryProps> = ({
   lectureId,
 }) => {
   const props: VisualizerGuidedProps = { mode, walkthroughStep, unitAccent, lectureId };
+  const is3D =
+    visualizerId === 'cross-product-3d' ||
+    visualizerId === 'subspace-sandbox' ||
+    visualizerId === 'span-independence-3d';
+
+  const fallback = is3D ? (
+    <Scene3DFallback height={mode === 'sandbox' ? 460 : 440} />
+  ) : (
+    <VisualizerFallback height={mode === 'hook' ? 320 : 380} />
+  );
+
+  let content: React.ReactNode = null;
   switch (visualizerId) {
     case 'linear-systems':
-      return <LinearSystemsVisualizer {...props} />;
+      content = <LinearSystemsVisualizer {...props} />;
+      break;
     case 'matrix-arithmetic':
-      return <MatrixArithmeticVisualizer {...props} />;
+      content = <MatrixArithmeticVisualizer {...props} />;
+      break;
     case 'matrix-inverses':
-      return <MatrixInverseVisualizer {...props} />;
+      content = <MatrixInverseVisualizer {...props} />;
+      break;
     case 'elementary-matrices':
-      return <ElementaryMatricesVisualizer {...props} />;
+      content = <ElementaryMatricesVisualizer {...props} />;
+      break;
     case 'special-matrices':
-      return <SpecialMatricesVisualizer {...props} />;
+      content = <SpecialMatricesVisualizer {...props} />;
+      break;
     case 'cofactor-expansion':
-      return <CofactorExpansionVisualizer {...props} />;
+      content = <CofactorExpansionVisualizer {...props} />;
+      break;
     case 'eigen':
-      return <EigenVisualizer {...props} />;
+      content = <EigenVisualizer {...props} />;
+      break;
     case 'diagonalization':
-      return <DiagonalizationVisualizer {...props} />;
+      content = <DiagonalizationVisualizer {...props} />;
+      break;
     case 'markov':
-      return <MarkovVisualizer {...props} />;
+      content = <MarkovVisualizer {...props} />;
+      break;
     case 'argand':
-      return <ArgandVisualizer {...props} />;
+      content = <ArgandVisualizer {...props} />;
+      break;
     case 'polar-roots':
-      return <PolarRootsVisualizer {...props} />;
+      content = <PolarRootsVisualizer {...props} />;
+      break;
     case 'dot-product':
-      return <DotProductVisualizer {...props} />;
+      content = <DotProductVisualizer {...props} />;
+      break;
     case 'projection':
-      return <ProjectionVisualizer {...props} />;
+      content = <ProjectionVisualizer {...props} />;
+      break;
     case 'cross-product-3d':
-      return (
-        <Suspense fallback={<Scene3DFallback height={mode === 'sandbox' ? 480 : 440} />}>
-          <CrossProduct3DVisualizer {...props} />
-        </Suspense>
-      );
+      content = <CrossProduct3DVisualizer {...props} />;
+      break;
     case 'axiom-tester':
-      return <AxiomTesterVisualizer {...props} />;
+      content = <AxiomTesterVisualizer {...props} />;
+      break;
     case 'subspace-sandbox':
-      return (
-        <Suspense fallback={<Scene3DFallback height={440} />}>
-          <SubspaceSandboxVisualizer {...props} />
-        </Suspense>
-      );
+      content = <SubspaceSandboxVisualizer {...props} />;
+      break;
     case 'row-reduction':
-      return <RowReductionVisualizer {...props} />;
+      content = <RowReductionVisualizer {...props} />;
+      break;
     case 'determinant-scaling':
-      return <DeterminantScalingVisualizer {...props} />;
+      content = <DeterminantScalingVisualizer {...props} />;
+      break;
     case 'span-independence-3d':
-      return (
-        <Suspense fallback={<Scene3DFallback height={460} />}>
-          <SpanIndependence3DVisualizer {...props} />
-        </Suspense>
-      );
+      content = <SpanIndependence3DVisualizer {...props} />;
+      break;
     case 'basis-coordinates':
-      return <BasisCoordinatesVisualizer {...props} />;
+      content = <BasisCoordinatesVisualizer {...props} />;
+      break;
     case 'gram-schmidt':
-      return <GramSchmidtVisualizer {...props} />;
+      content = <GramSchmidtVisualizer {...props} />;
+      break;
     case 'fundamental-spaces':
-      return <FundamentalSpacesVisualizer {...props} />;
+      content = <FundamentalSpacesVisualizer {...props} />;
+      break;
     case 'hill-cipher':
-      return <HillCipherVisualizer {...props} />;
+      content = <HillCipherVisualizer {...props} />;
+      break;
     default:
       return null;
   }
+
+  return <Suspense fallback={fallback}>{content}</Suspense>;
 };

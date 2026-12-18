@@ -339,29 +339,33 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
       ctx.restore();
     };
 
+    const row1Color = mode === 'sandbox' ? palette.primary : palette.tertiary;
+    const row2Color = mode === 'sandbox' ? palette.tertiary : palette.secondary;
+    const ptColor = mode === 'sandbox' ? palette.secondary : palette.text;
+
     // Keep faint dashed reference of original lines once row operations begin
     if (displayedStepIdx > 0) {
-      drawLineOnly(activeRows.r1, palette.primary, 0, { dashed: true, alpha: 0.25, lineWidth: 1.5 });
-      drawLineOnly(activeRows.r2, palette.tertiary, 0, { dashed: true, alpha: 0.25, lineWidth: 1.5 });
+      drawLineOnly(activeRows.r1, row1Color, 0, { dashed: true, alpha: 0.25, lineWidth: 1.5 });
+      drawLineOnly(activeRows.r2, row2Color, 0, { dashed: true, alpha: 0.25, lineWidth: 1.5 });
     }
 
     const row1Morph: [number, number, number] = [m1a, m1b, m1c];
     const row2Morph: [number, number, number] = [m2a, m2b, m2c];
-    drawLineOnly(row1Morph, palette.primary, 0);
-    drawLineOnly(row2Morph, palette.tertiary, solved.status === 'infinite' && displayedStepIdx === 0 ? 3 : 0);
+    drawLineOnly(row1Morph, row1Color, 0);
+    drawLineOnly(row2Morph, row2Color, solved.status === 'infinite' && displayedStepIdx === 0 ? 3 : 0);
 
     const placer = new CanvasLabelPlacer(ctx, vp, palette);
     placer.addObstacle(vp.cx, vp.cy, 10);
 
     if (solved.status === 'unique' && solved.solution) {
       const [ix, iy] = worldToScreen(vp, mIx, mIy);
-      drawDraggableHandle(ctx, ix, iy, palette.secondary, true, palette);
+      drawDraggableHandle(ctx, ix, iy, ptColor, true, palette);
       if (mode !== 'hook' || isAtFinalStep) {
         placer.addPointLabel(
           `(${toFraction(solved.solution[0])}, ${toFraction(solved.solution[1])})`,
           ix,
           iy,
-          palette.secondary,
+          ptColor,
           0,
           -22,
           14
@@ -372,10 +376,10 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
     }
 
     if (Math.hypot(m1a, m1b) >= 0.08) {
-      placer.addLineLabel('Row 1', m1a, m1b, m1c, palette.primary, 1);
+      placer.addLineLabel('Row 1', m1a, m1b, m1c, row1Color, 1);
     }
     if (Math.hypot(m2a, m2b) >= 0.08) {
-      placer.addLineLabel('Row 2', m2a, m2b, m2c, palette.tertiary, -1);
+      placer.addLineLabel('Row 2', m2a, m2b, m2c, row2Color, -1);
     }
     placer.drawAll();
   }, [
@@ -403,22 +407,22 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
     const cur = WALKTHROUGH1_STEPS[idx];
     return (
       <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-        <DockedTelemetryBar
-          title="Gauss–Jordan 3×3 Reduction"
-          badge={{ text: cur.status, tone: idx === 3 ? 'ok' : 'primary' }}
-          items={[{ label: 'Stage', value: `Step ${idx + 1} / ${WALKTHROUGH1_STEPS.length}`, tone: 'secondary' }]}
-        />
-        <div className="space-y-3 p-4 text-xs">
-          <div className="font-semibold" style={{ color: palette.primary }}>
+        <div
+          className="flex items-center justify-between border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-semibold" style={{ color: palette.tertiary }}>
             {cur.phase}
-          </div>
-          <div
-            className="rounded-lg border px-4 py-3"
-            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-          >
+          </span>
+          <span className="font-mono text-[11px]" style={{ color: palette.textMuted }}>
+            Step {idx + 1} of {WALKTHROUGH1_STEPS.length}
+          </span>
+        </div>
+        <div className="space-y-3 p-4 text-xs">
+          <div className="overflow-x-auto">
             <MathTex tex={cur.tex} block />
           </div>
-          <p className="text-[11px]" style={{ color: palette.textMuted }}>
+          <p className="border-t pt-2.5 text-[11px]" style={{ borderColor: palette.border, color: palette.textMuted }}>
             {cur.note}
           </p>
         </div>
@@ -431,22 +435,22 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
     const cur = WALKTHROUGH2_STEPS[idx];
     return (
       <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-        <DockedTelemetryBar
-          title="Parameter-k Consistency Analysis"
-          badge={{ text: cur.status, tone: idx === 2 ? 'ok' : 'secondary' }}
-          items={[{ label: 'Stage', value: `Step ${idx + 1} / ${WALKTHROUGH2_STEPS.length}`, tone: 'primary' }]}
-        />
-        <div className="space-y-3 p-4 text-xs">
-          <div className="font-semibold" style={{ color: palette.primary }}>
+        <div
+          className="flex items-center justify-between border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-semibold" style={{ color: palette.tertiary }}>
             {cur.phase}
-          </div>
-          <div
-            className="rounded-lg border px-4 py-3"
-            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-          >
+          </span>
+          <span className="font-mono text-[11px]" style={{ color: palette.textMuted }}>
+            Step {idx + 1} of {WALKTHROUGH2_STEPS.length}
+          </span>
+        </div>
+        <div className="space-y-3 p-4 text-xs">
+          <div className="overflow-x-auto">
             <MathTex tex={cur.tex} block />
           </div>
-          <p className="text-[11px]" style={{ color: palette.textMuted }}>
+          <p className="border-t pt-2.5 text-[11px]" style={{ borderColor: palette.border, color: palette.textMuted }}>
             {cur.note}
           </p>
         </div>
@@ -481,23 +485,135 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   const isTwoColumn = mode === 'discovery' || mode === 'sandbox';
 
+  if (mode !== 'sandbox') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Row 1
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Row 2
+            </span>
+          </div>
+          <span className="text-[11px]" style={{ color: palette.textMuted }}>
+            {mode === 'hook'
+              ? 'Initial augmented matrix [A | b]'
+              : `Step ${displayedStepIdx + 1} of ${solved.steps.length}: ${solved.steps[displayedStepIdx]?.label ?? 'Initial Matrix'}`}
+          </span>
+        </div>
+
+        <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+          <div
+            ref={wrapRef}
+            className={`${
+              isTwoColumn
+                ? 'h-[330px] border-b lg:col-span-7 lg:border-b-0 lg:border-r'
+                : 'h-[300px]'
+            } w-full`}
+            style={{ backgroundColor: palette.bg, borderColor: palette.border }}
+          >
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+
+          {mode === 'discovery' && (
+            <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESETS.slice(0, 3).map((p, idx) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => {
+                        setDiscoveryPreset(idx);
+                        setManualStep(0);
+                      }}
+                      className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                      style={
+                        discoveryPreset === idx
+                          ? {
+                              backgroundColor: palette.primaryFill,
+                              borderColor: palette.primary,
+                              color: palette.primary,
+                            }
+                          : {
+                              backgroundColor: palette.badgeBg,
+                              borderColor: palette.border,
+                              color: palette.textMuted,
+                            }
+                      }
+                    >
+                      {p.shortLabel}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                  {PRESETS[discoveryPreset]?.note}
+                </p>
+              </div>
+
+              <div className="space-y-2 border-t pt-3" style={{ borderColor: palette.border }}>
+                <MathTex tex={matTex} block />
+                {solved.steps.length > 1 && (
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {solved.steps.map((_st, sIdx) => (
+                      <button
+                        key={sIdx}
+                        type="button"
+                        onClick={() => setManualStep(sIdx)}
+                        className="rounded-md border px-2 py-1 text-[11px] font-semibold transition"
+                        style={
+                          sIdx === displayedStepIdx
+                            ? {
+                                backgroundColor: palette.primaryFill,
+                                borderColor: palette.primary,
+                                color: palette.primary,
+                              }
+                            : {
+                                backgroundColor: palette.surface,
+                                borderColor: palette.border,
+                                color: palette.textMuted,
+                              }
+                        }
+                      >
+                        Step {sIdx + 1}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        {mode === 'hook' && (
+          <div className="border-t px-4 py-2.5 text-xs" style={{ borderColor: palette.border }}>
+            <MathTex tex={matTex} block />
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
         title="RREF & Intersection"
-        badge={
-          mode === 'hook'
-            ? { text: 'INITIAL STATE', tone: 'tertiary' }
-            : {
-                text:
-                  solved.status === 'unique'
-                    ? 'UNIQUE'
-                    : solved.status === 'infinite'
-                    ? 'FREE VARIABLE'
-                    : 'INCONSISTENT',
-                tone: badgeTone,
-              }
-        }
+        badge={{
+          text:
+            solved.status === 'unique'
+              ? 'UNIQUE'
+              : solved.status === 'infinite'
+              ? 'FREE VARIABLE'
+              : 'INCONSISTENT',
+          tone: badgeTone,
+        }}
         items={hudItems}
       />
 
@@ -513,88 +629,6 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
         >
           <canvas ref={canvasRef} className="block h-full w-full" />
         </div>
-
-        {mode === 'discovery' && (
-          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
-            <div className="space-y-3">
-              <div
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: palette.textMuted }}
-              >
-                Presets
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESETS.slice(0, 3).map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => {
-                      setDiscoveryPreset(idx);
-                      setManualStep(0);
-                    }}
-                    className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                    style={
-                      discoveryPreset === idx
-                        ? {
-                            backgroundColor: palette.primaryFill,
-                            borderColor: palette.primary,
-                            color: palette.primary,
-                          }
-                        : {
-                            backgroundColor: palette.badgeBg,
-                            borderColor: palette.border,
-                            color: palette.textMuted,
-                          }
-                    }
-                  >
-                    {p.shortLabel}
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
-                {PRESETS[discoveryPreset]?.note}
-              </p>
-            </div>
-
-            <div
-              className="space-y-2 rounded-lg border p-3"
-              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-            >
-              <div className="font-semibold" style={{ color: palette.primary }}>
-                Step {displayedStepIdx + 1}/{solved.steps.length}:{' '}
-                {solved.steps[displayedStepIdx]?.label ?? 'Initial Matrix'}
-              </div>
-              <MathTex tex={matTex} block />
-              {solved.steps.length > 1 && (
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {solved.steps.map((_st, sIdx) => (
-                    <button
-                      key={sIdx}
-                      type="button"
-                      onClick={() => setManualStep(sIdx)}
-                      className="rounded-md border px-2 py-1 text-[11px] font-semibold transition"
-                      style={
-                        sIdx === displayedStepIdx
-                          ? {
-                              backgroundColor: palette.primaryFill,
-                              borderColor: palette.primary,
-                              color: palette.primary,
-                            }
-                          : {
-                              backgroundColor: palette.surface,
-                              borderColor: palette.border,
-                              color: palette.textMuted,
-                            }
-                      }
-                    >
-                      Step {sIdx + 1}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
 
         {mode === 'sandbox' && (
           <div className="space-y-3 p-4 text-xs lg:col-span-5">
@@ -721,26 +755,6 @@ export const RowReductionVisualizer: React.FC<VisualizerGuidedProps> = ({
         )}
       </div>
 
-      {/* Live Row-Reduction Matrix Display (hook only) */}
-      {mode === 'hook' && (
-        <div
-          className="border-t p-3.5 text-xs"
-          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-        >
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <span className="font-semibold" style={{ color: palette.primary }}>
-              Step {displayedStepIdx + 1}/{solved.steps.length}:{' '}
-              {solved.steps[displayedStepIdx]?.label ?? 'Initial Matrix'}
-            </span>
-          </div>
-          <div
-            className="rounded-lg border px-3 py-2"
-            style={{ backgroundColor: palette.surface, borderColor: palette.border }}
-          >
-            <MathTex tex={matTex} block />
-          </div>
-        </div>
-      )}
     </div>
   );
 };

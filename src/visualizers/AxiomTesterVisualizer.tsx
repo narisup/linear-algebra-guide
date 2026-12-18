@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -113,48 +113,6 @@ const GuidedAxiomCanvas: React.FC<{
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(containerRef, 340);
 
-  const hudItems = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: '0_V', value: '(1, 0)', tone: 'secondary' },
-        { label: '−u', value: '(1/u₁, −u₂)', tone: 'ok' },
-        { label: 'u₁ ≤ 0', value: 'Excluded', tone: 'err' },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const arr: TelemetryItem[][] = [
-        [
-          { label: 'Domain V', value: 'u₁ > 0', tone: 'ok' },
-          { label: '(0, 0)', value: '∉ V', tone: 'err' },
-        ],
-        [{ label: 'A1 & A6', value: 'u₁v₁ > 0, u₁ᵏ > 0 ✓', tone: 'ok' }],
-        [
-          { label: '0_V', value: '(1, 0)', tone: 'secondary' },
-          { label: 'u ⊕ (1,0)', value: 'u ✓', tone: 'tertiary' },
-        ],
-        [{ label: '−u', value: '(1/u₁, −u₂)', tone: 'ok' }],
-        [{ label: 'Verdict', value: '10 / 10 Axioms Pass', tone: 'ok' }],
-      ];
-      return arr[Math.min(step, 4)];
-    }
-    const arr2: TelemetryItem[][] = [
-      [
-        { label: '1⊙(2, 3)', value: '(2, 0) ≠ (2, 3)', tone: 'err' },
-        { label: 'Fails', value: 'ONLY A10', tone: 'secondary' },
-      ],
-      [
-        { label: '0_V', value: '(−1, −1)', tone: 'tertiary' },
-        { label: 'Fails', value: 'A7 & A8', tone: 'err' },
-      ],
-      [
-        { label: '(1+1)⊙(1,0)', value: '(4, 0) ≠ (2, 0)', tone: 'err' },
-        { label: 'Fails', value: 'ONLY A8', tone: 'secondary' },
-      ],
-      [{ label: 'Triage', value: 'A10 → A1/A6 → A8/A7', tone: 'secondary' }],
-    ];
-    return arr2[Math.min(step, 3)];
-  }, [mode, step]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -183,39 +141,35 @@ const GuidedAxiomCanvas: React.FC<{
         const [ux, uy] = worldToScreen(vp, 2, 3);
         const [sx, sy] = worldToScreen(vp, 2, 0);
         drawArrow(ctx, ox, oy, ux, uy, palette.tertiary, 2.8, undefined, false, false, palette);
-        drawArrow(ctx, ox, oy, sx, sy, palette.err, 3.2, undefined, false, false, palette);
+        drawArrow(ctx, ox, oy, sx, sy, palette.secondary, 3.2, undefined, false, false, palette);
         placer.addVectorLabel('u = (2, 3)', ox, oy, ux, uy, palette.tertiary);
-        placer.addVectorLabel('1⊙u = (2, 0) ≠ u', ox, oy, sx, sy, palette.err);
+        placer.addVectorLabel('1⊙u = (2, 0) ≠ u', ox, oy, sx, sy, palette.secondary);
       } else if (step === 1) {
         drawDot(-1, -1, palette.secondary, '0_V = (−1, −1)');
         const [lx, ly] = worldToScreen(vp, 2, 2);
         const [rx, ry] = worldToScreen(vp, 1, 1);
-        drawArrow(ctx, ox, oy, lx, ly, palette.ok, 2.8, undefined, false, false, palette);
-        drawArrow(ctx, ox, oy, rx, ry, palette.err, 2.8, undefined, true, false, palette);
-        placer.addVectorLabel('LHS = (2, 2)', ox, oy, lx, ly, palette.ok);
-        placer.addVectorLabel('RHS = (1, 1) ≠ LHS', ox, oy, rx, ry, palette.err);
+        drawArrow(ctx, ox, oy, lx, ly, palette.tertiary, 2.8, undefined, false, false, palette);
+        drawArrow(ctx, ox, oy, rx, ry, palette.secondary, 2.8, undefined, true, false, palette);
+        placer.addVectorLabel('LHS = (2, 2)', ox, oy, lx, ly, palette.tertiary);
+        placer.addVectorLabel('RHS = (1, 1) ≠ LHS', ox, oy, rx, ry, palette.secondary);
       } else {
         const [lx, ly] = worldToScreen(vp, 3.4, 0);
         const [rx, ry] = worldToScreen(vp, 2, 0);
-        drawArrow(ctx, ox, oy, lx, ly, palette.err, 3.2, undefined, false, false, palette);
-        drawArrow(ctx, ox, oy, rx, ry, palette.ok, 2.8, undefined, false, false, palette);
-        placer.addVectorLabel('(1+1)⊙u = (4, 0)', ox, oy, lx, ly, palette.err, { normalSign: -1 });
-        placer.addVectorLabel('1⊙u ⊕ 1⊙u = (2, 0)', ox, oy, rx, ry, palette.ok, { normalSign: 1 });
+        drawArrow(ctx, ox, oy, lx, ly, palette.secondary, 3.2, undefined, false, false, palette);
+        drawArrow(ctx, ox, oy, rx, ry, palette.tertiary, 2.8, undefined, false, false, palette);
+        placer.addVectorLabel('(1+1)⊙u = (4, 0)', ox, oy, lx, ly, palette.secondary, { normalSign: -1 });
+        placer.addVectorLabel('1⊙u ⊕ 1⊙u = (2, 0)', ox, oy, rx, ry, palette.tertiary, { normalSign: 1 });
       }
       placer.drawAll();
       return;
     }
 
     // Half-plane shading for Positive-x space
-    ctx.fillStyle = palette.errFill;
+    ctx.fillStyle = palette.badgeBg;
     ctx.fillRect(0, 0, ox, size.height);
-    ctx.fillStyle = palette.okFill;
-    ctx.globalAlpha = 0.35;
-    ctx.fillRect(ox, 0, size.width - ox, size.height);
-    ctx.globalAlpha = 1;
 
     ctx.save();
-    ctx.strokeStyle = palette.err;
+    ctx.strokeStyle = palette.borderStrong;
     ctx.setLineDash([6, 4]);
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -226,7 +180,7 @@ const GuidedAxiomCanvas: React.FC<{
 
     ctx.beginPath();
     ctx.arc(ox, oy, 6, 0, Math.PI * 2);
-    ctx.strokeStyle = palette.err;
+    ctx.strokeStyle = palette.axes;
     ctx.lineWidth = 2.2;
     ctx.stroke();
 
@@ -237,32 +191,33 @@ const GuidedAxiomCanvas: React.FC<{
     const [invx, invy] = worldToScreen(vp, 0.5, -1.5);
 
     if (mode === 'hook') {
+      placer.addPointLabel('Excluded (u₁ ≤ 0)', ox * 0.5, size.height * 0.84, palette.textMuted, 0, 0, 4);
       drawDot(1, 0, palette.secondary, '0_V = (1, 0)', 8);
       drawDot(2, 1.5, palette.tertiary, 'u = (2, 3/2)');
-      drawDot(0.5, -1.5, palette.ok, '−u = (1/2, −3/2)');
+      drawDot(0.5, -1.5, palette.tertiary, '−u = (1/2, −3/2)');
       drawArrow(ctx, zvx, zvy, ux, uy, palette.tertiary, 2.6, undefined, false, false, palette);
-      drawArrow(ctx, zvx, zvy, invx, invy, palette.ok, 2.6, undefined, false, false, palette);
+      drawArrow(ctx, zvx, zvy, invx, invy, palette.tertiary, 2.6, undefined, true, false, palette);
       placer.drawAll();
       return;
     }
 
     if (step === 0) {
-      placer.addPointLabel('Excluded (u₁ ≤ 0)', ox * 0.5, size.height * 0.5, palette.err, 0, 0, 4);
+      placer.addPointLabel('Excluded (u₁ ≤ 0)', ox * 0.5, size.height * 0.5, palette.textMuted, 0, 0, 4);
       placer.addPointLabel(
         'Valid Domain V (u₁ > 0)',
         ox + (size.width - ox) * 0.5,
         size.height * 0.5,
-        palette.ok,
+        palette.tertiary,
         0,
         0,
         4
       );
     } else if (step === 1) {
       drawDot(2, 1.5, palette.tertiary, 'u = (2, 3/2)');
-      drawDot(1.5, -1, palette.primary, 'v = (3/2, −1)');
-      drawDot(3, 0.5, palette.ok, 'u ⊕ v = (3, 1/2) ✓', 7.5);
-      drawArrow(ctx, ux, uy, sumx, sumy, palette.ok, 2.2, undefined, true, false, palette);
-      drawArrow(ctx, vx, vy, sumx, sumy, palette.ok, 2.2, undefined, true, false, palette);
+      drawDot(1.5, -1, palette.tertiary, 'v = (3/2, −1)');
+      drawDot(3, 0.5, palette.secondary, 'u ⊕ v = (3, 1/2)', 7.5);
+      drawArrow(ctx, ux, uy, sumx, sumy, palette.secondary, 2.2, undefined, true, false, palette);
+      drawArrow(ctx, vx, vy, sumx, sumy, palette.secondary, 2.2, undefined, true, false, palette);
     } else if (step === 2) {
       drawDot(1, 0, palette.secondary, '0_V = (1, 0)', 8.5);
       drawDot(2, 1.5, palette.tertiary, 'u ⊕ 0_V = u');
@@ -270,30 +225,82 @@ const GuidedAxiomCanvas: React.FC<{
     } else if (step === 3) {
       drawDot(1, 0, palette.secondary, '0_V = (1, 0)', 8);
       drawDot(2, 1.5, palette.tertiary, 'u = (2, 3/2)');
-      drawDot(0.5, -1.5, palette.ok, '−u = (1/2, −3/2)');
+      drawDot(0.5, -1.5, palette.secondary, '−u = (1/2, −3/2)');
       drawArrow(ctx, ux, uy, zvx, zvy, palette.tertiary, 2.5, undefined, true, false, palette);
-      drawArrow(ctx, invx, invy, zvx, zvy, palette.ok, 2.5, undefined, true, false, palette);
+      drawArrow(ctx, invx, invy, zvx, zvy, palette.secondary, 2.5, undefined, true, false, palette);
     } else {
       drawDot(1, 0, palette.secondary, '0_V = (1, 0)', 7.5);
       drawDot(2, 1.5, palette.tertiary, 'u');
-      drawDot(3.2, 2.6, palette.primary, '2⊙u = (4, 3)');
-      drawDot(0.5, -1.5, palette.ok, '−u');
+      drawDot(3.2, 2.6, palette.secondary, '2⊙u = (4, 3)');
+      drawDot(0.5, -1.5, palette.tertiary, '−u');
     }
     placer.drawAll();
   }, [size, mode, step, palette]);
 
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Custom space: u₁ &gt; 0
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.secondary }}
+              />
+              0_V = (1, 0)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.tertiary }}
+              />
+              u, −u
+            </span>
+          </div>
+        </div>
+        <div ref={containerRef} className="h-[300px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const caption =
+    mode === 'walkthrough'
+      ? [
+          'Domain V = {u₁ > 0}: the origin (0, 0) is excluded',
+          'Closure: multiplying positive u₁, v₁ stays in V',
+          'Zero vector 0_V = (1, 0) acts as the additive identity',
+          'Additive inverse −u = (1/u₁, −u₂) returns to 0_V',
+          'All 10 vector space axioms hold on V',
+        ][Math.min(step, 4)]
+      : [
+          'System 1 fails Axiom A10: 1 ⊙ (2, 3) = (2, 0) ≠ (2, 3)',
+          'System 2 has 0_V = (−1, −1), but fails Axiom A7/A8',
+          'System 3 fails Axiom A8: (1 + 1) ⊙ u ≠ 1 ⊙ u ⊕ 1 ⊙ u',
+          'Triage order: test A10, then A1/A6, then A8/A7',
+        ][Math.min(step, 3)];
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={
-          mode === 'hook'
-            ? 'Non-Standard Space V'
-            : mode === 'walkthrough'
-            ? 'Multiplicative Space Verification'
-            : 'Axiom Failure Modes'
-        }
-        items={hudItems}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {caption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Input / LHS
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Result / RHS
+          </span>
+        </div>
+      </div>
       <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
@@ -417,6 +424,64 @@ export const AxiomTesterVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   const passCount = results.rows.filter((r) => r.pass).length;
 
+  if (mode === 'discovery') {
+    const failedRows = results.rows.filter((r) => !r.pass);
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="space-y-4 p-4 text-xs">
+          <div className="flex flex-wrap gap-1.5">
+            {SYSTEMS.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => selectSystem(s)}
+                className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                style={
+                  sys.id === s.id
+                    ? {
+                        backgroundColor: palette.primaryFill,
+                        borderColor: palette.primary,
+                        color: palette.primary,
+                      }
+                    : {
+                        backgroundColor: palette.badgeBg,
+                        borderColor: palette.border,
+                        color: palette.textMuted,
+                      }
+                }
+              >
+                {s.shortLabel}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="space-y-2 border-t pt-3"
+            style={{ borderColor: palette.border }}
+          >
+            <MathTex block tex={sys.setDesc} />
+            <MathTex block tex={sys.addFormula} />
+            <MathTex block tex={sys.scaleFormula} />
+          </div>
+
+          <div
+            className="space-y-1.5 border-t pt-3"
+            style={{ borderColor: palette.border }}
+          >
+            <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+              {sys.highlightNote}
+            </p>
+            <div className="text-[11px] font-semibold" style={{ color: failedRows.length === 0 ? palette.tertiary : palette.secondary }}>
+              {failedRows.length === 0
+                ? `Valid vector space (${passCount}/10 axioms hold)`
+                : `Fails ${failedRows.map((r) => `${r.id} (${r.name})`).join(', ')}: ${failedRows[0].detail}`}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
@@ -453,7 +518,7 @@ export const AxiomTesterVisualizer: React.FC<VisualizerGuidedProps> = ({
                     }
               }
             >
-              {mode === 'discovery' ? s.shortLabel : s.title}
+              {s.title}
             </button>
           ))}
         </div>
@@ -476,8 +541,7 @@ export const AxiomTesterVisualizer: React.FC<VisualizerGuidedProps> = ({
               {sys.highlightNote}
             </p>
 
-            {mode === 'sandbox' && (
-              <div className="grid grid-cols-2 gap-2.5 border-t pt-2.5" style={{ borderColor: palette.border }}>
+            <div className="grid grid-cols-2 gap-2.5 border-t pt-2.5" style={{ borderColor: palette.border }}>
                 <label className="space-y-1">
                   <div className="flex justify-between" style={{ color: palette.textMuted }}>
                     <span>u₁</span>
@@ -564,7 +628,6 @@ export const AxiomTesterVisualizer: React.FC<VisualizerGuidedProps> = ({
                   />
                 </label>
               </div>
-            )}
           </div>
 
           <div className="grid gap-2 sm:grid-cols-2 lg:col-span-7">

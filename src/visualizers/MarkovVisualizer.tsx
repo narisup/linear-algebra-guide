@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -108,56 +108,6 @@ const GuidedMarkovView: React.FC<{
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(containerRef, 320);
 
-  // Synced 1-to-1 with Lesson 6.3 Example 2 (Two-Box [0.70 0.25; 0.30 0.75] & Eigen-mode t=2)
-  const hudData = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: 'Start A', value: '95%', tone: 'tertiary' },
-        { label: 'Start B', value: '10%', tone: 'secondary' },
-        { label: 'Limit q₁', value: '1/3', tone: 'ok' },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const sMain = runMarkovSeries(
-        [
-          [0.8, 0.1],
-          [0.2, 0.9],
-        ],
-        0.5,
-        16
-      );
-      const maxK = step === 0 ? 0 : step === 1 ? 1 : step === 2 ? 3 : step === 3 ? 6 : 16;
-      const cur = sMain[maxK];
-      return [
-        { label: 'k', value: String(maxK), tone: 'secondary' },
-        { label: 'Ch. 1', value: `${(cur[0] * 100).toFixed(1)}%`, tone: 'tertiary' },
-        { label: 'Ch. 2', value: `${(cur[1] * 100).toFixed(1)}%`, tone: 'ok' },
-      ];
-    }
-    if (step === 0) {
-      return [
-        { label: 'Part A', value: 'P = [0.70 0.25; 0.30 0.75]', tone: 'tertiary' },
-        { label: 'Cols', value: 'Sum = 1', tone: 'ok' },
-      ];
-    }
-    if (step === 1) {
-      return [
-        { label: '6 q_A = 5 q_B', value: 'q_A = 5/11', tone: 'ok' },
-        { label: 'q_B', value: '6/11', tone: 'secondary' },
-      ];
-    }
-    if (step === 2) {
-      return [
-        { label: 't = 2', value: '500(1)²x₁ + 200(½)²x₂', tone: 'tertiary' },
-        { label: 'λ₃ = 0', value: '0² = 0 (vanishes)', tone: 'err' },
-      ];
-    }
-    return [
-      { label: '(v₂)₂', value: '10,000 − 1,500 = 8,500', tone: 'secondary' },
-      { label: 'Mode 3', value: '0', tone: 'ok' },
-    ];
-  }, [mode, step]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -185,7 +135,7 @@ const GuidedMarkovView: React.FC<{
 
       const bars = [
         { label: '500·1²·20 = 10,000', val: 10000, color: palette.tertiary },
-        { label: '200·(½)²·(−30) = −1,500', val: -1500, color: palette.err },
+        { label: '200·(½)²·(−30) = −1,500', val: -1500, color: palette.axes },
         { label: 'Total Comp 2 = 8,500', val: 8500, color: palette.secondary },
       ];
       const barW = Math.min(72, plotW / 5);
@@ -272,7 +222,22 @@ const GuidedMarkovView: React.FC<{
     ];
 
     if (mode === 'hook') {
-      drawAsymptote(1 / 3, palette.ok, 'q₁ = 1/3');
+      const yLimit = padT + (1 - 1 / 3) * plotH;
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = palette.axes;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(padL, yLimit);
+      ctx.lineTo(padL + plotW, yLimit);
+      ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = palette.textMuted;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('q₁ = 1/3', padL + plotW - 4, yLimit - 5);
+
       drawCurve(runMarkovSeries(P, 0.95, 16), 0, 16, palette.tertiary, false);
       drawCurve(runMarkovSeries(P, 0.1, 16), 0, 16, palette.secondary, true);
     } else if (mode === 'walkthrough') {
@@ -280,10 +245,10 @@ const GuidedMarkovView: React.FC<{
       const maxK = step === 0 ? 0 : step === 1 ? 1 : step === 2 ? 3 : step === 3 ? 6 : 16;
       if (step >= 3) {
         drawAsymptote(1 / 3, palette.tertiary, 'q₁ = 1/3', 14);
-        drawAsymptote(2 / 3, palette.ok, 'q₂ = 2/3', -14);
+        drawAsymptote(2 / 3, palette.secondary, 'q₂ = 2/3', -14);
       }
       drawCurve(sMain, 0, maxK, palette.tertiary, false);
-      drawCurve(sMain, 1, maxK, palette.ok);
+      drawCurve(sMain, 1, maxK, palette.secondary);
     } else {
       const sBall = runMarkovSeries(
         [
@@ -310,20 +275,279 @@ const GuidedMarkovView: React.FC<{
     }
   }, [size, mode, step, palette]);
 
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Two different starting shares converge to the same steady state
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Start at 95%
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Start at 10%
+            </span>
+          </div>
+        </div>
+        <div ref={containerRef} className="h-[315px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const caption =
+    mode === 'walkthrough'
+      ? 'Market share trajectory from (0.5, 0.5) toward steady state (1/3, 2/3)'
+      : step >= 2
+      ? 'Eigen-mode breakdown at t = 2 (the λ₃ = 0 mode vanishes)'
+      : 'Two-box Markov chain converging toward (5/11, 6/11)';
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={
-          mode === 'hook'
-            ? 'Initial Memory Washout'
-            : mode === 'walkthrough'
-            ? 'Market Share Evolution'
-            : 'Two-Box Chain & Eigen-Mode Breakdown'
-        }
-        items={hudData}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {caption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            {mode === 'walkthrough2' && step >= 2 ? 'Mode 1' : 'State 1'}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            {mode === 'walkthrough2' && step >= 2 ? 'Total' : 'State 2'}
+          </span>
+        </div>
+      </div>
       <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+    </div>
+  );
+};
+
+interface MarkovDiscoveryCase {
+  id: string;
+  label: string;
+  P: [[number, number], [number, number]];
+  isRegular: boolean;
+  steadyState: [number, number] | null;
+  tex: string;
+  note: string;
+}
+
+const MARKOV_DISCOVERY_CASES: MarkovDiscoveryCase[] = [
+  {
+    id: 'market',
+    label: 'Market Share (Regular)',
+    P: [
+      [0.8, 0.1],
+      [0.2, 0.9],
+    ],
+    isRegular: true,
+    steadyState: [1 / 3, 2 / 3],
+    tex: String.raw`P = \begin{bmatrix}0.8 & 0.1\\0.2 & 0.9\end{bmatrix}, \quad \mathbf{q} = \begin{bmatrix}1/3\\2/3\end{bmatrix}`,
+    note: 'All entries of P are positive, so any starting split converges to q = (1/3, 2/3)ᵀ.',
+  },
+  {
+    id: 'zero-reg',
+    label: 'Zero Entry Yet Regular',
+    P: [
+      [0.5, 1],
+      [0.5, 0],
+    ],
+    isRegular: true,
+    steadyState: [2 / 3, 1 / 3],
+    tex: String.raw`P = \begin{bmatrix}0.5 & 1\\0.5 & 0\end{bmatrix}, \quad P^2 = \begin{bmatrix}0.75 & 0.5\\0.25 & 0.5\end{bmatrix} > 0, \quad \mathbf{q} = \begin{bmatrix}2/3\\1/3\end{bmatrix}`,
+    note: 'P has a zero, yet P² has all positive entries, so the chain is still regular.',
+  },
+  {
+    id: 'absorb',
+    label: 'Absorbing Trap',
+    P: [
+      [0.2, 0],
+      [0.8, 1],
+    ],
+    isRegular: false,
+    steadyState: [0, 1],
+    tex: String.raw`P = \begin{bmatrix}0.2 & 0\\0.8 & 1\end{bmatrix}, \quad P^k \text{ keeps } 0 \text{ in row } 1`,
+    note: 'State 2 never leaks back to State 1, so zeros remain in every power P^k.',
+  },
+  {
+    id: 'swap',
+    label: 'Periodic Swap [0 1; 1 0]',
+    P: [
+      [0, 1],
+      [1, 0],
+    ],
+    isRegular: false,
+    steadyState: null,
+    tex: String.raw`P = \begin{bmatrix}0 & 1\\1 & 0\end{bmatrix}, \quad P^2 = I_2, \quad \lambda_2 = -1`,
+    note: 'Not regular: starting at (0.9, 0.1)ᵀ alternates (0.1, 0.9)ᵀ and (0.9, 0.1)ᵀ forever.',
+  },
+];
+
+const DiscoveryMarkovView: React.FC = () => {
+  const palette = useCanvasPalette();
+  const [idx, setIdx] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = useCanvasSize(containerRef, 300);
+
+  const cur = MARKOV_DISCOVERY_CASES[idx] ?? MARKOV_DISCOVERY_CASES[0];
+  const series = useMemo(() => runMarkovSeries(cur.P, 0.9, 16), [cur]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = setupHiDPICanvas(canvas, size.width, size.height);
+    if (!ctx) return;
+
+    ctx.fillStyle = palette.bg;
+    ctx.fillRect(0, 0, size.width, size.height);
+
+    const padL = 48;
+    const padR = 20;
+    const padT = 24;
+    const padB = 32;
+    const plotW = Math.max(100, size.width - padL - padR);
+    const plotH = Math.max(80, size.height - padT - padB);
+
+    ctx.strokeStyle = palette.grid;
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const y = padT + (plotH * g) / 4;
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+
+      ctx.fillStyle = palette.tickText;
+      ctx.font = '11px ui-monospace, monospace';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText((1 - g * 0.25).toFixed(2), padL - 6, y);
+    }
+
+    if (cur.steadyState) {
+      for (const qVal of cur.steadyState) {
+        const yq = padT + (1 - qVal) * plotH;
+        ctx.save();
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = palette.axes;
+        ctx.globalAlpha = 0.65;
+        ctx.beginPath();
+        ctx.moveTo(padL, yq);
+        ctx.lineTo(padL + plotW, yq);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    const drawSeries = (stateIdx: 0 | 1, color: string) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 16; i++) {
+        const x = padL + (i / 16) * plotW;
+        const y = padT + (1 - series[i][stateIdx]) * plotH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      for (let i = 0; i <= 16; i++) {
+        const x = padL + (i / 16) * plotW;
+        const y = padT + (1 - series[i][stateIdx]) * plotH;
+        ctx.beginPath();
+        ctx.arc(x, y, i === 16 ? 4.5 : 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    drawSeries(0, palette.tertiary);
+    drawSeries(1, palette.secondary);
+
+    ctx.fillStyle = palette.tickText;
+    ctx.font = '11px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = 0; i <= 16; i += 4) {
+      ctx.fillText(`k=${i}`, padL + (i / 16) * plotW, padT + plotH + 8);
+    }
+  }, [size, cur, series, palette]);
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {cur.isRegular
+            ? 'Regular chain: approaches a unique steady-state split'
+            : 'Non-regular chain: fails to mix across all states'}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            State 1
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            State 2
+          </span>
+        </div>
+      </div>
+
+      <div className="grid border-t lg:grid-cols-12" style={{ borderColor: palette.border }}>
+        <div
+          className="border-b lg:col-span-7 lg:border-b-0 lg:border-r"
+          style={{ borderColor: palette.border }}
+        >
+          <div ref={containerRef} className="h-[300px] w-full" style={{ backgroundColor: palette.bg }}>
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center space-y-3 p-5 text-xs lg:col-span-5">
+          <div className="overflow-x-auto">
+            <MathTex block tex={cur.tex} />
+          </div>
+          <p className="border-t pt-3 text-[11px] leading-relaxed" style={{ borderColor: palette.border, color: palette.textMuted }}>
+            {cur.note}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 border-t px-5 py-3" style={{ borderColor: palette.border }}>
+        {MARKOV_DISCOVERY_CASES.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setIdx(i)}
+            className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+            style={
+              idx === i
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    borderColor: palette.primary,
+                    color: palette.primary,
+                  }
+                : {
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.border,
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -532,13 +756,16 @@ export const MarkovVisualizer: React.FC<VisualizerGuidedProps> = ({
   if (guidedMode === 'hook' || guidedMode === 'walkthrough' || guidedMode === 'walkthrough2') {
     return <GuidedMarkovView mode={guidedMode} step={walkthroughStep} />;
   }
+  if (guidedMode === 'discovery') {
+    return <DiscoveryMarkovView />;
+  }
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
-        title={simMode === 'markov' || guidedMode === 'discovery' ? 'Markov Chain Evolution' : 'Eigen-Decomposition Evolution'}
+        title={simMode === 'markov' ? 'Markov Chain Evolution' : 'Eigen-Decomposition Evolution'}
         badge={
-          simMode === 'markov' || guidedMode === 'discovery'
+          simMode === 'markov'
             ? {
                 text: preset.isRegular ? 'REGULAR' : 'ABSORBING / NOT REGULAR',
                 tone: preset.isRegular ? 'ok' : 'err',
@@ -546,7 +773,7 @@ export const MarkovVisualizer: React.FC<VisualizerGuidedProps> = ({
             : { text: `t = ${dynT}`, tone: 'secondary' }
         }
         items={
-          simMode === 'markov' || guidedMode === 'discovery'
+          simMode === 'markov'
             ? [
                 { label: 'State 1', value: `${(currentVec[0] * 100).toFixed(1)}%`, tone: 'tertiary' },
                 { label: 'State 2', value: `${(currentVec[1] * 100).toFixed(1)}%`, tone: 'ok' },
@@ -593,7 +820,7 @@ export const MarkovVisualizer: React.FC<VisualizerGuidedProps> = ({
         }
       />
 
-      {simMode === 'markov' || guidedMode === 'discovery' ? (
+      {simMode === 'markov' ? (
         <div className="grid lg:grid-cols-12">
           <div
             className="border-b lg:col-span-7 lg:border-b-0 lg:border-r"

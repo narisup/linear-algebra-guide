@@ -297,17 +297,21 @@ export const SpanIndependence3DVisualizer: React.FC<VisualizerGuidedProps> = ({
     group.add(mkAx([0, 0, -3.6], [0, 0, 3.6], palette.three.axisZ));
 
     group.add(createArrowMesh(eff.a, palette.three.tertiary, 0.06));
-    group.add(createArrowMesh(eff.b, palette.three.secondary, 0.06));
+    group.add(createArrowMesh(eff.b, mode !== 'sandbox' ? palette.three.tertiary : palette.three.secondary, 0.06));
     group.add(
-      createArrowMesh(eff.c, isIndependent ? palette.three.ok : palette.three.err, 0.06)
+      createArrowMesh(
+        eff.c,
+        mode !== 'sandbox' ? palette.three.secondary : isIndependent ? palette.three.ok : palette.three.err,
+        0.06
+      )
     );
 
     if (!isCollinear12) {
       const planeGeom = new THREE.PlaneGeometry(5.6, 5.6);
       const planeMat = new THREE.MeshBasicMaterial({
-        color: isIndependent ? palette.three.tertiary : palette.three.err,
+        color: mode !== 'sandbox' ? palette.three.tertiary : isIndependent ? palette.three.tertiary : palette.three.err,
         transparent: true,
-        opacity: isIndependent ? 0.14 : 0.24,
+        opacity: mode !== 'sandbox' ? 0.16 : isIndependent ? 0.14 : 0.24,
         side: THREE.DoubleSide,
       });
       const planeMesh = new THREE.Mesh(planeGeom, planeMat);
@@ -345,14 +349,14 @@ export const SpanIndependence3DVisualizer: React.FC<VisualizerGuidedProps> = ({
         new THREE.LineSegments(
           new THREE.BufferGeometry().setFromPoints(pts),
           new THREE.LineBasicMaterial({
-            color: palette.three.ok,
+            color: mode !== 'sandbox' ? palette.three.secondary : palette.three.ok,
             transparent: true,
             opacity: 0.45,
           })
         )
       );
     }
-  }, [eff, isIndependent, isCollinear12, nVec, palette]);
+  }, [eff, isIndependent, isCollinear12, nVec, palette, mode]);
 
   const hudItems: TelemetryItem[] = [
     { label: 'det(A)', value: toFraction(det), tone: isIndependent ? 'ok' : 'err' },
@@ -368,6 +372,181 @@ export const SpanIndependence3DVisualizer: React.FC<VisualizerGuidedProps> = ({
     }
   };
 
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.tertiary }}
+              />
+              v₁, v₂ (base plane)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.secondary }}
+              />
+              {hookCollapsed ? 'v₃ (in plane)' : 'v₃ (out of plane)'}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-[11px]">
+            <button
+              type="button"
+              onClick={() => setHookCollapsed((h) => !h)}
+              className="font-semibold hover:underline"
+              style={{ color: palette.secondary }}
+            >
+              {hookCollapsed ? 'Lift v₃ out of plane' : 'Collapse v₃ into plane'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                cameraRef.current?.position.set(5.4, 4.2, 5.8);
+                controlsRef.current?.target.set(0, 0.4, 0);
+                controlsRef.current?.update();
+              }}
+              className="inline-flex items-center gap-1 hover:underline"
+              style={{ color: palette.textMuted }}
+            >
+              <RotateCcw className="h-3 w-3" /> Reset
+            </button>
+          </div>
+        </div>
+
+        <div className="relative h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
+          <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+          {AXIS_LABELS.map((ax) => (
+            <div
+              key={ax.id}
+              ref={(el) => {
+                labelElsRef.current[ax.id] = el;
+              }}
+              style={{
+                backgroundColor: palette.badgeBg,
+                borderColor: palette.badgeBorder,
+                color: palette.axisLabelText,
+              }}
+              className="pointer-events-none absolute left-0 top-0 rounded border px-1 py-0.5 font-mono text-[10px] font-bold"
+            >
+              {ax.text}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (mode !== 'sandbox') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              v₁, v₂
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              {eff.thirdLabel}
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-[11px]" style={{ color: palette.textMuted }}>
+            <button type="button" onClick={snapEdgeOn} className="inline-flex items-center gap-1 hover:underline">
+              <Compass className="h-3 w-3" /> Edge-On
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                cameraRef.current?.position.set(5.4, 4.2, 5.8);
+                controlsRef.current?.target.set(0, 0.4, 0);
+                controlsRef.current?.update();
+              }}
+              className="inline-flex items-center gap-1 hover:underline"
+            >
+              <RotateCcw className="h-3 w-3" /> Reset
+            </button>
+          </div>
+        </div>
+
+        <div className="relative h-[350px] w-full" style={{ backgroundColor: palette.bg }}>
+          <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+          {AXIS_LABELS.map((ax) => (
+            <div
+              key={ax.id}
+              ref={(el) => {
+                labelElsRef.current[ax.id] = el;
+              }}
+              style={{
+                backgroundColor: palette.badgeBg,
+                borderColor: palette.badgeBorder,
+                color: palette.axisLabelText,
+              }}
+              className="pointer-events-none absolute left-0 top-0 rounded border px-1 py-0.5 font-mono text-[10px] font-bold"
+            >
+              {ax.text}
+            </div>
+          ))}
+        </div>
+
+        <div className="border-t px-4 py-2.5 text-xs" style={{ borderColor: palette.border }}>
+          <MathTex
+            tex={String.raw`\det([\mathbf{v}_1\;\mathbf{v}_2\;\mathbf{v}_3]) = ${toLatexFraction(det)} \implies ${
+              isIndependent
+                ? String.raw`\text{Independent (fills all }\mathbb{R}^3\text{)}`
+                : String.raw`\text{Dependent (}\mathbf{v}_3 \text{ lies inside } \operatorname{span}\{\mathbf{v}_1,\mathbf{v}_2\}\text{)}`
+            }`}
+            block
+          />
+        </div>
+
+        {mode === 'discovery' && (
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2.5 text-xs"
+            style={{ borderColor: palette.border }}
+          >
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'indep', label: 'Independent Trio (ℝ³)' },
+                  { id: 'coplanar', label: 'Coplanar (2D Plane)' },
+                  { id: 'collinear', label: 'Collinear (1D Line)' },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setDiscoveryPreset(p.id)}
+                  className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  style={
+                    discoveryPreset === p.id
+                      ? {
+                          backgroundColor: palette.primaryFill,
+                          borderColor: palette.primary,
+                          color: palette.primary,
+                        }
+                      : {
+                          backgroundColor: palette.surface,
+                          borderColor: palette.border,
+                          color: palette.textMuted,
+                        }
+                  }
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px]" style={{ color: palette.textMuted }}>
+              {eff.note}
+            </span>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
@@ -379,20 +558,6 @@ export const SpanIndependence3DVisualizer: React.FC<VisualizerGuidedProps> = ({
         items={hudItems}
         rightSlot={
           <div className="flex gap-1.5">
-            {mode === 'hook' && (
-              <button
-                type="button"
-                onClick={() => setHookCollapsed((h) => !h)}
-                className="rounded border px-2 py-0.5 text-[10px] font-semibold"
-                style={{
-                  backgroundColor: hookCollapsed ? palette.errFill : palette.okFill,
-                  borderColor: hookCollapsed ? palette.err : palette.ok,
-                  color: hookCollapsed ? palette.err : palette.ok,
-                }}
-              >
-                {hookCollapsed ? 'Show 3D Basis' : 'Collapse v₃'}
-              </button>
-            )}
             <button
               type="button"
               onClick={snapEdgeOn}
@@ -471,53 +636,10 @@ export const SpanIndependence3DVisualizer: React.FC<VisualizerGuidedProps> = ({
         />
       </div>
 
-      {mode === 'discovery' && (
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2.5 text-xs"
-          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-        >
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                { id: 'indep', label: 'Independent Trio (ℝ³)' },
-                { id: 'coplanar', label: 'Coplanar (2D Plane)' },
-                { id: 'collinear', label: 'Collinear (1D Line)' },
-              ] as const
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setDiscoveryPreset(p.id)}
-                className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
-                style={
-                  discoveryPreset === p.id
-                    ? {
-                        backgroundColor: palette.primaryFill,
-                        borderColor: palette.primary,
-                        color: palette.primary,
-                      }
-                    : {
-                        backgroundColor: palette.surface,
-                        borderColor: palette.border,
-                        color: palette.textMuted,
-                      }
-                }
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <span className="text-[11px]" style={{ color: palette.textMuted }}>
-            {eff.note}
-          </span>
-        </div>
-      )}
-
-      {mode === 'sandbox' && (
-        <div
-          className="flex flex-wrap items-center justify-between gap-2 border-t p-3.5 text-xs"
-          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-        >
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-t p-3.5 text-xs"
+        style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+      >
           <div className="flex flex-wrap gap-1.5">
             <button
               type="button"
@@ -590,7 +712,6 @@ export const SpanIndependence3DVisualizer: React.FC<VisualizerGuidedProps> = ({
             />
           </label>
         </div>
-      )}
     </div>
   );
 };

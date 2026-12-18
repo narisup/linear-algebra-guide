@@ -10,6 +10,7 @@ export default defineConfig({
           three: ['three'],
           katex: ['katex'],
           react: ['react', 'react-dom'],
+          lucide: ['lucide-react'],
         },
       },
     },

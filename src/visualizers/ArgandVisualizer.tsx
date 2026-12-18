@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -58,52 +58,6 @@ const GuidedArgandView: React.FC<{
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const size = useCanvasSize(containerRef, 340);
 
-  const hudItems = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: 'z', value: '2.5 + 1.5i', tone: 'tertiary' },
-        { label: 'z̄', value: '2.5 − 1.5i', tone: 'ok' },
-        { label: 'iz', value: '−1.5 + 2.5i', tone: 'secondary' },
-        { label: '|z|', value: '2.92', tone: 'primary' },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const steps: TelemetryItem[][] = [
-        [
-          { label: 'z₁', value: '3 + 4i (|z₁|=5)', tone: 'tertiary' },
-          { label: 'z₂', value: '1 − 2i (|z₂|=√5)', tone: 'err' },
-        ],
-        [
-          { label: 'z̄₂', value: '1 + 2i', tone: 'ok' },
-          { label: 'Action', value: 'Mirror across Re', tone: 'slate' },
-        ],
-        [{ label: 'z₂z̄₂', value: '5 (Real)', tone: 'secondary' }],
-        [{ label: 'z₁z̄₂', value: '−5 + 10i', tone: 'secondary' }],
-        [
-          { label: 'z₁/z₂', value: '−1 + 2i', tone: 'primary' },
-          { label: '|z₁/z₂|', value: '√5', tone: 'ok' },
-        ],
-      ];
-      return steps[Math.min(step, 4)];
-    }
-    const steps2: TelemetryItem[][] = [
-      [
-        { label: 'Part A', value: '(3+2i)/(2+i) = 8/5 + (1/5)i', tone: 'primary' },
-        { label: 'Im(z)', value: '1/5 (Real, no i)', tone: 'secondary' },
-      ],
-      [
-        { label: 'Term 1', value: '−1/5 − (2/5)i', tone: 'tertiary' },
-        { label: 'Term 2', value: '1/5 − (2/5)i', tone: 'ok' },
-      ],
-      [{ label: 'Part B Diff', value: '−2/5 (Pure Real)', tone: 'secondary' }],
-      [
-        { label: 'z̄', value: '−3/25 + (4/25)i', tone: 'ok' },
-        { label: 'z', value: '−3/25 − (4/25)i', tone: 'primary' },
-      ],
-    ];
-    return steps2[Math.min(step, 3)];
-  }, [mode, step]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -111,20 +65,20 @@ const GuidedArgandView: React.FC<{
     if (!ctx) return;
 
     if (mode === 'hook') {
-      const vp = makeTightViewport(size.width, size.height, 3.6);
+      const vp = makeTightViewport(size.width, size.height, 3.0);
       drawThemedGrid(ctx, vp, palette, 1, 'Re(z)', 'Im(z)');
       const [ox, oy] = worldToScreen(vp, 0, 0);
-      const a = 2.5;
-      const b = 1.5;
+      const a = 2;
+      const b = 1;
       const mod = Math.hypot(a, b);
-      drawConcentricRings(ctx, ox, oy, vp.scale, [1, 2, 3], palette.axes, palette.primary, mod);
+      drawConcentricRings(ctx, ox, oy, vp.scale, [1, 2], palette.grid, palette.axes, mod);
 
       const [zx, zy] = worldToScreen(vp, a, b);
       const [czx, czy] = worldToScreen(vp, a, -b);
       const [izx, izy] = worldToScreen(vp, -b, a);
 
       ctx.save();
-      ctx.strokeStyle = palette.ok;
+      ctx.strokeStyle = palette.secondary;
       ctx.globalAlpha = 0.55;
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1.6;
@@ -135,18 +89,17 @@ const GuidedArgandView: React.FC<{
       ctx.restore();
 
       const a0 = -Math.atan2(b, a);
-      drawAngleSector(ctx, ox, oy, 0, a0, true, 44, palette.primary, 0.14, 'θ', palette);
-      drawAngleSector(ctx, ox, oy, a0, a0 - Math.PI / 2, true, 64, palette.secondary, 0.12, '+90°', palette);
+      drawAngleSector(ctx, ox, oy, a0, a0 - Math.PI / 2, true, 54, palette.secondary, 0.14, '+90°', palette);
 
-      drawArrow(ctx, ox, oy, czx, czy, palette.ok, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, czx, czy, palette.secondary, 2.8, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, izx, izy, palette.secondary, 2.8, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, zx, zy, palette.tertiary, 3.2, undefined, false, false, palette);
 
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
-      placer.addVectorLabel('z̄ = a − bi', ox, oy, czx, czy, palette.ok);
-      placer.addVectorLabel('iz = −b + ai', ox, oy, izx, izy, palette.secondary);
-      placer.addVectorLabel('z = a + bi', ox, oy, zx, zy, palette.tertiary);
+      placer.addVectorLabel('z̄ = 2 − i', ox, oy, czx, czy, palette.secondary);
+      placer.addVectorLabel('iz = −1 + 2i', ox, oy, izx, izy, palette.secondary);
+      placer.addVectorLabel('z = 2 + i', ox, oy, zx, zy, palette.tertiary);
       placer.drawAll();
       return;
     }
@@ -244,14 +197,14 @@ const GuidedArgandView: React.FC<{
       ctx.restore();
 
       drawArrow(ctx, ox, oy, z1x, z1y, palette.tertiary, 2, undefined, true, false, palette);
-      drawArrow(ctx, ox, oy, z2x, z2y, palette.ok, 2, undefined, true, false, palette);
-      drawArrow(ctx, ox, oy, qx, qy, palette.primary, 3.2, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, z2x, z2y, palette.secondary, 2, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, qx, qy, palette.secondary, 3.2, undefined, false, false, palette);
 
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
       placer.addVectorLabel('3 + 2i', ox, oy, z1x, z1y, palette.tertiary);
-      placer.addVectorLabel('2 + i', ox, oy, z2x, z2y, palette.ok);
-      placer.addVectorLabel('z = 8/5 + (1/5)i', ox, oy, qx, qy, palette.primary);
+      placer.addVectorLabel('2 + i', ox, oy, z2x, z2y, palette.secondary);
+      placer.addVectorLabel('z = 8/5 + (1/5)i', ox, oy, qx, qy, palette.secondary);
       placer.drawAll();
     } else if (step === 1 || step === 2) {
       const vp = makeTightViewport(size.width, size.height, 1.2);
@@ -262,7 +215,7 @@ const GuidedArgandView: React.FC<{
       const [dx, dy] = worldToScreen(vp, -0.4, 0);
 
       drawArrow(ctx, ox, oy, t1x, t1y, palette.tertiary, 2.6, undefined, false, false, palette);
-      drawArrow(ctx, ox, oy, t2x, t2y, palette.ok, 2.6, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, t2x, t2y, palette.tertiary, 2.6, undefined, false, false, palette);
       if (step === 2) {
         drawArrow(ctx, ox, oy, dx, dy, palette.secondary, 3.2, undefined, false, false, palette);
       }
@@ -270,7 +223,7 @@ const GuidedArgandView: React.FC<{
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
       placer.addVectorLabel('−1/5 − (2/5)i', ox, oy, t1x, t1y, palette.tertiary);
-      placer.addVectorLabel('1/5 − (2/5)i', ox, oy, t2x, t2y, palette.ok);
+      placer.addVectorLabel('1/5 − (2/5)i', ox, oy, t2x, t2y, palette.tertiary);
       if (step === 2) {
         placer.addVectorLabel('Diff = −2/5', ox, oy, dx, dy, palette.secondary);
       }
@@ -283,7 +236,7 @@ const GuidedArgandView: React.FC<{
       const [zx, zy] = worldToScreen(vp, -0.12, -0.16);
 
       ctx.save();
-      ctx.strokeStyle = palette.ok;
+      ctx.strokeStyle = palette.tertiary;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(zbarx, zbary);
@@ -291,31 +244,264 @@ const GuidedArgandView: React.FC<{
       ctx.stroke();
       ctx.restore();
 
-      drawArrow(ctx, ox, oy, zbarx, zbary, palette.ok, 2.8, undefined, true, false, palette);
-      drawArrow(ctx, ox, oy, zx, zy, palette.primary, 3.2, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, zbarx, zbary, palette.tertiary, 2.8, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, zx, zy, palette.secondary, 3.2, undefined, false, false, palette);
 
       const placer = new CanvasLabelPlacer(ctx, vp, palette);
       placer.addObstacle(ox, oy, 10);
-      placer.addVectorLabel('z̄ = −3/25 + (4/25)i', ox, oy, zbarx, zbary, palette.ok);
-      placer.addVectorLabel('z = −3/25 − (4/25)i', ox, oy, zx, zy, palette.primary);
+      placer.addVectorLabel('z̄ = −3/25 + (4/25)i', ox, oy, zbarx, zbary, palette.tertiary);
+      placer.addVectorLabel('z = −3/25 − (4/25)i', ox, oy, zx, zy, palette.secondary);
       placer.drawAll();
     }
   }, [size, mode, step, palette]);
 
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Conjugation mirrors across the real axis; × i rotates 90° counterclockwise
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Original z = 2 + i
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Reflected z̄ &amp; Rotated iz
+            </span>
+          </div>
+        </div>
+        <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  const caption =
+    mode === 'walkthrough'
+      ? [
+          'Plot z₁ = 3 + 4i and z₂ = 1 − 2i',
+          'Reflect z₂ across the real axis to form z̄₂ = 1 + 2i',
+          'Multiply denominator by z̄₂ to land on real 5',
+          'Multiply numerator by z̄₂ to get −5 + 10i',
+          'Divide by 5 to obtain z₁/z₂ = −1 + 2i',
+        ][Math.min(step, 4)]
+      : [
+          'Divide (3 + 2i)/(2 + i) = 8/5 + (1/5)i',
+          'Rewrite each complex fraction in standard form',
+          'Imaginary parts cancel, leaving pure real −2/5',
+          'Conjugate both sides to solve for z = −3/25 − (4/25)i',
+        ][Math.min(step, 3)];
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={
-          mode === 'hook'
-            ? 'Argand Plane Operations'
-            : mode === 'walkthrough'
-            ? 'Conjugate Division'
-            : 'Complex Fractions & Conjugate Equations'
-        }
-        items={hudItems}
-      />
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {caption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Given / Terms
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Result
+          </span>
+        </div>
+      </div>
       <div ref={containerRef} className="h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
+      </div>
+    </div>
+  );
+};
+
+interface ArgandDiscoveryCase {
+  id: string;
+  label: string;
+  subtitle: string;
+  tex: string;
+  note: string;
+}
+
+const ARGAND_DISCOVERY_CASES: ArgandDiscoveryCase[] = [
+  {
+    id: 'conj',
+    label: 'Conjugate z̄',
+    subtitle: 'Reflection across the real axis preserves length',
+    tex: String.raw`z = 2 + i, \quad \bar{z} = 2 - i, \quad z\bar{z} = |z|^2 = 5`,
+    note: 'Reflecting z across the real axis negates the imaginary part while keeping |z| = √5.',
+  },
+  {
+    id: 'rot',
+    label: 'Rotate × i',
+    subtitle: 'Multiplying by i rotates 90° counterclockwise',
+    tex: String.raw`z = 2 + i \implies iz = -1 + 2i \implies \operatorname{Re}(iz) = -\operatorname{Im}(z) = -1`,
+    note: 'Notice Re(iz) = −Im(z) = −1 (negative of b), not +Im(z).',
+  },
+  {
+    id: 'parts',
+    label: 'Parts: z ± z̄',
+    subtitle: 'Adding and subtracting z and z̄ isolates real and imaginary parts',
+    tex: String.raw`z + \bar{z} = 2\operatorname{Re}(z) = 4, \qquad z - \bar{z} = 2i\operatorname{Im}(z) = 2i`,
+    note: 'z + z̄ cancels imaginary parts onto the real axis; z − z̄ cancels real parts onto the imaginary axis.',
+  },
+  {
+    id: 'circle',
+    label: 'Circle Locus |z − 2i| = 1.5',
+    subtitle: 'Modulus of a difference measures distance in the plane',
+    tex: String.raw`|z - 2i| = 1.5 \quad (\text{center } z_0 = 2i,\; \text{radius } r = 1.5)`,
+    note: 'Every point z at distance 1.5 from 2i lies on the circle centered at (0, 2).',
+  },
+];
+
+const DiscoveryArgandView: React.FC = () => {
+  const palette = useCanvasPalette();
+  const [idx, setIdx] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const size = useCanvasSize(containerRef, 300);
+
+  const cur = ARGAND_DISCOVERY_CASES[idx] ?? ARGAND_DISCOVERY_CASES[0];
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = setupHiDPICanvas(canvas, size.width, size.height);
+    if (!ctx) return;
+
+    const range = cur.id === 'parts' ? 4.4 : cur.id === 'circle' ? 3.8 : 3.0;
+    const vp = makeTightViewport(size.width, size.height, range);
+    drawThemedGrid(ctx, vp, palette, 1, 'Re(z)', 'Im(z)');
+    const [ox, oy] = worldToScreen(vp, 0, 0);
+    const placer = new CanvasLabelPlacer(ctx, vp, palette);
+    placer.addObstacle(ox, oy, 10);
+
+    const a = 2;
+    const b = 1;
+    const [zx, zy] = worldToScreen(vp, a, b);
+
+    if (cur.id === 'conj') {
+      const [czx, czy] = worldToScreen(vp, a, -b);
+      ctx.save();
+      ctx.strokeStyle = palette.secondary;
+      ctx.globalAlpha = 0.55;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(zx, zy);
+      ctx.lineTo(czx, czy);
+      ctx.stroke();
+      ctx.restore();
+      drawArrow(ctx, ox, oy, czx, czy, palette.secondary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, zx, zy, palette.tertiary, 3.0, undefined, false, false, palette);
+      placer.addVectorLabel('z̄ = 2 − i', ox, oy, czx, czy, palette.secondary);
+      placer.addVectorLabel('z = 2 + i', ox, oy, zx, zy, palette.tertiary);
+    } else if (cur.id === 'rot') {
+      const [izx, izy] = worldToScreen(vp, -b, a);
+      const a0 = -Math.atan2(b, a);
+      drawAngleSector(ctx, ox, oy, a0, a0 - Math.PI / 2, true, 54, palette.secondary, 0.14, '+90°', palette);
+      drawArrow(ctx, ox, oy, izx, izy, palette.secondary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, zx, zy, palette.tertiary, 3.0, undefined, false, false, palette);
+      placer.addVectorLabel('iz = −1 + 2i', ox, oy, izx, izy, palette.secondary);
+      placer.addVectorLabel('z = 2 + i', ox, oy, zx, zy, palette.tertiary);
+    } else if (cur.id === 'parts') {
+      const [sx, sy] = worldToScreen(vp, 4, 0);
+      const [dx, dy] = worldToScreen(vp, 0, 2);
+      drawArrow(ctx, ox, oy, sx, sy, palette.secondary, 2.8, undefined, false, false, palette);
+      drawArrow(ctx, ox, oy, dx, dy, palette.secondary, 2.8, undefined, true, false, palette);
+      drawArrow(ctx, ox, oy, zx, zy, palette.tertiary, 3.0, undefined, false, false, palette);
+      placer.addVectorLabel('z + z̄ = 4', ox, oy, sx, sy, palette.secondary);
+      placer.addVectorLabel('z − z̄ = 2i', ox, oy, dx, dy, palette.secondary);
+      placer.addVectorLabel('z = 2 + i', ox, oy, zx, zy, palette.tertiary);
+    } else {
+      const [cx, cy] = worldToScreen(vp, 0, 2);
+      const [px, py] = worldToScreen(vp, 1.5, 2);
+      ctx.save();
+      ctx.strokeStyle = palette.secondary;
+      ctx.fillStyle = palette.secondaryFill;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 1.5 * vp.scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+      drawArrow(ctx, cx, cy, px, py, palette.secondary, 2.4, undefined, false, false, palette);
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = palette.tertiary;
+      ctx.fill();
+      placer.addPointLabel('Center 2i', cx, cy, palette.tertiary, -40, 14, 4);
+      placer.addPointLabel('r = 1.5', (cx + px) / 2, cy, palette.secondary, 0, -14, 4);
+    }
+    placer.drawAll();
+  }, [size, cur, palette]);
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-2 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {cur.subtitle}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Base / Center
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Result / Locus
+          </span>
+        </div>
+      </div>
+
+      <div className="grid border-t lg:grid-cols-12" style={{ borderColor: palette.border }}>
+        <div
+          className="border-b lg:col-span-6 lg:border-b-0 lg:border-r"
+          style={{ borderColor: palette.border }}
+        >
+          <div ref={containerRef} className="h-[300px] w-full" style={{ backgroundColor: palette.bg }}>
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center space-y-3 p-5 text-xs lg:col-span-6">
+          <div className="overflow-x-auto">
+            <MathTex block tex={cur.tex} />
+          </div>
+          <p className="border-t pt-3 text-[11px] leading-relaxed" style={{ borderColor: palette.border, color: palette.textMuted }}>
+            {cur.note}
+          </p>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5 border-t px-5 py-3" style={{ borderColor: palette.border }}>
+        {ARGAND_DISCOVERY_CASES.map((c, i) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setIdx(i)}
+            className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+            style={
+              idx === i
+                ? {
+                    backgroundColor: palette.primaryFill,
+                    borderColor: palette.primary,
+                    color: palette.primary,
+                  }
+                : {
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.border,
+                    color: palette.textMuted,
+                  }
+            }
+          >
+            {c.label}
+          </button>
+        ))}
       </div>
     </div>
   );
@@ -443,6 +629,9 @@ export const ArgandVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   if (mode === 'hook' || mode === 'walkthrough' || mode === 'walkthrough2') {
     return <GuidedArgandView mode={mode} step={walkthroughStep} />;
+  }
+  if (mode === 'discovery') {
+    return <DiscoveryArgandView />;
   }
 
   const handlePointer = (e: React.PointerEvent<HTMLCanvasElement>) => {

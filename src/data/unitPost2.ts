@@ -21,22 +21,22 @@ export const UNIT_POST_2: UnitData = {
       referencePdf: 'Anton 11th ed. §4.5 Dimension (Ch. 4 Ref)',
       title: 'Dimension & Basis Theorems',
       bigIdea:
-        'Every basis of a vector space has the exact same vector count dim(V), letting you prove a right-sized set is a basis with half the work.',
+        'Discover why every basis of a space has the exact same vector count, and use that count to cut basis proofs in half.',
       flowType: 'rules-first',
       visualizerId: 'basis-coordinates',
       quickFormulas: [
         {
           label: 'Standard Space Dimensions',
           math: String.raw`\dim(\mathbb{R}^n) = n,\qquad \dim(P_n) = n + 1,\qquad \dim(M_{mn}) = mn,\qquad \dim(\{\mathbf{0}\}) = 0`,
-          rule: 'Theorem 4.5.1: ALL bases for a finite-dimensional vector space V contain the exact same number of vectors, denoted dim(V).',
+          rule: 'ALL bases for a finite-dimensional vector space V contain the exact same number of vectors, denoted dim(V).',
         },
         {
-          label: 'Half-is-Enough Theorem (Theorem 4.5.4)',
+          label: 'Half-is-Enough Theorem',
           math: String.raw`\dim(V) = n \;\text{ and }\; |S| = n \implies \bigl(S \text{ LI} \iff S \text{ spans } V \iff S \text{ basis}\bigr)`,
           rule: 'ONLY works when |S| equals dim(V) exactly. Saves half the algebraic check.',
         },
         {
-          label: 'Plus/Minus & Shrink/Extend Theorems (Thms 4.5.2–4.5.3)',
+          label: 'Plus/Minus & Shrink/Extend Theorems',
           math: String.raw`(\text{LI set}) \subseteq \text{Basis} \subseteq (\text{Spanning set}), \qquad \dim(W) \le \dim(V)`,
           rule: 'If W ⊆ V is a subspace with dim(W) = dim(V), then W = V',
         },
@@ -52,40 +52,47 @@ export const UNIT_POST_2: UnitData = {
         String.raw`Why is the dimension of the solution space to $A\mathbf{x} = \mathbf{0}$ equal to the number of free variables?`,
       ],
       stage1Hook: {
-        question: String.raw`If $\mathbb{R}^3$ has an infinite variety of different bases—tilted axes, orthogonal axes, standard axes—why does EVERY single basis contain strictly $3$ vectors, never $2$ and never $4$?`,
-        narrative: String.raw`The diagram on the right shows a skewed coordinate grid in $\mathbb{R}^2$ built from $\mathbf{v}_1$ and $\mathbf{v}_2$. A pattern holds for every such grid: $1$ vector can never escape a line (under-spanning), $3$ vectors in $\mathbb{R}^2$ always include a redundant one (linearly dependent since $r > n$), while **exactly $2$ independent vectors** are just right.
+        question: String.raw`Why does every valid basis of $\mathbb{R}^3$ contain strictly $3$ vectors, never $2$ and never $4$, even though there are infinitely many tilted axes to choose from?`,
+        narrative: String.raw`Look at the skewed coordinate grid in $\mathbb{R}^2$ on the right built from $\mathbf{v}_1$ and $\mathbf{v}_2$. One arrow can never escape a line, and three arrows in $\mathbb{R}^2$ always include a redundant one, so every valid grid uses strictly $2$ independent vectors.
 
-That invariant count is the **dimension $\dim(V)$**. Think of dimension as the exact number of independent degrees of freedom inside a space: $\mathbb{R}^3$ has $3$, matrices $M_{2\times 3}$ have $6$, and degree-$\le 2$ polynomials $P_2 = \{a_0 + a_1 x + a_2 x^2\}$ have $3$ (not $2$).
+That invariant count is the **dimension $\dim(V)$**: the exact number of independent degrees of freedom inside a space. For instance, $\mathbb{R}^3$ has dimension $3$, $2\times 3$ matrices have dimension $6$, and degree-$\le 2$ polynomials $P_2$ have dimension $3$ (counting the constant term).
 
-Knowing $\dim(V) = n$ gives a useful shortcut, often called **Half-is-Enough**: once you have exactly $n$ vectors in $V$, checking EITHER independence OR spanning automatically proves BOTH.`,
+Once you know $\dim(V) = n$, checking a candidate set of size $n$ takes half the work: proving independence alone, or spanning alone, automatically gives a full basis.`,
         visualCaption:
-          'Every valid grid basis of ℝ² needs strictly 2 vectors—the invariant vector count dim(ℝ²) = 2.',
+          'Every valid grid basis of ℝ² needs strictly 2 independent vectors, showing the invariant count dim(ℝ²) = 2.',
         takeaway:
-          'Every basis of V has size dim(V). When |S| equals dim(V), proving linear independence (or spanning) alone gives you a full basis.',
+          'Every basis of V has size dim(V). When a set has exactly dim(V) vectors, proving linear independence or spanning alone proves it is a basis.',
       },
       stage2Theory: {
         sourcePdf: 'Anton 11th ed. §4.5 · Ch. 4 Reference',
         items: [
           {
             badge: '4.5 Theorem 4.5.1 & Standard Dimensions',
-            title: 'Dimension Invariance & Fundamental Counting Rules',
-            formalStatement: String.raw`**Theorem 4.5.1:** All bases for a finite-dimensional vector space $V$ have the **exact same number of vectors**, defined as the **dimension** $\dim(V)$.
-- $\dim(\{\mathbf{0}\}) = 0$ (since basis is $\emptyset$).
-- $\dim(\mathbb{R}^n) = n$, $\quad \dim(P_n) = n + 1$, $\quad \dim(M_{mn}) = mn$.
-- **Bounds:** Every linearly independent set in $V$ has size $\le \dim(V)$; every spanning set has size $\ge \dim(V)$.`,
-            math: String.raw`\dim(\mathbb{R}^n) = n,\qquad \dim(P_n) = n + 1,\qquad \dim(M_{mn}) = mn`,
-            visualTranslation: String.raw`Think of $\dim(V)$ as the exact budget of independent dials needed to specify any state in $V$: fewer dials can't reach everything; extra dials become redundant.`,
+            title: 'Dimension Invariance & Standard Space Counts',
+            formalStatement: String.raw`Every basis of a finite-dimensional vector space $V$ contains the **exact same number of vectors**, defined as the **dimension** $\dim(V)$. Every linearly independent set in $V$ has size at most $\dim(V)$, and every spanning set has size at least $\dim(V)$.`,
+            math: String.raw`\dim(\mathbb{R}^n) = n,\qquad \dim(P_n) = n + 1,\qquad \dim(M_{mn}) = mn,\qquad \dim(\{\mathbf{0}\}) = 0`,
+            visualTranslation: String.raw`Failure case: three polynomials $\{1, x, x^2\}$ can never span $P_3$ because $\dim(P_3) = 3 + 1 = 4$, leaving $x^3$ completely unreachable.`,
           },
           {
-            badge: '4.5 Theorems 4.5.2–4.5.5 (Plus/Minus, Shrink/Extend, Half-is-Enough)',
-            title: 'The Plus/Minus, Half-is-Enough & Solution-Space Theorems',
-            formalStatement: String.raw`1. **Plus/Minus Theorem (4.5.2):** Adding a vector $\mathbf{v} \notin \operatorname{span}(S)$ preserves linear independence; removing a redundant vector $\mathbf{v} \in \operatorname{span}(S \setminus \{\mathbf{v}\})$ leaves $\operatorname{span}(S)$ unchanged.
-2. **Extend / Shrink (4.5.3):** Any linearly independent set in $V$ can be extended to a basis; any spanning set can be shrunk to a basis.
-3. **Half-is-Enough Theorem (4.5.4):** If $\dim(V) = n$ and $|S| = n$, then $S$ is a basis if **EITHER** $S$ is linearly independent **OR** $S$ spans $V$.
-4. **Subspace Equality:** If $W$ is a subspace of finite-dim $V$, then $\dim(W) \le \dim(V)$; moreover, $\dim(W) = \dim(V) \iff W = V$.
-5. **Homogeneous Solution Space:** The solution space of $A\mathbf{x} = \mathbf{0}$ ($n$ unknowns, $r$ leading $1$s in REF/RREF) has dimension $n - r$, with one basis vector per free variable.`,
-            math: String.raw`(|S| = \dim V \;\text{ and }\; S \text{ LI}) \implies S \text{ spans } V \text{ AUTOMATICALLY.}`,
-            visualTranslation: String.raw`If $S$ already has the exact quota of $n$ independent arrows inside an $n$-dimensional room, there is no $n$-dimensional sub-room smaller than the whole room—so $S$ fills $V$ automatically.`,
+            badge: '4.5 Theorems 4.5.2–4.5.4 (Plus/Minus, Shrink/Extend, Half-is-Enough)',
+            title: 'Plus/Minus, Extend/Shrink & Half-is-Enough',
+            formalStatement: String.raw`Three rules govern how bases grow, shrink, and get verified:`,
+            math: String.raw`(|S| = \dim V \;\text{ and }\; S \text{ linearly independent}) \implies S \text{ is a basis of } V`,
+            bullets: [
+              String.raw`**Plus/Minus rule:** Adding a vector $\mathbf{v} \notin \operatorname{span}(S)$ keeps $S$ linearly independent; removing a redundant vector $\mathbf{v} \in \operatorname{span}(S \setminus \{\mathbf{v}\})$ leaves $\operatorname{span}(S)$ unchanged.`,
+              String.raw`**Extend or shrink:** Any linearly independent set in $V$ can be extended to a basis; any spanning set can be shrunk to a basis.`,
+              String.raw`**Half-is-Enough:** When $\dim(V) = n$ and $|S| = n$, $S$ is a basis if **either** $S$ is linearly independent **or** $S$ spans $V$.`,
+            ],
+            visualTranslation: String.raw`Failure case: two independent vectors $(1, 0, 0)$ and $(0, 1, 0)$ in $\mathbb{R}^3$ do not trigger Half-is-Enough because $2 \neq \dim(\mathbb{R}^3) = 3$. Size must match $\dim(V)$ exactly.`,
+          },
+          {
+            badge: '4.5 Subspace Dimension & Solution Spaces (Thm 4.5.5)',
+            title: 'Subspace Equality & Homogeneous Solution-Space Dimension',
+            formalStatement: String.raw`If $W$ is a subspace of a finite-dimensional space $V$, then $\dim(W) \le \dim(V)$, with $\dim(W) = \dim(V)$ **if and only if** $W = V$.
+
+For the homogeneous solution space of $A\mathbf{x} = \mathbf{0}$ ($n$ unknowns and $r$ leading $1$s in REF/RREF), each free variable contributes one basis vector, so the dimension equals $n - r$.`,
+            math: String.raw`\dim\{\mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \mathbf{0}\} = n - r = (\text{number of free variables})`,
+            visualTranslation: String.raw`Concrete check: if a $2\times 4$ matrix reduces to $r = 2$ leading $1$s, then $4 - 2 = 2$ free parameters produce a $2$-vector basis for the solution space.`,
           },
         ],
         examRadar: [
@@ -104,7 +111,7 @@ Knowing $\dim(V) = n$ gives a useful shortcut, often called **Half-is-Enough**: 
         ],
       },
       stage3Walkthrough1: {
-        title: 'Basis & Dimension of a Solution Space (Anton §4.5 / §4.7 Reference)',
+        title: 'Basis & Dimension of a Solution Space',
         sourceRef: 'Anton §4.5 Ex. 3 & §4.7 Ex. 4 Structure (p. 240)',
         difficulty: 'Foundational',
         problemStatement: String.raw`Find a basis for and the dimension of the solution space $W$ of the homogeneous system:
@@ -136,7 +143,7 @@ $$\begin{cases} 2x_1 + 2x_2 - x_3 + x_5 = 0 \\ -x_1 - x_2 + 2x_3 - 3x_4 + x_5 = 
               studentInitials: 'NH',
               avatarColor: 'cyan',
               question: String.raw`Why are these two parameter vectors guaranteed to be linearly independent without doing another $\det$ check?`,
-              answer: String.raw`Look at rows $2$ and $5$ (the free slots). Vector 1 has $(1, 0)$ in those slots while Vector 2 has $(0, 1)$—essentially the standard basis of $\mathbb{R}^2$ sitting inside those two rows. If $s\mathbf{v}_1 + t\mathbf{v}_2 = \mathbf{0}$, rows 2 and 5 force $s = 0$ and $t = 0$ immediately.`,
+              answer: String.raw`Look at rows $2$ and $5$ (the free slots). Vector 1 has $(1, 0)$ in those slots while Vector 2 has $(0, 1)$, essentially the standard basis of $\mathbb{R}^2$ sitting inside those two rows. If $s\mathbf{v}_1 + t\mathbf{v}_2 = \mathbf{0}$, rows 2 and 5 force $s = 0$ and $t = 0$ immediately.`,
             },
           },
           {
@@ -166,7 +173,7 @@ $$\begin{cases} 2x_1 + 2x_2 - x_3 + x_5 = 0 \\ -x_1 - x_2 + 2x_3 - 3x_4 + x_5 = 
           {
             stepNumber: 2,
             title: 'Part B: Check Dimension of P₂ & Linear Independence Shortcut',
-            narration: String.raw`Here $\dim(P_2) = 2 + 1 = 3$ and $S$ has $|S| = 3$ polynomials. Wait—check if the 3 polynomials are linearly independent via determinant or inspection:`,
+            narration: String.raw`Here $\dim(P_2) = 2 + 1 = 3$ and $S$ has $|S| = 3$ polynomials. Check if the 3 polynomials are linearly independent via determinant or inspection:`,
             algebra: String.raw`(1 + x^2) + (2 - x) = 3 - x + x^2 \neq 3 + x + x^2,\qquad \det\begin{bmatrix}1&2&3\\0&-1&1\\1&0&1\end{bmatrix} = 1(-1) + 1(2 + 3) = 4 \neq 0`,
             visualCue: 'Wait carefully. Let us verify det([1 2 3; 0 -1 1; 1 0 1]): 1(-1) - 0 + 1(2 - (-3)) = -1 + 5 = 4 ≠ 0',
             qa: {
@@ -175,7 +182,7 @@ $$\begin{cases} 2x_1 + 2x_2 - x_3 + x_5 = 0 \\ -x_1 - x_2 + 2x_3 - 3x_4 + x_5 = 
               studentInitials: 'EL',
               avatarColor: 'amber',
               question: String.raw`Once $\det = 4 \neq 0$ proves the 3 polynomials are linearly independent, why don't we also need to verify they span $P_2$?`,
-              answer: String.raw`By **Half-is-Enough (Theorem 4.5.4)**. Because $\dim(P_2) = 3$ and $S$ already has $3$ linearly independent elements, $\dim(\operatorname{span}(S)) = 3 = \dim(P_2)$, forcing $W = P_2$ automatically.`,
+              answer: String.raw`By **Half-is-Enough**. Because $\dim(P_2) = 3$ and $S$ already has $3$ linearly independent elements, $\dim(\operatorname{span}(S)) = 3 = \dim(P_2)$, forcing $W = P_2$ automatically.`,
             },
           },
         ],
@@ -277,7 +284,7 @@ $$\begin{cases} 2x_1 + 2x_2 - x_3 + x_5 = 0 \\ -x_1 - x_2 + 2x_3 - 3x_4 + x_5 = 
       referencePdf: 'ch4-post-midterm.pdf (Anton §4.7, pp. 237–247)',
       title: 'Row, Column & Null Space',
       bigIdea:
-        'Elementary row ops keep row(A) and null(A) intact while changing col(A)—so read row(A) from RREF rows, yet pick col(A) from the original columns of A.',
+        'Separate a matrix into its three fundamental subspaces, see which ones survive row reduction, and connect rank and nullity to column count.',
       flowType: 'rules-first',
       visualizerId: 'fundamental-spaces',
       quickFormulas: [
@@ -287,14 +294,14 @@ $$\begin{cases} 2x_1 + 2x_2 - x_3 + x_5 = 0 \\ -x_1 - x_2 + 2x_3 - 3x_4 + x_5 = 
           rule: 'Watch ambient dimensions. Rows & null vectors have length n (# cols); column vectors have height m (# rows).',
         },
         {
-          label: 'Row-Operation Preservation vs. Mutation (Thms 4.7.3–4.7.6)',
+          label: 'Row-Operation Preservation vs. Mutation',
           math: String.raw`\text{Row Ops preserve: } \operatorname{row}(A),\; \operatorname{null}(A),\; \text{column dependency relations} \quad\Big|\quad \text{CHANGES: } \operatorname{col}(A).`,
-          rule: 'NEVER take RREF columns for col(A)—use RREF ONLY to locate which ORIGINAL columns of A have leading 1s',
+          rule: 'NEVER take RREF columns for col(A): use RREF ONLY to locate which ORIGINAL columns of A have leading 1s',
         },
         {
-          label: 'Consistency via Column Space (Theorem 4.7.1)',
+          label: 'Consistency via Column Space',
           math: String.raw`A\mathbf{x} = \mathbf{b} \text{ is consistent} \iff \mathbf{b} \in \operatorname{col}(A)`,
-          rule: 'Theorem 4.7.2: If consistent, every solution has the form x = x₀ + x_h where x_h ∈ null(A).',
+          rule: 'If consistent, every solution has the form x = x₀ + x_h where x_h ∈ null(A).',
         },
         {
           label: 'Rank & Nullity Balance (m × n Matrix A)',
@@ -308,41 +315,46 @@ $$\begin{cases} 2x_1 + 2x_2 - x_3 + x_5 = 0 \\ -x_1 - x_2 + 2x_3 - 3x_4 + x_5 = 
         String.raw`How do I write non-pivot vectors as linear combinations of the pivot basis vectors directly from RREF?`,
       ],
       stage1Hook: {
-        question: String.raw`When you row-reduce a matrix $A$ to echelon form $R$, why do the nonzero rows stay valid generators for $\operatorname{row}(A)$ while taking the pivot columns from $R$ instead of $A$ is a common mistake?`,
-        narrative: String.raw`Look at the $2\times 2$ matrix $A = \begin{bmatrix} 1 & 2 \\ 2 & 4 \end{bmatrix}$. Every column of $A$ is a multiple of $\begin{bmatrix}1\\2\end{bmatrix}$—so geometrically $\operatorname{col}(A)$ is the **slanted line $y = 2x$**.
+        question: String.raw`When you row-reduce a matrix $A$ to echelon form $R$, why can you read the row space straight from $R$, yet taking columns from $R$ gives the wrong column space?`,
+        narrative: String.raw`Take the $2\times 2$ matrix $A$ with rows $(1, 2)$ and $(2, 4)$. Both columns of $A$ are multiples of $(1, 2)^T$, so geometrically $\operatorname{col}(A)$ is the **slanted line $y = 2x$**.
 
-Now apply ONE innocent row operation $R_2 - 2R_1$ to get $\operatorname{rref}(A) = \begin{bmatrix} 1 & 2 \\ 0 & 0 \end{bmatrix}$. Look at Column 1 of $\operatorname{rref}(A)$: it turned into $\begin{bmatrix}1\\0\end{bmatrix}$—the horizontal **$x$-axis**, completely different from $y = 2x$.
+Now apply one row operation $R_2 - 2R_1$ to get $R$ with rows $(1, 2)$ and $(0, 0)$. Look at the first column of $R$: it turned into $(1, 0)^T$, which points along the **horizontal $x$-axis** instead of $y = 2x$.
 
-The comparison on the right places the original $A$ next to RREF$(A)$. Notice one thing that survives: while row ops physically change the column vectors themselves, **the recipe linking non-pivot columns back to pivot columns does not change** (Col 2 $= 2\cdot$Col 1 in both $A$ and $R$).`,
+Even though row reduction rotates the column space, two things never change: the span of the rows stays $\operatorname{span}\{(1, 2)\}$, and the recipe linking the columns ($\text{Col } 2 = 2\cdot\text{Col } 1$) survives intact.`,
         visualCaption:
-          'Highlighted pivot columns in Original A form col(A), highlighted nonzero rows in RREF(A) form row(A), and free-variable columns track null(A).',
+          'Row reduction turns Col(A) from y = 2x into Col(R) along y = 0, while Row(A) and the column dependency Col 2 = 2·Col 1 stay unchanged.',
         takeaway:
-          'Row ops scramble column vectors (so grab pivot columns from ORIGINAL A), leave row(A) & null(A) intact, and keep dim(row)=dim(col)=rank(A).',
+          'Row operations preserve row(A), null(A), and column dependencies, yet change col(A). Read row(A) from RREF rows and col(A) from original columns of A.',
       },
       stage2Theory: {
         sourcePdf: 'Anton 11th ed. §4.7 (pp. 237–247)',
         items: [
           {
-            badge: '4.7 Defs. 1–2 & Theorems 4.7.1–4.7.4 (pp. 237–240)',
-            title: 'Definitions & What Row Operations Preserve vs. Destroy',
-            formalStatement: String.raw`For an $m\times n$ matrix $A$:
-- **Row Space $\operatorname{row}(A) \subseteq \mathbb{R}^n$:** span of the $m$ row vectors of $A$.
-- **Column Space $\operatorname{col}(A) \subseteq \mathbb{R}^m$:** span of the $n$ column vectors of $A$. ($A\mathbf{x} = \mathbf{b}$ is consistent $\iff \mathbf{b} \in \operatorname{col}(A)$.)
-- **Null Space $\operatorname{null}(A) \subseteq \mathbb{R}^n$:** solution space $\{\mathbf{x}\in\mathbb{R}^n : A\mathbf{x}=\mathbf{0}\}$.
-**Theorems 4.7.3 & 4.7.4:** Elementary row operations **DO NOT CHANGE $\operatorname{null}(A)$** and **DO NOT CHANGE $\operatorname{row}(A)$**. However, row operations **DO CHANGE $\operatorname{col}(A)$**.`,
-            math: String.raw`\text{Row Ops preserve } \operatorname{row}(A) \text{ and } \operatorname{null}(A), \qquad \text{BUT mutate } \operatorname{col}(A).`,
-            visualTranslation: String.raw`Row ops only take linear combinations of rows, leaving the row span and the equation solutions $A\mathbf{x}=\mathbf{0}$ completely untouched—while physically editing column heights.`,
+            badge: '4.7 Defs. 1–2 & Theorem 4.7.1 (pp. 237–239)',
+            title: 'The Three Fundamental Subspaces & Ambient Spaces',
+            formalStatement: String.raw`Every $m\times n$ matrix $A$ defines three fundamental subspaces:
+- **Row space $\operatorname{row}(A) \subseteq \mathbb{R}^n$:** span of the $m$ row vectors of $A$ (each has length $n$).
+- **Column space $\operatorname{col}(A) \subseteq \mathbb{R}^m$:** span of the $n$ column vectors of $A$ (each has height $m$). The system $A\mathbf{x} = \mathbf{b}$ is consistent **if and only if** $\mathbf{b} \in \operatorname{col}(A)$.
+- **Null space $\operatorname{null}(A) \subseteq \mathbb{R}^n$:** all solutions $\{\mathbf{x}\in\mathbb{R}^n : A\mathbf{x} = \mathbf{0}\}$.`,
+            math: String.raw`\operatorname{row}(A),\;\operatorname{null}(A) \subseteq \mathbb{R}^n, \qquad \operatorname{col}(A) \subseteq \mathbb{R}^m`,
+            visualTranslation: String.raw`Failure case: for a $3\times 5$ matrix $A$, $\operatorname{col}(A)$ contains $3$-entry vectors in $\mathbb{R}^3$ while $\operatorname{row}(A)$ and $\operatorname{null}(A)$ contain $5$-entry vectors in $\mathbb{R}^5$. Mixing $\mathbb{R}^3$ and $\mathbb{R}^5$ fails immediately.`,
           },
           {
-            badge: '4.7 Theorems 4.7.5 & 4.7.6 + Algorithm Box (pp. 241–246)',
-            title: 'Pivot Basis Recipe, Dependency Relations & Rank-Nullity Balance',
-            formalStatement: String.raw`Reduce $A$ to an echelon form $R$ (any REF suffices for finding bases; full RREF also reads dependency equations directly):
-1. **Basis for $\operatorname{row}(A)$:** The $r$ nonzero rows of $R$ (REF or RREF). *(If asked for original rows of $A$, find pivot cols of $A^T$ and transpose back)*
-2. **Basis for $\operatorname{col}(A)$:** The columns of **ORIGINAL $A$** in the same positions as the leading $1$s of $R$ (**Theorem 4.7.6**).
-3. **Basis for $\operatorname{null}(A)$:** Solve $R\mathbf{x} = \mathbf{0}$ by assigning each of the $n - r$ free parameters $= 1$ and the rest $= 0$.
-4. **Rank-Nullity Balance:** $\dim(\operatorname{row}(A)) = \dim(\operatorname{col}(A)) = \operatorname{rank}(A) = r$, and $\operatorname{rank}(A) + \operatorname{nullity}(A) = n$.`,
-            math: String.raw`\dim(\operatorname{row}(A)) = \dim(\operatorname{col}(A)) = r,\qquad \dim(\operatorname{null}(A)) = n - r`,
-            visualTranslation: String.raw`Row ops preserve linear dependencies among columns: if Col 3 of RREF equals $2\text{Col}_1 - \text{Col}_2$, then Col 3 of original $A$ equals the exact same $2\mathbf{a}_1 - \mathbf{a}_2$.`,
+            badge: '4.7 Theorems 4.7.3–4.7.6 (pp. 239–243)',
+            title: 'What Row Operations Preserve vs. Change',
+            formalStatement: String.raw`Elementary row operations take linear combinations of rows, leaving $\operatorname{row}(A)$, $\operatorname{null}(A)$, and all linear dependency relations among columns completely intact. However, row operations **change $\operatorname{col}(A)$**.`,
+            math: String.raw`\text{Row ops preserve } \operatorname{row}(A) \text{ and } \operatorname{null}(A), \qquad \text{yet change } \operatorname{col}(A)`,
+            visualTranslation: String.raw`Failure case: reducing $A$ with columns $(1, 2)^T$ and $(2, 4)^T$ to $R$ with columns $(1, 0)^T$ and $(2, 0)^T$ rotates the column space from $y = 2x$ onto $y = 0$. Taking columns from $R$ gives the wrong subspace.`,
+          },
+          {
+            badge: '4.7 Rank-Nullity & Basis Recipe (pp. 241–246)',
+            title: 'Basis Recipe & Rank-Nullity Balance',
+            formalStatement: String.raw`Reduce $A$ to an echelon form $R$ (any REF suffices for bases; full RREF also reads column dependencies directly):
+- **Basis for $\operatorname{row}(A)$:** The $r$ nonzero rows of $R$.
+- **Basis for $\operatorname{col}(A)$:** The columns of **original $A$** in the positions of the leading $1$s of $R$.
+- **Basis for $\operatorname{null}(A)$:** Solve $R\mathbf{x} = \mathbf{0}$ by setting each of the $n - r$ free variables to $1$ and the others to $0$.`,
+            math: String.raw`\dim(\operatorname{row}(A)) = \dim(\operatorname{col}(A)) = \operatorname{rank}(A) = r, \qquad \operatorname{rank}(A) + \operatorname{nullity}(A) = n`,
+            visualTranslation: String.raw`Concrete check: a $4\times 6$ matrix with $r = 3$ pivots has $\operatorname{rank}(A) = 3$ and $\operatorname{nullity}(A) = 6 - 3 = 3$, because every column is either a pivot column or a free column.`,
           },
         ],
         examRadar: [
@@ -373,7 +385,7 @@ $$A = \begin{bmatrix} 1 & -3 & 4 & -2 & 5 & 4 \\ 2 & -6 & 9 & -1 & 8 & 2 \\ 2 & 
         steps: [
           {
             stepNumber: 1,
-            title: 'Reduce A to Row Echelon Form R (Theorem 4.7.5)',
+            title: 'Reduce A to Row Echelon Form R',
             narration: String.raw`Apply Gaussian elimination to reach REF $R$ (note REF suffices when we only need bases for $\operatorname{row}(A)$ and $\operatorname{col}(A)$):`,
             algebra: String.raw`R = \begin{bmatrix} 1 & -3 & 4 & -2 & 5 & 4 \\ 0 & 0 & 1 & 3 & -2 & -6 \\ 0 & 0 & 0 & 0 & 1 & 5 \\ 0 & 0 & 0 & 0 & 0 & 0 \end{bmatrix}`,
             visualCue: 'Three nonzero rows, with leading 1s sitting in Columns 1, 3, and 5',
@@ -381,7 +393,7 @@ $$A = \begin{bmatrix} 1 & -3 & 4 & -2 & 5 & 4 \\ 2 & -6 & 9 & -1 & 8 & 2 \\ 2 & 
           {
             stepNumber: 2,
             title: 'Read Basis for row(A) Directly From Nonzero Rows of R',
-            narration: String.raw`Since row ops preserve $\operatorname{row}(A)$, Theorem 4.7.5 says the three nonzero rows of $R$ form a valid basis for $\operatorname{row}(A) \subseteq \mathbb{R}^6$:`,
+            narration: String.raw`Since row ops preserve $\operatorname{row}(A)$, the three nonzero rows of $R$ form a valid basis for $\operatorname{row}(A) \subseteq \mathbb{R}^6$:`,
             algebra: String.raw`\text{row}(A) \text{ basis: } \left\{\; [1,-3,4,-2,5,4],\; [0,0,1,3,-2,-6],\; [0,0,0,0,1,5] \;\right\}`,
             visualCue: 'Three length-6 row vectors -> rank(A) = 3',
           },
@@ -397,13 +409,13 @@ $$A = \begin{bmatrix} 1 & -3 & 4 & -2 & 5 & 4 \\ 2 & -6 & 9 & -1 & 8 & 2 \\ 2 & 
               studentInitials: 'MY',
               avatarColor: 'cyan',
               question: String.raw`Wait: look at the 4th entry of those original column vectors ($-1, -4, -5$). In $R$, the entire 4th row became zeros. Why would choosing columns from $R$ fail?`,
-              answer: String.raw`Because every column of $R$ ends in $0$—so $\operatorname{col}(R)$ is trapped in $x_4 = 0$, whereas $\operatorname{col}(A)$ tilts out into $x_4 \neq 0$ (since Row $4 = -R_1$ of $A$). That proves visually why you **MUST return to original $A$** for $\operatorname{col}(A)$.`,
+              answer: String.raw`Because every column of $R$ ends in $0$, $\operatorname{col}(R)$ is trapped in $x_4 = 0$, whereas $\operatorname{col}(A)$ tilts out into $x_4 \neq 0$ (since Row $4 = -R_1$ of $A$). That proves visually why you **MUST return to original $A$** for $\operatorname{col}(A)$.`,
             },
           },
           {
             stepNumber: 4,
             title: 'Quick Nullity Prediction Check',
-            narration: String.raw`Since $A$ has $n = 6$ columns and $\operatorname{rank}(A) = 3$, columns $2, 4, 6$ are free—predicting $\operatorname{nullity}(A) = 6 - 3 = 3$ without extra work.`,
+            narration: String.raw`Since $A$ has $n = 6$ columns and $\operatorname{rank}(A) = 3$, columns $2, 4, 6$ are free, predicting $\operatorname{nullity}(A) = 6 - 3 = 3$ without extra work.`,
             algebra: String.raw`\operatorname{rank}(A) = 3,\qquad \operatorname{nullity}(A) = 6 - 3 = 3`,
             visualCue: 'rank + nullity = 3 + 3 = 6 columns',
           },
@@ -421,21 +433,21 @@ $$A = \begin{bmatrix} 1 & -3 & 4 & -2 & 5 & 4 \\ 2 & -6 & 9 & -1 & 8 & 2 \\ 2 & 
           {
             stepNumber: 1,
             title: 'Place Vectors as Columns of A and Compute Full RREF R',
-            narration: String.raw`Remember Anton p. 245 margin note: finding dependency equations in Part (b) requires full **RREF** (zeros above AND below each leading 1):`,
+            narration: String.raw`Remember: finding dependency equations in Part (b) requires full **RREF** (zeros above AND below each leading 1):`,
             algebra: String.raw`A = [\,\mathbf{v}_1 \;\mathbf{v}_2 \;\mathbf{v}_3 \;\mathbf{v}_4 \;\mathbf{v}_5\,] \sim R = \begin{bmatrix} 1&0&2&0&1 \\ 0&1&-1&0&1 \\ 0&0&0&1&1 \\ 0&0&0&0&0 \end{bmatrix}`,
             visualCue: 'Leading 1s sit in Columns 1, 2, and 4 -> basis vectors are {v₁, v₂, v₄}',
           },
           {
             stepNumber: 2,
             title: 'Read Basis Columns Straight Back From S (NOT R)',
-            narration: String.raw`Pivot columns $1, 2, 4$ tell us Part (a)'s basis is $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_4\}$ from the original set—with $\dim(W) = 3$.`,
+            narration: String.raw`Pivot columns $1, 2, 4$ tell us Part (a)'s basis is $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_4\}$ from the original set, with $\dim(W) = 3$.`,
             algebra: String.raw`\text{Basis for } W:\; \{\mathbf{v}_1,\; \mathbf{v}_2,\; \mathbf{v}_4\}`,
             visualCue: 'Wait: we do NOT need any extra solving to get Part (b). Look at Columns 3 and 5 of R',
           },
           {
             stepNumber: 3,
             title: 'Extract Linear Combinations Directly From Non-Pivot Columns of RREF',
-            narration: String.raw`Because row ops preserve column linear relations (Thm 4.7.6), simply read Columns 3 and 5 of $R$ in terms of Columns 1, 2, 4 of $R$. Column 3 of $R$ is $(2, -1, 0, 0)^T = 2\mathbf{w}_1 - \mathbf{w}_2$, and Column 5 of $R$ is $(1, 1, 1, 0)^T = \mathbf{w}_1 + \mathbf{w}_2 + \mathbf{w}_4$:`,
+            narration: String.raw`Because row ops preserve column linear relations, simply read Columns 3 and 5 of $R$ in terms of Columns 1, 2, 4 of $R$. Column 3 of $R$ is $(2, -1, 0, 0)^T = 2\mathbf{w}_1 - \mathbf{w}_2$, and Column 5 of $R$ is $(1, 1, 1, 0)^T = \mathbf{w}_1 + \mathbf{w}_2 + \mathbf{w}_4$:`,
             algebra: String.raw`\mathbf{v}_3 = 2\mathbf{v}_1 - \mathbf{v}_2, \qquad\qquad \mathbf{v}_5 = \mathbf{v}_1 + \mathbf{v}_2 + \mathbf{v}_4`,
             visualCue: 'Check v₃ = 2(1,-2,0,3) - (2,-5,-3,6) = (0,1,3,0) = v₃. Instant magic',
             qa: {
@@ -443,7 +455,7 @@ $$A = \begin{bmatrix} 1 & -3 & 4 & -2 & 5 & 4 \\ 2 & -6 & 9 & -1 & 8 & 2 \\ 2 & 
               studentName: 'Jordan',
               studentInitials: 'JD',
               avatarColor: 'amber',
-              question: String.raw`Whoa—wait. Reading the weights $(2, -1, 0)^T$ and $(1, 1, 1)^T$ straight from the non-pivot columns of $\operatorname{rref}(A)$ ALWAYS gives the exact weights for original $\mathbf{v}_3$ and $\mathbf{v}_5$?`,
+              question: String.raw`Reading the weights $(2, -1, 0)^T$ and $(1, 1, 1)^T$ straight from the non-pivot columns of $\operatorname{rref}(A)$ ALWAYS gives the exact weights for original $\mathbf{v}_3$ and $\mathbf{v}_5$?`,
               answer: String.raw`Yes, **when reduced all the way to RREF**. Because in RREF, the pivot columns form standard unit basis columns $\mathbf{e}_1, \mathbf{e}_2, \mathbf{e}_3$, any non-pivot column's top $r$ entries are its exact coordinates in terms of the pivot columns.`,
             },
           },
@@ -549,12 +561,12 @@ Which statement is **TRUE**?`,
       referencePdf: 'ch10.14-cryptography.pdf (Anton §10.14, pp. 652–662)',
       title: 'Hill Cipher Cryptography',
       bigIdea:
-        'Group letters into pairs/triples, map A=1..Y=25, Z=0, encipher with c ≡ Ap (mod 26), and invert mod 26 iff gcd(det(A), 26) = 1.',
+        'Turn pairs of letters into numbers, scramble them with a key matrix on a 26-letter wrap-around clock, and learn which keys can be reversed cleanly.',
       flowType: 'rules-first',
       visualizerId: 'hill-cipher',
       quickFormulas: [
         {
-          label: 'Anton Table 1 Alphabet Code & Residue Reduction',
+          label: 'Alphabet Code & Residue Reduction',
           math: String.raw`A=1,\; B=2,\;\dots,\; Y=25,\; Z=0 \qquad (Z_{26} = \{0, 1, \dots, 25\})`,
           rule: 'Any integer x ≡ r (mod 26) takes remainder r ∈ {0,…,25}; for negative x, e.g. -6 ≡ 26 - 6 = 20 (mod 26).',
         },
@@ -564,14 +576,14 @@ Which statement is **TRUE**?`,
           rule: 'Group plaintext in pairs (add a dummy letter if odd length) into columns p.',
         },
         {
-          label: 'Invertibility Condition mod 26 (Corollary 10.14.4)',
+          label: 'Invertibility Condition mod 26',
           math: String.raw`A \text{ is invertible mod } 26 \iff \gcd(\det(A), 26) = 1 \iff 2 \nmid \det(A) \text{ and } 13 \nmid \det(A)`,
-          rule: 'det(A) mod 26 MUST be one of the 12 valid odd numbers {1,3,5,7,9,11,15,17,19,21,23,25} — NEVER even and NEVER 13 or 0',
+          rule: 'det(A) mod 26 MUST be one of the 12 valid odd numbers {1,3,5,7,9,11,15,17,19,21,23,25}: never even and never 13 or 0.',
         },
         {
           label: '2×2 Modular Inverse & Reciprocal Pairs (mod 26)',
           math: String.raw`A^{-1} \equiv (\det A)^{-1}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} \pmod{26}, \qquad 3^{-1}=9,\; 5^{-1}=21,\; 7^{-1}=15,\; 11^{-1}=19,\; 17^{-1}=23,\; 25^{-1}=25`,
-          rule: 'Known-plaintext attack (Thm 10.14.5): stack known plaintext & cipher as ROWS in [C | P] and row-reduce mod 26 to [I | (A⁻¹)ᵀ]',
+          rule: 'Known-plaintext attack: stack known plaintext & cipher as ROWS in [C | P] and row-reduce mod 26 to [I | (A⁻¹)ᵀ]',
         },
       ],
       aiStarterPrompts: [
@@ -580,56 +592,63 @@ Which statement is **TRUE**?`,
         String.raw`Walk me through Theorem 10.14.5: why are $\mathbf{p}_i^T$ and $\mathbf{c}_i^T$ placed as ROWS instead of columns when breaking a cipher?`,
       ],
       stage1Hook: {
-        question: String.raw`How do matrices hide frequency clues inside secret messages—and why can an innocent determinant like $\det(A) = 4$ or $13$ permanently scramble a message so even YOU cannot unlock it?`,
-        narrative: String.raw`In a classic single-letter Caesar shift ($E \to H$, $T \to W$), the letter $E$ always turns into the same letter—so codebreakers spot the most common letter and crack the entire text in seconds. In 1929, Lester Hill solved this with linear algebra: group letters into $2$-letter blocks $\mathbf{p} = \begin{bmatrix} p_1 \\ p_2 \end{bmatrix}$ using **Anton Table 1 ($A=1,\dots,Y=25,\; Z=0$)** and multiply by an integer key matrix $A$:
+        question: String.raw`Why can a codebreaker crack a single-letter shift cipher in seconds, and how does multiplying pairs of letters by a $2\times 2$ matrix hide those clues?`,
+        narrative: String.raw`In a single-letter shift cipher, the letter **E** turns into the exact same coded letter every time it appears. Because **E** is the most common letter in English, counting letter frequencies breaks the message in seconds.
 
-$$\mathbf{c} \equiv A\mathbf{p} \pmod{26}.$$
+Lester Hill solved this in 1929 by encoding two letters at a time. Assign each letter a number ($A=1, B=2, \dots, Y=25, Z=0$), stack a pair like **IA** into the $2$-entry vector $\mathbf{p} = (9, 1)^T$, and multiply by a $2\times 2$ key matrix $A$ so both letters mix together.
 
-Because $c_1 = a_{11}p_1 + a_{12}p_2$ mixes BOTH letters together, the same letter encrypts differently depending on its partner. Yet for your recipient to decrypt via $A^{-1}\mathbf{c} \pmod{26}$, $\det(A)$ must have a **modular reciprocal** $\pmod{26}$ (we CANNOT divide by fractions like $\frac{1}{4}$ inside whole integers). The Hill 2-cipher diagram on the right shows encryption and modular invertibility for a sample key.`,
+Because matrix products can exceed $25$, we wrap every entry around a $26$-step clock, an operation written **mod 26** (subtract $26$ until the result lands in $\{0, 1, \dots, 25\}$). For example, $29$ wraps to $29 - 26 = 3$ (**C**), and $26$ wraps to $0$ (**Z**).
+
+$$\mathbf{c} \equiv A\mathbf{p} \pmod{26}$$
+
+Here the symbol $\equiv$ means "matches after wrapping around $26$," and the diagram on the right traces encrypting the single pair **IA** into **KC**.`,
         visualCaption:
-          'Anton Table 1 maps A=1..Y=25, Z=0. Valid keys satisfy gcd(det(A), 26) = 1 so A⁻¹ (mod 26) exists cleanly.',
+          'Encrypting one letter pair: map IA to (9, 1), mix with key A to get (11, 3), and read off KC. Larger numbers wrap around the 0–25 clock.',
         takeaway:
-          'Hill ciphers multiply digraph vectors p by A mod 26—mixing letters pairwise—and are decryptable iff det(A) is neither even nor divisible by 13.',
+          'A Hill 2-cipher turns letter pairs into 2-entry vectors (A = 1..Y = 25, Z = 0), mixes them via Ap, and wraps results mod 26 so the same letter encrypts differently depending on its partner.',
       },
       stage3Walkthrough1: {
         title: 'Encrypting "I AM HIDING" With a Hill 2-Cipher',
         sourceRef: 'Anton 11th ed. §10.14 Example 1 (pp. 653–654)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`Use Anton Table 1 ($A=1,\dots,Y=25, Z=0$) and the key matrix $A = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}$ to encipher the message \`I AM HIDING\` (repeat dummy letter \`G\` if needed to fill the last pair).`,
+        problemStatement: [
+          'Use the alphabet code ($A=1,\\dots,Y=25, Z=0$) and the key matrix below to encipher the message `I AM HIDING` (repeat dummy letter `G` if needed to fill the last pair):',
+          '$$A = \\begin{bmatrix} 1 & 2 \\\\ 0 & 3 \\end{bmatrix}$$',
+        ].join('\n'),
         steps: [
           {
             stepNumber: 1,
-            title: 'Strip Spaces, Group Into Pairs & Map to Anton Numbers',
-            narration: String.raw`Removing spaces leaves $9$ letters (\`IAMHIDING\`). Add dummy \`G\` at the end to make $5$ pairs, then encode via $A=1,\dots,Y=25,\; Z=0$:`,
+            title: 'Strip Spaces, Group Into Pairs & Map to Numbers',
+            narration: 'Removing spaces leaves $9$ letters (`IAMHIDING`). Add dummy `G` at the end to make $5$ pairs, then encode via $A=1,\\dots,Y=25,\\; Z=0$:',
             algebra: String.raw`\text{IA } (9,1),\quad \text{MH } (13,8),\quad \text{ID } (9,4),\quad \text{IN } (9,14),\quad \text{GG } (7,7)`,
             visualCue: 'Five 2-component plaintext column vectors p₁ through p₅ are ready',
           },
           {
             stepNumber: 2,
             title: 'Multiply Pair 1 (IA) and Pair 2 (MH) by A (Watch > 25)',
-            narration: String.raw`For \`IA\`, $A\mathbf{p}_1 = \begin{bmatrix}11\\3\end{bmatrix}$ lands inside $\{0,\dots,25\} \to$ \`KC\`. For \`MH\`, top entry $13 + 2(8) = 29$ overflows $25$, so divide by $26$ and keep remainder $29 - 26 = 3$:`,
+            narration: 'For `IA`, $A\\mathbf{p}_1 = (11, 3)^T$ lands inside $\\{0,\\dots,25\\} \\to$ `KC`. For `MH`, top entry $13 + 2(8) = 29$ overflows $25$, so divide by $26$ and keep remainder $29 - 26 = 3$:',
             algebra: String.raw`\begin{bmatrix}1&2\\0&3\end{bmatrix}\begin{bmatrix}9\\1\end{bmatrix}=\begin{bmatrix}11\\3\end{bmatrix}\to \text{KC},\qquad \begin{bmatrix}1&2\\0&3\end{bmatrix}\begin{bmatrix}13\\8\end{bmatrix}=\begin{bmatrix}29\\24\end{bmatrix}\equiv\begin{bmatrix}3\\24\end{bmatrix}\pmod{26}\to \text{CX}`,
             visualCue: 'Whenever a number exceeds 25 (or is negative), replace it with its mod 26 remainder in {0,…,25}',
           },
           {
             stepNumber: 3,
             title: 'Encipher Remaining Pairs ID, IN, GG',
-            narration: String.raw`Notice both entries of \`IN\` overflow $25$: $37 = 26(1) + 11$ and $42 = 26(1) + 16$:`,
+            narration: 'Notice both entries of `IN` overflow $25$: $37 = 26(1) + 11$ and $42 = 26(1) + 16$:',
             algebra: String.raw`\text{ID}: \begin{bmatrix}17\\12\end{bmatrix}\to \text{QL},\qquad \text{IN}: \begin{bmatrix}37\\42\end{bmatrix}\equiv\begin{bmatrix}11\\16\end{bmatrix}\to \text{KP},\qquad \text{GG}: \begin{bmatrix}21\\21\end{bmatrix}\to \text{UU}`,
-            visualCue: 'Notice how both Gs in GG became UU—whereas I in IA became K and I in IN became K or Q depending on its partner',
+            visualCue: 'Notice how both Gs in GG became UU, whereas I in IA became K and I in IN became K depending on its partner',
             qa: {
               id: 'qa-post7-s3',
               studentName: 'Liam',
               studentInitials: 'LM',
               avatarColor: 'cyan',
-              question: String.raw`What if an entry turns out to equal $26$ or $0$ after multiplying? Wait—which letter is $0$ vs $26$?`,
-              answer: String.raw`In Anton Table 1, remainder $0 \pmod{26}$ ALWAYS maps to **\`Z\`**. That is literally why Anton assigns $Z = 0$ instead of $26$—so the remainder set $\{0, 1, \dots, 25\}$ lines up $1$-to-$1$ with $Z, A, B, \dots, Y$.`,
+              question: String.raw`What if an entry turns out to equal $26$ or $0$ after multiplying? Which letter is $0$ vs $26$?`,
+              answer: 'In this alphabet code, remainder $0 \\pmod{26}$ always maps to **`Z`**. That is why $Z$ is assigned $0$ instead of $26$, so the remainder set $\\{0, 1, \\dots, 25\\}$ lines up $1$-to-$1$ with $Z, A, B, \\dots, Y$.',
             },
           },
           {
             stepNumber: 4,
             title: 'Assemble Full Ciphertext & Preview Modular Inversion',
-            narration: String.raw`Concatenate all 5 encrypted pairs into one continuous block: \`KCCXQLKPUU\`. Here $\det(A) = 3$ satisfies the invertibility condition $\gcd(\det A, 26) = 1$ from Concepts, and $3 \times 9 = 27 \equiv 1 \pmod{26}$ shows that $3^{-1} = 9$, so the recipient can decrypt using integers alone.`,
+            narration: 'Concatenate all 5 encrypted pairs into one continuous block: `KCCXQLKPUU`. Here $\\det(A) = 3$ satisfies the invertibility condition $\\gcd(\\det A, 26) = 1$, and $3 \\times 9 = 27 \\equiv 1 \\pmod{26}$ shows that $3^{-1} = 9$, so the recipient can decrypt using integers alone.',
             algebra: String.raw`\text{Plain: } \texttt{IAMHIDINGG} \;\xrightarrow{A\mathbf{p}\bmod 26}\; \text{Cipher: } \texttt{KCCXQLKPUU}`,
             visualCue: 'Plaintext IAMHIDINGG maps to ciphertext KCCXQLKPUU under the key A; applying A⁻¹ mod 26 reverses the process.',
           },
@@ -640,23 +659,61 @@ Because $c_1 = a_{11}p_1 + a_{12}p_2$ mixes BOTH letters together, the same lett
         sourcePdf: 'Anton 11th ed. §10.14 (pp. 654–662)',
         items: [
           {
-            badge: '10.14 Defs. 1–2, Thm 10.14.1 & Table 2 (pp. 655–656)',
-            title: 'Modular Residues, Negative Wrap-Around & Reciprocals in Z₂₆',
-            formalStatement: String.raw`We write $a \equiv b \pmod{26}$ if $a - b$ is a multiple of $26$. Every integer has a unique **residue** $r \in Z_{26} = \{0, 1, \dots, 25\}$: for negative integers, divide $|a|$ by $26$ for remainder $R \neq 0$, then $r = 26 - R$ (**Theorem 10.14.1**).
-A number $a \in Z_{26}$ has a **modular reciprocal** $a^{-1} \in Z_{26}$ satisfying $aa^{-1} \equiv 1 \pmod{26}$ **iff $\gcd(a, 26) = 1$** ($a$ is odd and $a \neq 13$). **Anton Table 2:**
-$$1^{-1}=1,\quad 3^{-1}=9,\quad 5^{-1}=21,\quad 7^{-1}=15,\quad 11^{-1}=19,\quad 17^{-1}=23,\quad 25^{-1}=25 \pmod{26}$$`,
-            math: String.raw`a^{-1} \bmod 26 \text{ exists} \iff a \in \{1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25\}`,
-            visualTranslation: String.raw`You cannot write fractions like $\frac{1}{3}$ in mod 26. Instead ask: *"What multiple of $26$ plus $1$ is divisible by $a$?"* For $3$: $27 = 3\cdot 9 \equiv 1$, so $3^{-1} = 9$.`,
+            badge: '10.14 Def. 1 & Thm 10.14.1',
+            title: 'Clock Math: Positive & Negative Remainders (mod 26)',
+            formalStatement: String.raw`Working **modulo 26** wraps every integer onto the 26-number clock $Z_{26} = \{0, 1, \dots, 25\}$ by adding or subtracting multiples of $26$. Two integers are **congruent mod 26**, written $a \equiv b \pmod{26}$, when they land on the same spot (their difference $a - b$ is a multiple of $26$).`,
+            math: String.raw`29 \equiv 3 \pmod{26}, \qquad 26 \equiv 0 \pmod{26}, \qquad -6 \equiv 20 \pmod{26}`,
+            bullets: [
+              String.raw`**Positive wrap-around:** Divide by $26$ and keep the remainder. For example, $37 = 26(1) + 11$, so $37 \equiv 11 \pmod{26}$.`,
+              String.raw`**Negative wrap-around:** Add multiples of $26$ until the value lands in $\{0,\dots,25\}$. For example, $-6 + 26 = 20$ and $-38 + 2(26) = 14$.`,
+              String.raw`**Why $Z = 0$:** Assigning $A=1, B=2, \dots, Y=25, Z=0$ matches the 26 letters one-to-one with the 26 remainders $\{0, 1, \dots, 25\}$.`,
+            ],
+            visualTranslation: String.raw`Picture a 26-hour clock labeled $0$ through $25$: positive numbers walk clockwise and negative numbers walk counterclockwise, so stepping $6$ back from $0$ lands on $20$.`,
           },
           {
-            badge: '10.14 Cor. 10.14.4, Formula (2) & Thm 10.14.5 (pp. 657–660)',
-            title: 'Matrix Invertibility mod 26, Formula (2) & Known-Plaintext Attack',
-            formalStatement: String.raw`**Theorem 10.14.2 & Corollary 10.14.4:** Square matrix $A$ with entries in $Z_{26}$ is invertible mod $26$ **iff** $(\det A) \bmod 26$ has a reciprocal mod $26$—equivalently, **$\det(A)$ is NOT divisible by $2$ and NOT divisible by $13$**.
-For invertible $2\times 2$ $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$:
-$$A^{-1} \equiv (ad - bc)^{-1}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} \pmod{26}.$$
-**Theorem 10.14.5 (Known-Plaintext Attack):** Given $n$ linearly independent plaintext vectors $\mathbf{p}_1,\dots,\mathbf{p}_n$ and cipher vectors $\mathbf{c}_1,\dots,\mathbf{c}_n$, stack their **transposes as ROWS** in $P$ and $C$: row-reducing $[C \mid P]$ mod $26$ to $[I \mid (A^{-1})^T]$ recovers $(A^{-1})^T$ (then transpose back to get $A^{-1}$).`,
-            math: String.raw`A \text{ invertible mod } 26 \iff 2 \nmid \det(A) \;\text{ and }\; 13 \nmid \det(A)`,
-            visualTranslation: String.raw`Think of Corollary 10.14.4 as the modular cousin of $\det(A)\neq 0$: modulo $26 = 2\times 13$, ANY multiple of $2$ or $13$ behaves like a "zero divisor" that destroys unique decryption.`,
+            badge: '10.14 Def. 2 & Table 2',
+            title: 'Modular Reciprocals: Why 3 Works and 4 Breaks',
+            formalStatement: String.raw`In ordinary arithmetic, you undo multiplying by $3$ by multiplying by the fraction $\frac{1}{3}$. Inside mod-26 clock math, fractions do not exist: instead, you look for a whole number $a^{-1}$ in $\{0,\dots,25\}$ such that $a \cdot a^{-1} \equiv 1 \pmod{26}$.
+
+For $a = 3$, checking $3 \times 9 = 27 = 26 + 1 \equiv 1 \pmod{26}$ gives the **modular reciprocal** $3^{-1} = 9$. By contrast, $a = 4$ has **no** reciprocal mod $26$: every multiple of $4$ is even, and subtracting $26$ stays even, so $4k$ can never wrap to the odd number $1$.`,
+            math: String.raw`3 \cdot 9 = 27 \equiv 1 \pmod{26} \implies 3^{-1} = 9 \qquad\big|\qquad 4k \not\equiv 1 \pmod{26} \text{ for any integer } k`,
+            bullets: [
+              String.raw`**The exact rule:** $a$ has a reciprocal mod $26$ **if and only if** $\gcd(a, 26) = 1$, meaning $a$ and $26$ share no common factor greater than $1$.`,
+              String.raw`**Why $13$ also breaks:** Since $26 = 2 \times 13$, any multiple of $13$ wraps only to $0$ or $13$, never to $1$.`,
+              String.raw`**All 12 valid reciprocals mod 26:** $1 \leftrightarrow 1,\; 3 \leftrightarrow 9,\; 5 \leftrightarrow 21,\; 7 \leftrightarrow 15,\; 11 \leftrightarrow 19,\; 17 \leftrightarrow 23,\; 25 \leftrightarrow 25$.`,
+            ],
+            visualTranslation: String.raw`Ask: "What multiple of $26$, plus $1$, is divisible by $a$?" For $a = 3$, $26 + 1 = 27 = 3 \cdot 9$ gives $3^{-1} = 9$; if $a$ shares a factor of $2$ or $13$ with $26$, no such multiple exists.`,
+          },
+          {
+            badge: '10.14 Thm 10.14.2 & Cor. 10.14.4',
+            title: 'Matrix Invertibility mod 26 & the 2×2 Decryption Formula',
+            formalStatement: String.raw`To decrypt $\mathbf{c} \equiv A\mathbf{p} \pmod{26}$, we need a whole-number inverse matrix $A^{-1}$ with $A^{-1}A \equiv I \pmod{26}$. Because the $2\times 2$ inverse formula scales by $(\det A)^{-1}$, a key matrix $A$ is invertible mod $26$ **if and only if** $\gcd(\det(A), 26) = 1$, meaning $\det(A)$ is neither even nor divisible by $13$.
+
+**Why $\det(A) = 4$ breaks while $\det(A) = 3$ works:** Consider two keys:
+
+$$A_{\text{bad}} = \begin{bmatrix} 2 & 4 \\ 1 & 4 \end{bmatrix}\;(\det = 4), \qquad A_{\text{good}} = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}\;(\det = 3)$$
+
+With $A_{\text{bad}}$, two different pairs, **AA** $(1,1)$ and **AN** $(1,14)$, both encrypt to **FE** $(6,5)$, so the receiver cannot tell them apart. With $A_{\text{good}}$, $3^{-1} = 9$ exists, producing a unique inverse $A^{-1} \pmod{26}$.`,
+            math: String.raw`A^{-1} \equiv (\det A)^{-1}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} \pmod{26} \qquad \bigl(2 \nmid \det(A)\text{ and }13 \nmid \det(A)\bigr)`,
+            bullets: [
+              String.raw`**Check the determinant first:** Compute $\det(A) = ad - bc$ and wrap it into $\{0,\dots,25\}$. Reject the key if the result is even or equals $13$.`,
+              String.raw`**Replace the fraction with a reciprocal:** Swap $\frac{1}{\det(A)}$ for the whole-number reciprocal $(\det A)^{-1} \pmod{26}$.`,
+              String.raw`**Scale and wrap every entry:** Multiply the swapped adjugate matrix by $(\det A)^{-1}$, then wrap all four entries into $\{0,\dots,25\}$.`,
+            ],
+            visualTranslation: String.raw`In ordinary linear algebra, only $\det(A) = 0$ collapses distinct inputs onto the same output. Modulo $26 = 2 \times 13$, any determinant sharing a factor of $2$ or $13$ causes the same irreversible collision. Test the "Trap: Even det = 4" preset below to see decryption fail.`,
+          },
+          {
+            badge: '10.14 Thm 10.14.5',
+            title: 'Recovering an Unknown Key (Known-Plaintext Attack)',
+            formalStatement: String.raw`If an interceptor knows two independent plaintext pairs $\mathbf{p}_1, \mathbf{p}_2$ and their matching ciphertext pairs $\mathbf{c}_1, \mathbf{c}_2$, they can recover $A^{-1}$ without guessing. Writing $A^{-1}\mathbf{c}_i \equiv \mathbf{p}_i$ and taking transposes puts $(A^{-1})^T$ on the right: $\mathbf{c}_i^T (A^{-1})^T \equiv \mathbf{p}_i^T \pmod{26}$.
+
+Stacking the ciphertext pairs as **rows** of $C$ and plaintext pairs as **rows** of $P$ lets ordinary row reduction mod $26$ isolate $(A^{-1})^T$ in one pass.`,
+            math: String.raw`[C \mid P] \;\xrightarrow{\text{RREF mod } 26}\; \bigl[I \;\big|\; (A^{-1})^T\bigr]`,
+            bullets: [
+              String.raw`**Scale only by valid units:** During row reduction mod $26$, never divide by a number. Multiply a row by a modular reciprocal (odd, not $13$) instead.`,
+              String.raw`**Transpose at the end:** The right block returns $(A^{-1})^T$, so transpose it once to read off the deciphering key $A^{-1}$.`,
+            ],
+            visualTranslation: String.raw`Row operations multiply a matrix from the left, so transposing the pairs into rows puts $(A^{-1})^T$ in the exact slot that Gauss–Jordan isolates.`,
           },
         ],
         examRadar: [
@@ -682,34 +739,37 @@ $$A^{-1} \equiv (ad - bc)^{-1}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix} \pm
         title: 'Computing A⁻¹ mod 26, Decrypting & Breaking an Intercepted Cipher',
         sourceRef: 'Anton 11th ed. §10.14 Examples 6, 7 & 8 (pp. 658–661)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A (Ex. 6 & 7):** Find $A^{-1} \pmod{26}$ for $A = \begin{bmatrix} 5 & 6 \\ 2 & 3 \end{bmatrix}$ and decode the first two cipher pairs of \`GTNKGKDUSK\`.
-**Part B (Ex. 8):** A Hill $2$-cipher \`IOSBTG...\` is known to start with the word \`DEAR\`. Set up $[C \mid P]$ and execute Step 1 of breaking the cipher via Theorem 10.14.5.`,
+        problemStatement: [
+          '**Part A:** Find $A^{-1} \\pmod{26}$ for the key matrix below and decode the first two cipher pairs of `GTNKGKDUSK`:',
+          '$$A = \\begin{bmatrix} 5 & 6 \\\\ 2 & 3 \\end{bmatrix}$$',
+          '**Part B:** A Hill $2$-cipher `IOSBTG...` is known to start with the word `DEAR`. Set up $[C \\mid P]$ and execute Step 1 of breaking the cipher.',
+        ].join('\n'),
         steps: [
           {
             stepNumber: 1,
             title: 'Part A: Check gcd(det A, 26) and Look Up Reciprocal',
-            narration: String.raw`Compute $\det(A) = 5(3) - 6(2) = 3$. Since $2 \nmid 3$ and $13 \nmid 3$, $A$ is invertible $\bmod 26$, and from Table 2: $3^{-1} \equiv 9 \pmod{26}$ (check $3\cdot 9 = 27 = 26 + 1$).`,
+            narration: String.raw`Compute $\det(A) = 5(3) - 6(2) = 3$. Since $2 \nmid 3$ and $13 \nmid 3$, $A$ is invertible $\bmod 26$, and from the mod-26 reciprocal table: $3^{-1} \equiv 9 \pmod{26}$ (check $3\cdot 9 = 27 = 26 + 1$).`,
             algebra: String.raw`\det(A) = 3, \qquad (\det A)^{-1} \equiv 9 \pmod{26}`,
             visualCue: 'Always double-check 3 × 9 mod 26 = 1 before scaling the adjugate matrix',
           },
           {
             stepNumber: 2,
             title: 'Compute A⁻¹ mod 26 and Reduce Negative Entries',
-            narration: String.raw`Multiply $9$ into $\begin{bmatrix}3&-6\\-2&5\end{bmatrix}$, then reduce every entry into $\{0,\dots,25\}$ ($-54 = -3\cdot 26 + 24$ and $-18 = -26 + 8$):`,
+            narration: String.raw`Multiply $9$ into the adjugate matrix $\operatorname{adj}(A)$ shown below, then reduce every entry into $\{0,\dots,25\}$ ($-54 = -3\cdot 26 + 24$ and $-18 = -26 + 8$):`,
             algebra: String.raw`A^{-1} \equiv 9\begin{bmatrix}3&-6\\-2&5\end{bmatrix} = \begin{bmatrix}27&-54\\-18&45\end{bmatrix} \equiv \begin{bmatrix}1&24\\8&19\end{bmatrix} \pmod{26}`,
             visualCue: 'Verify A·A⁻¹ = [53 234; 26 105] ≡ [1 0; 0 1] (mod 26)',
           },
           {
             stepNumber: 3,
             title: 'Decode First Two Pairs GT (7,20) and NK (14,11)',
-            narration: String.raw`Multiply $A^{-1}\mathbf{c} \pmod{26}$ for \`GT\` $(7, 20)$ and \`NK\` $(14, 11)$:`,
+            narration: 'Multiply $A^{-1}\\mathbf{c} \\pmod{26}$ for `GT` $(7, 20)$ and `NK` $(14, 11)$:',
             algebra: String.raw`\begin{bmatrix}1&24\\8&19\end{bmatrix}\begin{bmatrix}7\\20\end{bmatrix}=\begin{bmatrix}487\\436\end{bmatrix}\equiv\begin{bmatrix}19\\20\end{bmatrix}\to\text{ST},\qquad \begin{bmatrix}1&24\\8&19\end{bmatrix}\begin{bmatrix}14\\11\end{bmatrix}=\begin{bmatrix}278\\321\end{bmatrix}\equiv\begin{bmatrix}18\\9\end{bmatrix}\to\text{RI}`,
             visualCue: 'Continuing through GKDUSK recovers KE NO WW -> STRIKE NOW',
           },
           {
             stepNumber: 4,
-            title: 'Part B: Set Up [C | P] mod 26 Using Rows & Solve (Ex. 8)',
-            narration: String.raw`\`DE\` $(4,5) \leftrightarrow$ \`IO\` $(9,15)$ and \`AR\` $(1,18) \leftrightarrow$ \`SB\` $(19,2)$. Put them as **ROWS** in $[C \mid P]$, scale Row 1 by $9^{-1} \equiv 3 \pmod{26}$, then eliminate Row 2:`,
+            title: 'Part B: Set Up [C | P] mod 26 Using Rows & Solve',
+            narration: '`DE` $(4,5) \\leftrightarrow$ `IO` $(9,15)$ and `AR` $(1,18) \\leftrightarrow$ `SB` $(19,2)$. Put them as **ROWS** in $[C \\mid P]$, scale Row 1 by $9^{-1} \\equiv 3 \\pmod{26}$, then eliminate Row 2:',
             algebra: String.raw`[C \mid P] = \begin{bmatrix} 9 & 15 & \big| & 4 & 5 \\ 19 & 2 & \big| & 1 & 18 \end{bmatrix} \xrightarrow{3R_1 \bmod 26} \begin{bmatrix} 1 & 19 & \big| & 12 & 15 \\ 19 & 2 & \big| & 1 & 18 \end{bmatrix} \xrightarrow{\text{RREF mod }26} \begin{bmatrix} 1 & 0 & \big| & 1 & 0 \\ 0 & 1 & \big| & 17 & 9 \end{bmatrix}`,
             visualCue: 'Transpose the right block [1 0; 17 9] -> A⁻¹ = [1 17; 0 9] (mod 26)',
             qa: {
@@ -783,20 +843,22 @@ $$A^{-1} \equiv 19\begin{bmatrix} 2 & -1 \\ -7 & 9 \end{bmatrix} = \begin{bmatri
           id: 'qr-post7-3',
           tag: '§10.14 · Deciphering',
           sourceRef: 'Anton §10.14 Ex. 3',
-          prompt: String.raw`Using Anton Table 1 ($A=1,\dots,Y=25, Z=0$), a Hill $2$-cipher enciphered with $A = \begin{bmatrix} 4 & 1 \\ 3 & 2 \end{bmatrix}$ begins with \`SAKN...\`. What are the first four plaintext letters? (Recall $5^{-1} \equiv 21 \pmod{26}$.)`,
+          prompt: 'Using the alphabet code ($A=1,\\dots,Y=25, Z=0$), a Hill $2$-cipher enciphered with $A = \\begin{bmatrix} 4 & 1 \\\\ 3 & 2 \\end{bmatrix}$ begins with `SAKN...`. What are the first four plaintext letters? (Recall $5^{-1} \\equiv 21 \\pmod{26}$.)',
           options: [
-            { label: 'A', text: String.raw`\`WELO\`` },
-            { label: 'B', text: String.raw`\`HELP\`` },
-            { label: 'C', text: String.raw`\`MATH\`` },
-            { label: 'D', text: String.raw`\`WEHI\`` },
-            { label: 'E', text: String.raw`\`SAVE\`` },
+            { label: 'A', text: '`WELO`' },
+            { label: 'B', text: '`HELP`' },
+            { label: 'C', text: '`MATH`' },
+            { label: 'D', text: '`WEHI`' },
+            { label: 'E', text: '`SAVE`' },
           ],
           correct: 'A',
-          hint: String.raw`Find $A^{-1} \equiv 21\begin{bmatrix}2&-1\\-3&4\end{bmatrix} \pmod{26}$, then multiply by \`SA\` $= (19, 1)^T$ and \`KN\` $= (11, 14)^T$.`,
-          solution: String.raw`First $\det(A) = 8 - 3 = 5 \implies 5^{-1} = 21 \pmod{26}$, so $A^{-1} \equiv \begin{bmatrix}42&-21\\-63&84\end{bmatrix} \equiv \begin{bmatrix}16&5\\15&6\end{bmatrix} \pmod{26}$. Then:
-- \`SA\` $(19,1)$: $\begin{bmatrix}16&5\\15&6\end{bmatrix}\begin{bmatrix}19\\1\end{bmatrix} = \begin{bmatrix}309\\291\end{bmatrix} \equiv \begin{bmatrix}23\\5\end{bmatrix} \to$ \`WE\`.
-- \`KN\` $(11,14)$: $\begin{bmatrix}16&5\\15&6\end{bmatrix}\begin{bmatrix}11\\14\end{bmatrix} = \begin{bmatrix}246\\249\end{bmatrix} \equiv \begin{bmatrix}12\\15\end{bmatrix} \to$ \`LO\`.
-Together the first four plaintext letters are \`WELO\`.`,
+          hint: 'Find $A^{-1} \\equiv 21\\begin{bmatrix}2&-1\\\\-3&4\\end{bmatrix} \\pmod{26}$, then multiply by `SA` $= (19, 1)^T$ and `KN` $= (11, 14)^T$.',
+          solution: [
+            'First $\\det(A) = 8 - 3 = 5 \\implies 5^{-1} = 21 \\pmod{26}$, so $A^{-1} \\equiv \\begin{bmatrix}42&-21\\\\-63&84\\end{bmatrix} \\equiv \\begin{bmatrix}16&5\\\\15&6\\end{bmatrix} \\pmod{26}$. Then:',
+            '- `SA` $(19,1)$: $\\begin{bmatrix}16&5\\\\15&6\\end{bmatrix}\\begin{bmatrix}19\\\\1\\end{bmatrix} = \\begin{bmatrix}309\\\\291\\end{bmatrix} \\equiv \\begin{bmatrix}23\\\\5\\end{bmatrix} \\to$ `WE`.',
+            '- `KN` $(11,14)$: $\\begin{bmatrix}16&5\\\\15&6\\end{bmatrix}\\begin{bmatrix}11\\\\14\\end{bmatrix} = \\begin{bmatrix}246\\\\249\\end{bmatrix} \\equiv \\begin{bmatrix}12\\\\15\\end{bmatrix} \\to$ `LO`.',
+            'Together the first four plaintext letters are `WELO`.',
+          ].join('\n'),
         },
         {
           id: 'qr-post7-4',

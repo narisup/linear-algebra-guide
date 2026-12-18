@@ -122,6 +122,54 @@ export const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({ initialUnitI
   const totalQ = quizQuestions.length;
   const currentQ = quizQuestions[currentIdx] ?? quizQuestions[0];
 
+  // Keyboard shortcuts during active quiz: A-E / 1-5 select option, ←/→ navigate, F flag
+  useEffect(() => {
+    if (phase !== 'active' || !currentQ) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setCurrentIdx((i) => Math.max(0, i - 1));
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        setCurrentIdx((i) => Math.min(totalQ - 1, i + 1));
+        return;
+      }
+      if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }));
+        return;
+      }
+
+      const upper = e.key.toUpperCase();
+      const numIdx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+      const matchedOpt =
+        numIdx >= 0
+          ? currentQ.options[numIdx]
+          : currentQ.options.find((o) => o.label === upper);
+      if (matchedOpt) {
+        e.preventDefault();
+        setAnswers((prev) => ({ ...prev, [currentQ.id]: matchedOpt.label }));
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [phase, currentQ, totalQ]);
+
   const answeredCount = useMemo(
     () => quizQuestions.filter((q) => answers[q.id] !== undefined).length,
     [quizQuestions, answers]
@@ -802,6 +850,9 @@ export const PracticeQuizView: React.FC<PracticeQuizViewProps> = ({ initialUnitI
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--gold)' }} />
                 Flagged for review
+              </div>
+              <div className="pt-2 font-mono text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                Keys: A–E / 1–4 select · ← → move · F flag
               </div>
             </div>
           </div>

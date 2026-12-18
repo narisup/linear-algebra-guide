@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CheckCircle2, Compass, RotateCcw, XCircle } from 'lucide-react';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { MathTex } from '../components/MathTex';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
@@ -203,32 +203,6 @@ const GuidedSubspace3DCanvas: React.FC<{
   const controlsRef = useRef<OrbitControls | null>(null);
   const labelElsRef = useRef<Record<string, HTMLDivElement | null>>({});
 
-  const hudItems = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: 'Plane Through 0', value: '0 ∈ W ✓', tone: 'ok' },
-        { label: 'Shifted Plane', value: '0 ∉ W ✗', tone: 'err' },
-      ];
-    }
-    if (mode === 'walkthrough') {
-      const list: TelemetryItem[][] = [
-        [{ label: 'Plane', value: 'a − 2c = 0', tone: 'tertiary' }],
-        [{ label: 'Check 1', value: '0 ∈ W ✓', tone: 'ok' }],
-        [{ label: 'Check 2', value: 'u + v ∈ W ✓', tone: 'ok' }],
-        [{ label: 'Check 3', value: '−1.5u ∈ W ✓', tone: 'secondary' }],
-        [{ label: 'Shifted a − 2c = 1', value: 'ALL 3 FAIL ✗', tone: 'err' }],
-      ];
-      return list[Math.min(step, 4)];
-    }
-    const list2: TelemetryItem[][] = [
-      [{ label: 'W = {(a,b,1)}', value: 'z = 1+1 = 2 ✗', tone: 'err' }],
-      [{ label: 'W = {c ≥ 0}', value: '(−1)·u fails ✗', tone: 'err' }],
-      [{ label: 'W = {ab ≥ 0}', value: 'Scalar ✓ · Add ✗', tone: 'secondary' }],
-      [{ label: 'W = {y·x = 0}', value: 'ALL 3 PASS ✓', tone: 'ok' }],
-    ];
-    return list2[Math.min(step, 3)];
-  }, [mode, step]);
-
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return;
@@ -249,8 +223,7 @@ const GuidedSubspace3DCanvas: React.FC<{
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.autoRotate = mode === 'hook';
-    controls.autoRotateSpeed = 0.7;
+    controls.autoRotate = false;
     controlsRef.current = controls;
 
     scene.add(new THREE.AmbientLight(0xffffff, 0.85));
@@ -332,51 +305,51 @@ const GuidedSubspace3DCanvas: React.FC<{
     dyn.add(mkAx([0, 0, -3.8], [0, 0, 3.8], palette.three.axisZ));
 
     if (mode === 'hook') {
-      dyn.add(makeSlantedPlane(0, palette.three.ok, 0.24));
-      dyn.add(makeSlantedPlane(1.6, palette.three.err, 0.18));
+      dyn.add(makeSlantedPlane(0, palette.three.tertiary, 0.24));
+      dyn.add(makeSlantedPlane(1.6, palette.three.secondary, 0.18));
       dyn.add(
         new THREE.Mesh(
           new THREE.SphereGeometry(0.15, 16, 16),
-          new THREE.MeshBasicMaterial({ color: palette.three.ok })
+          new THREE.MeshBasicMaterial({ color: palette.three.tertiary })
         )
       );
       dyn.add(makeArrow([2, 1, 1], palette.three.tertiary, 0.055));
-      dyn.add(makeArrow([-2, 1.5, -1], palette.three.primary, 0.055));
-      dyn.add(makeArrow([0, 2.5, 0], palette.three.ok, 0.068));
+      dyn.add(makeArrow([-2, 1.5, -1], palette.three.tertiary, 0.055));
+      dyn.add(makeArrow([0, 2.5, 0], palette.three.tertiary, 0.068));
       return;
     }
 
     if (mode === 'walkthrough') {
       if (step < 4) {
-        dyn.add(makeSlantedPlane(0, palette.three.ok, 0.22));
+        dyn.add(makeSlantedPlane(0, palette.three.tertiary, 0.2));
         if (step >= 1) {
           dyn.add(
             new THREE.Mesh(
               new THREE.SphereGeometry(0.17, 16, 16),
-              new THREE.MeshBasicMaterial({ color: palette.three.ok })
+              new THREE.MeshBasicMaterial({ color: palette.three.tertiary })
             )
           );
         }
         if (step >= 2) {
           dyn.add(makeArrow([2, 1, 1], palette.three.tertiary, 0.055));
-          dyn.add(makeArrow([-2, 1.5, -1], palette.three.primary, 0.055));
-          dyn.add(makeArrow([0, 2.5, 0], palette.three.ok, 0.07));
+          dyn.add(makeArrow([-2, 1.5, -1], palette.three.tertiary, 0.055));
+          dyn.add(makeArrow([0, 2.5, 0], palette.three.secondary, 0.07));
         }
         if (step >= 3) {
           dyn.add(makeArrow([-3, -1.5, -1.5], palette.three.secondary, 0.068));
         }
       } else {
-        dyn.add(makeSlantedPlane(1, palette.three.err, 0.22));
+        dyn.add(makeSlantedPlane(1, palette.three.secondary, 0.22));
         dyn.add(
           new THREE.Mesh(
             new THREE.SphereGeometry(0.16, 16, 16),
-            new THREE.MeshBasicMaterial({ color: palette.three.err })
+            new THREE.MeshBasicMaterial({ color: palette.three.secondary })
           )
         );
         dyn.add(makeArrow([1, 1, 0], palette.three.tertiary, 0.055));
-        dyn.add(makeArrow([3, -1, 1], palette.three.primary, 0.055));
-        dyn.add(makeArrow([4, 0, 1], palette.three.err, 0.072));
-        dyn.add(makeArrow([-1, -1, 0], palette.three.err, 0.072));
+        dyn.add(makeArrow([3, -1, 1], palette.three.tertiary, 0.055));
+        dyn.add(makeArrow([4, 0, 1], palette.three.secondary, 0.072));
+        dyn.add(makeArrow([-1, -1, 0], palette.three.secondary, 0.072));
       }
       return;
     }
@@ -384,19 +357,19 @@ const GuidedSubspace3DCanvas: React.FC<{
     const pMat = (c: number, op = 0.22) =>
       new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: op, side: THREE.DoubleSide });
     if (step === 0) {
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), pMat(palette.three.err, 0.22));
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), pMat(palette.three.secondary, 0.22));
       pl.rotation.x = -Math.PI / 2;
       pl.position.y = 1;
       dyn.add(pl);
       dyn.add(makeArrow([1.2, 0.5, 1], palette.three.tertiary, 0.055));
-      dyn.add(makeArrow([-0.8, 1.2, 1], palette.three.primary, 0.055));
-      dyn.add(makeArrow([0.4, 1.7, 2], palette.three.err, 0.072));
+      dyn.add(makeArrow([-0.8, 1.2, 1], palette.three.tertiary, 0.055));
+      dyn.add(makeArrow([0.4, 1.7, 2], palette.three.secondary, 0.072));
     } else if (step === 1) {
       const box = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.8, 5.5), pMat(palette.three.tertiary, 0.14));
       box.position.y = 1.4;
       dyn.add(box);
       dyn.add(makeArrow([1.5, 1, 1.5], palette.three.tertiary, 0.055));
-      dyn.add(makeArrow([-1.5, -1, -1.5], palette.three.err, 0.072));
+      dyn.add(makeArrow([-1.5, -1, -1.5], palette.three.secondary, 0.072));
     } else if (step === 2) {
       const q1 = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.8, 2.8), pMat(palette.three.tertiary, 0.16));
       q1.position.set(1.4, 0, -1.4);
@@ -404,24 +377,38 @@ const GuidedSubspace3DCanvas: React.FC<{
       q3.position.set(-1.4, 0, 1.4);
       dyn.add(q1, q3);
       dyn.add(makeArrow([2, 0.5, 0.4], palette.three.tertiary, 0.055));
-      dyn.add(makeArrow([-0.5, -2, 0.4], palette.three.primary, 0.055));
-      dyn.add(makeArrow([1.5, -1.5, 0.8], palette.three.err, 0.072));
+      dyn.add(makeArrow([-0.5, -2, 0.4], palette.three.tertiary, 0.055));
+      dyn.add(makeArrow([1.5, -1.5, 0.8], palette.three.secondary, 0.072));
     } else {
-      const pl = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), pMat(palette.three.ok, 0.24));
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(5.5, 5.5), pMat(palette.three.tertiary, 0.22));
       pl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), toThree([1, 1, 1]).normalize());
       dyn.add(pl);
       dyn.add(makeArrow([1, -1, 0], palette.three.tertiary, 0.055));
-      dyn.add(makeArrow([0, 1, -1], palette.three.primary, 0.055));
-      dyn.add(makeArrow([1, 0, -1], palette.three.ok, 0.07));
+      dyn.add(makeArrow([0, 1, -1], palette.three.tertiary, 0.055));
+      dyn.add(makeArrow([1, 0, -1], palette.three.secondary, 0.07));
     }
   }, [mode, step, palette]);
 
-  return (
-    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={mode === 'hook' ? 'Origin Test in ℝ³' : mode === 'walkthrough' ? '3-Step Closure' : 'Subset Closure'}
-        items={hudItems}
-        rightSlot={
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.tertiary }}
+              />
+              Through origin (0 ∈ W)
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.secondary }}
+              />
+              Shifted off origin (0 ∉ W)
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => {
@@ -431,17 +418,82 @@ const GuidedSubspace3DCanvas: React.FC<{
                 controlsRef.current.update();
               }
             }}
-            className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px]"
-            style={{
-              backgroundColor: palette.surface,
-              borderColor: palette.borderStrong,
-              color: palette.textMuted,
-            }}
+            className="inline-flex items-center gap-1 text-[11px] hover:underline"
+            style={{ color: palette.textMuted }}
           >
             <RotateCcw className="h-3 w-3" /> Reset
           </button>
-        }
-      />
+        </div>
+        <div className="relative h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
+          <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+          {AXIS_LABELS_3D.map((ax) => (
+            <div
+              key={ax.id}
+              ref={(el) => {
+                labelElsRef.current[ax.id] = el;
+              }}
+              style={{
+                backgroundColor: palette.badgeBg,
+                borderColor: palette.badgeBorder,
+                color: palette.axisLabelText,
+              }}
+              className="pointer-events-none absolute left-0 top-0 rounded border px-1 py-0.5 font-mono text-[10px] font-bold"
+            >
+              {ax.text}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  const caption =
+    mode === 'walkthrough'
+      ? [
+          'Plane a − 2c = 0 passes through the origin',
+          'Check 1: 0 ∈ W holds',
+          'Check 2: u + v stays on the plane',
+          'Check 3: −1.5u stays on the plane',
+          'Shifted plane a − 2c = 1 fails all three closure checks',
+        ][Math.min(step, 4)]
+      : [
+          'z = 1 fails addition closure (1 + 1 = 2)',
+          'Half-space c ≥ 0 fails negative scalar closure',
+          'Quadrants ab ≥ 0 pass scaling, fail addition',
+          'Normal plane y · x = 0 passes all three closure checks',
+        ][Math.min(step, 3)];
+
+  return (
+    <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {caption}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            Input / Plane
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            Result / Escape
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              if (cameraRef.current && controlsRef.current) {
+                cameraRef.current.position.set(5.2, 4.1, 5.8);
+                controlsRef.current.target.set(0, 0, 0);
+                controlsRef.current.update();
+              }
+            }}
+            className="inline-flex items-center gap-1 hover:underline"
+            style={{ color: palette.textMuted }}
+          >
+            <RotateCcw className="h-3 w-3" /> Reset
+          </button>
+        </div>
+      </div>
       <div className="relative h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
         <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
         {AXIS_LABELS_3D.map((ax) => (
@@ -463,9 +515,9 @@ const GuidedSubspace3DCanvas: React.FC<{
       </div>
       <div
         className="border-t px-3.5 py-2 text-[11px]"
-        style={{ backgroundColor: palette.badgeBg, borderColor: palette.border, color: palette.textMuted }}
+        style={{ borderColor: palette.border, color: palette.textMuted }}
       >
-        Drag to orbit 3D · Shaded red/maroon vectors indicate elements outside the subset.
+        Drag to orbit 3D
       </div>
     </div>
   );
@@ -655,6 +707,123 @@ export const SubspaceSandboxVisualizer: React.FC<VisualizerGuidedProps> = ({
   const fmtVec = (p: Vec3) => `(${toFraction(p[0])}, ${toFraction(p[1])}, ${toFraction(p[2])})`;
   const isSubspace = checks.zeroOk && checks.addOk && checks.scaleOk;
 
+  if (mode === 'discovery') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              u, v
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              u + v, k·u
+            </span>
+          </div>
+          <div className="flex items-center gap-3 text-[11px]" style={{ color: palette.textMuted }}>
+            <button
+              type="button"
+              onClick={() => {
+                if (cameraRef.current && controlsRef.current) {
+                  cameraRef.current.position.set(6.4, 0.45, 2.2);
+                  controlsRef.current.target.set(0, 0, 0);
+                  controlsRef.current.update();
+                }
+              }}
+              className="inline-flex items-center gap-1 hover:underline"
+            >
+              <Compass className="h-3 w-3" /> Edge-On
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (cameraRef.current && controlsRef.current) {
+                  cameraRef.current.position.set(5.2, 4.2, 5.8);
+                  controlsRef.current.target.set(0, 0, 0);
+                  controlsRef.current.update();
+                }
+              }}
+              className="inline-flex items-center gap-1 hover:underline"
+            >
+              <RotateCcw className="h-3 w-3" /> Reset
+            </button>
+          </div>
+        </div>
+
+        <div className="grid lg:grid-cols-12">
+          <div
+            className="border-t border-b lg:col-span-7 lg:border-b-0 lg:border-r"
+            style={{ borderColor: palette.border }}
+          >
+            <div className="relative h-[340px] w-full" style={{ backgroundColor: palette.bg }}>
+              <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+              {AXIS_LABELS_3D.map((ax) => (
+                <div
+                  key={ax.id}
+                  ref={(el) => {
+                    labelElsRef.current[ax.id] = el;
+                  }}
+                  style={{
+                    backgroundColor: palette.badgeBg,
+                    borderColor: palette.badgeBorder,
+                    color: palette.axisLabelText,
+                  }}
+                  className="pointer-events-none absolute left-0 top-0 rounded border px-1 py-0.5 font-mono text-[10px] font-bold"
+                >
+                  {ax.text}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="flex flex-col justify-between gap-3 border-t p-4 text-xs lg:col-span-5"
+            style={{ borderColor: palette.border }}
+          >
+            <div className="space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {CANDIDATES.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => selectCand(c)}
+                    className="rounded-md border px-2 py-1 text-[11px] font-semibold transition"
+                    style={
+                      cand.id === c.id
+                        ? {
+                            backgroundColor: palette.primaryFill,
+                            borderColor: palette.primary,
+                            color: palette.primary,
+                          }
+                        : {
+                            backgroundColor: palette.badgeBg,
+                            borderColor: palette.border,
+                            color: palette.textMuted,
+                          }
+                    }
+                  >
+                    {c.shortLabel}
+                  </button>
+                ))}
+              </div>
+              <MathTex block tex={cand.tex} />
+            </div>
+
+            <div className="space-y-1 border-t pt-3 text-[11px]" style={{ borderColor: palette.border }}>
+              <div className="font-semibold" style={{ color: isSubspace ? palette.tertiary : palette.secondary }}>
+                {isSubspace ? 'Valid subspace: 0 ∈ W, u + v ∈ W, and k·u ∈ W' : 'Not a subspace'}
+              </div>
+              <div style={{ color: palette.textMuted }}>
+                0 ∈ W: {checks.zeroOk ? 'yes' : 'no'} · u + v ∈ W: {checks.addOk ? 'yes' : 'escapes'} · k·u ∈ W: {checks.scaleOk ? 'yes' : 'escapes'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
@@ -769,7 +938,7 @@ export const SubspaceSandboxVisualizer: React.FC<VisualizerGuidedProps> = ({
                         }
                   }
                 >
-                  {mode === 'discovery' ? c.shortLabel : c.label}
+                  {c.label}
                 </button>
               ))}
             </div>
@@ -781,9 +950,8 @@ export const SubspaceSandboxVisualizer: React.FC<VisualizerGuidedProps> = ({
               <MathTex block tex={cand.tex} />
             </div>
 
-            {mode === 'sandbox' && (
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-1.5">
                   <span style={{ color: palette.textMuted }}>Pick u ∈ W:</span>
                   {cand.uChoices.map((ch, idx) => (
                     <button
@@ -837,7 +1005,6 @@ export const SubspaceSandboxVisualizer: React.FC<VisualizerGuidedProps> = ({
                   />
                 </label>
               </div>
-            )}
 
             <div
               className="space-y-1.5 rounded-lg border p-2.5"

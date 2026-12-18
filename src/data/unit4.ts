@@ -17,7 +17,7 @@ export const UNIT_4: UnitData = {
       referencePdf: 'ch4-vector-spaces-subspaces.pdf (§4.1, pp. 183–191)',
       title: 'Vector Space Axioms',
       bigIdea:
-        'A real vector space is any nonempty set with addition (⊕) and scalar multiplication (⊙) obeying the 10 algebraic axioms—even when the objects are matrices, functions, or positive pairs whose zero vector is (1, 0) instead of (0, 0).',
+        'See how arrows, matrices, polynomials, and functions all obey the same 10 algebraic rules, and how to test whether a set with custom operations qualifies as a vector space.',
       flowType: 'rules-first',
       visualizerId: 'axiom-tester',
       quickFormulas: [
@@ -37,7 +37,7 @@ export const UNIT_4: UnitData = {
           rule: String.raw`Shifted addition breaks A7 & A8; $k^2$ scaling breaks ONLY A8; zeroing a component breaks A10.`,
         },
         {
-          label: 'Fast Axiom Check & Thm 4.1.1',
+          label: 'Fast Axiom Check',
           math: String.raw`0\odot\mathbf{u} = \mathbf{0}_V, \qquad k\odot\mathbf{0}_V = \mathbf{0}_V, \qquad (-1)\odot\mathbf{u} = -\mathbf{u}`,
           rule: String.raw`Fast failure scan: check **A10** ($1\odot\mathbf{u}=\mathbf{u}$) $\to$ **A1/A6** (closure) $\to$ **A8/A7** (distributivity).`,
         },
@@ -48,16 +48,16 @@ export const UNIT_4: UnitData = {
         String.raw`Walk me through finding $\mathbf{0}_V$ and $-\mathbf{u}$ on a brand-new shifted or multiplicative operation.`,
       ],
       stage1Hook: {
-        question: String.raw`Why do mathematicians call $2\times 2$ matrices, polynomials, sound-wave functions, AND even the positive half-plane $\{(u_1, u_2) : u_1 > 0\}$ with $\mathbf{u}\oplus\mathbf{v} = (u_1 v_1, u_2 + v_2)$ ALL "vectors"—and what do $\oplus$ and $\odot$ actually mean?`,
-        narrative: String.raw`Until now, "vector" meant a geometric arrow or tuple in $\mathbb{R}^n$. Yet in physics and engineering, we add and scale **$m\times n$ matrices** ($M_{mn}$), **polynomials** ($P_n$), and **functions** ($F(-\infty, \infty)$ like sound waves) using the exact same rules of algebra. Instead of re-proving theorems separately for matrices, polynomials, and functions, mathematicians extracted **one universal 10-rule checklist**: if a set passes all 10 rules, it is a **real vector space**.
+        question: String.raw`Why do mathematicians group arrows, matrices, polynomials, and even sound waves under the single label "vectors", and what do $\oplus$ and $\odot$ mean?`,
+        narrative: String.raw`Until now, a vector meant a geometric arrow or tuple in $\mathbb{R}^n$. Yet we add and scale polynomials like $(2 + x) + (1 + 3x) = 3 + 4x$, $2\times 2$ matrices, and smooth functions using the exact same algebra rules.
 
-Because problems with non-standard spaces **redefine** how "addition" and "scalar multiplication" work on a set $V$, we write those custom operations with circles—**$\mathbf{u} \oplus \mathbf{v}$** ("abstract add") and **$k \odot \mathbf{u}$** ("abstract scale")—so you never confuse them with ordinary $+ $ and $\cdot$.
+Instead of re-proving theorems for each object type, mathematicians extracted **10 core rules**. When a problem invents custom rules for adding or scaling inside a set $V$, we write them with circles, **$\mathbf{u} \oplus \mathbf{v}$** and **$k \odot \mathbf{u}$**, so you never confuse them with ordinary $+$ and $\cdot$.
 
-Look at the diagram on the right: $V = \{(u_1, u_2) : u_1 > 0\}$ bans the usual origin $(0,0)$ inside the red zone $u_1 \le 0$. Yet with custom addition $\mathbf{u}\oplus\mathbf{v} = (u_1 v_1, u_2 + v_2)$, **$(1, 0)$** serves as the zero vector $\mathbf{0}_V$. Before testing any space, Stage 2 introduces all **10 Vector Space Axioms** grouped into three parts.`,
+Look at the diagram on the right: $V = \{(u_1, u_2) : u_1 > 0\}$ excludes the usual origin $(0, 0)$ in the left half-plane. Under the custom addition $\mathbf{u}\oplus\mathbf{v} = (u_1 v_1, u_2 + v_2)$, the point **$(1, 0)$** acts as the zero vector $\mathbf{0}_V$ because $(u_1 \cdot 1, u_2 + 0) = (u_1, u_2)$.`,
         visualCaption:
-          'In V = {(u₁, u₂) : u₁ > 0} with custom operations ⊕ and ⊙, (0, 0) is excluded—so (1, 0) serves as the custom zero vector 0_V.',
+          String.raw`In $V = \{(u_1, u_2) : u_1 > 0\}$ with custom operations, $(0, 0)$ is excluded, so $(1, 0)$ serves as the zero vector $\mathbf{0}_V$.`,
         takeaway:
-          'A "vector" is any object obeying the 10 axioms under its defined ⊕ and ⊙ rules—and the zero vector 0_V does not have to be (0, 0).',
+          String.raw`A vector is any object obeying the 10 rules under its defined $\oplus$ and $\odot$ operations, and the zero vector $\mathbf{0}_V$ does not have to be $(0, 0)$.`,
       },
       stage2Theory: {
         sourcePdf: 'ch4-vector-spaces-subspaces.pdf (§4.1, pp. 183–191)',
@@ -65,45 +65,45 @@ Look at the diagram on the right: $V = \{(u_1, u_2) : u_1 > 0\}$ bans the usual 
           {
             badge: 'Bucket 1 of 3 · Closure Rules (Axioms 1 & 6)',
             title: 'Closure Rules: Staying Inside the Candidate Set V',
-            formalStatement: String.raw`Let $V$ be a **nonempty** set of objects with an addition rule ($\mathbf{u} \oplus \mathbf{v}$) and a scalar multiplication rule ($k \odot \mathbf{u}$ for real scalars $k \in \mathbb{R}$). The first bucket checks that your operations **never kick you out of $V$**:
-- **Axiom 1 (Closure under $\oplus$):** For every $\mathbf{u}, \mathbf{v} \in V$, the sum $\mathbf{u} \oplus \mathbf{v}$ is ALSO in $V$.
-- **Axiom 6 (Closure under $\odot$):** For every scalar $k \in \mathbb{R}$ and $\mathbf{u} \in V$, the scaled object $k \odot \mathbf{u}$ is ALSO in $V$.`,
+            formalStatement: String.raw`Let $V$ be a **nonempty** set of objects with an addition rule ($\mathbf{u} \oplus \mathbf{v}$) and a scalar multiplication rule ($k \odot \mathbf{u}$ for real scalars $k \in \mathbb{R}$). The first bucket checks that both operations **never kick you out of $V$**:
+- **Axiom 1 (Closure under $\oplus$):** For every $\mathbf{u}, \mathbf{v} \in V$, the sum $\mathbf{u} \oplus \mathbf{v}$ is also in $V$.
+- **Axiom 6 (Closure under $\odot$):** For every scalar $k \in \mathbb{R}$ and $\mathbf{u} \in V$, the scaled object $k \odot \mathbf{u}$ is also in $V$.`,
             math: String.raw`\textbf{A1:}\;\; \mathbf{u},\mathbf{v}\in V \implies \mathbf{u}\oplus\mathbf{v} \in V, \qquad \textbf{A6:}\;\; k\in\mathbb{R},\;\mathbf{u}\in V \implies k\odot\mathbf{u} \in V`,
-            visualTranslation: String.raw`If combining two members of $V$ leaves the set $V$, Axiom 1 fails immediately. A standard counterexample is the set of **invertible $2\times 2$ matrices** under standard matrix addition, because $I_2$ and $-I_2$ are both invertible, yet $I_2 + (-I_2) = \begin{bmatrix}0&0\\0&0\end{bmatrix}$ is singular ($\det = 0$).`,
+            visualTranslation: String.raw`If combining two members of $V$ leaves $V$, closure fails immediately. For example, invertible $2\times 2$ matrices fail Axiom 1 under standard addition because $I_2$ and $-I_2$ are invertible, yet $I_2 + (-I_2) = 0_{2\times 2}$ is singular.`,
           },
           {
             badge: 'Bucket 2 of 3 · Existence Rules (Axioms 4 & 5)',
             title: 'Existence Rules: Finding the Custom Zero Vector 0_V and Negative -u',
-            formalStatement: String.raw`Once operations stay in $V$, the second bucket checks whether $V$ has a neutral **zero vector** and an **undo inverse** inside $V$:
+            formalStatement: String.raw`Once operations stay inside $V$, the second bucket checks whether $V$ contains a neutral **zero vector** and an **undo inverse**:
 - **Axiom 4 (Zero Vector):** There exists a single object $\mathbf{0}_V \in V$ such that $\mathbf{0}_V \oplus \mathbf{u} = \mathbf{u} \oplus \mathbf{0}_V = \mathbf{u}$ for **all** $\mathbf{u} \in V$.
 - **Axiom 5 (Negatives / Additive Inverses):** For each $\mathbf{u} \in V$, there exists an object $-\mathbf{u} \in V$ such that $\mathbf{u} \oplus (-\mathbf{u}) = (-\mathbf{u}) \oplus \mathbf{u} = \mathbf{0}_V$.`,
             math: String.raw`\textbf{A4:}\;\; \mathbf{u}\oplus\mathbf{0}_V = \mathbf{u} \;\; (\mathbf{0}_V \in V), \qquad \textbf{A5:}\;\; \mathbf{u}\oplus(-\mathbf{u}) = \mathbf{0}_V \;\; (-\mathbf{u} \in V)`,
-            visualTranslation: String.raw`Key distinction: in non-standard spaces, the zero vector $\mathbf{0}_V$ does **not** have to be the number $0$ or $(0, 0)$. $\mathbf{0}_V$ simply means whichever element acts neutrally under $\oplus$. Solve $\mathbf{u}\oplus\mathbf{0}_V = \mathbf{u}$ for $\mathbf{0}_V$ **first**, verify $\mathbf{0}_V \in V$, and *only then* solve $\mathbf{u}\oplus(-\mathbf{u}) = \mathbf{0}_V$ for $-\mathbf{u} \in V$.`,
+            visualTranslation: String.raw`The zero vector $\mathbf{0}_V$ does not have to be $(0, 0)$: it is whichever element acts neutrally under $\oplus$. Solve for $\mathbf{0}_V$ first, verify $\mathbf{0}_V \in V$, and then solve for $-\mathbf{u} \in V$. If $V$ were $\{u_1 > 2\}$ under $(u_1 v_1, u_2 + v_2)$, then $\mathbf{0}_V = (1, 0) \notin V$ would fail Axiom 4.`,
           },
           {
             badge: 'Bucket 3 of 3 · Algebraic LHS = RHS Rules (Axioms 2, 3, 7, 8, 9, 10)',
             title: 'Algebraic Identities: Commutativity, Associativity, Distributivity & Scalar Identity',
-            formalStatement: String.raw`Finally, all 6 algebraic equations below must match **LHS = RHS** identically for ALL $\mathbf{u}, \mathbf{v}, \mathbf{w} \in V$ and ALL real scalars $k, m \in \mathbb{R}$:`,
+            formalStatement: String.raw`All six algebraic equations below must match **LHS = RHS** identically for all $\mathbf{u}, \mathbf{v}, \mathbf{w} \in V$ and all real scalars $k, m \in \mathbb{R}$:`,
             math: String.raw`k\odot(\mathbf{u}\oplus\mathbf{v}) = (k\odot\mathbf{u})\oplus(k\odot\mathbf{v}), \qquad (k+m)\odot\mathbf{u} = (k\odot\mathbf{u})\oplus(m\odot\mathbf{u}), \qquad 1\odot\mathbf{u} = \mathbf{u}`,
             bullets: [
-              String.raw`**Axiom 2 (Commutativity):** $\mathbf{u} \oplus \mathbf{v} = \mathbf{v} \oplus \mathbf{u}$ (order of addition doesn't matter).`,
-              String.raw`**Axiom 3 (Associativity):** $\mathbf{u} \oplus (\mathbf{v} \oplus \mathbf{w}) = (\mathbf{u} \oplus \mathbf{v}) \oplus \mathbf{w}$ (parentheses in addition don't matter).`,
+              String.raw`**Axiom 2 (Commutativity):** $\mathbf{u} \oplus \mathbf{v} = \mathbf{v} \oplus \mathbf{u}$ (addition order does not matter).`,
+              String.raw`**Axiom 3 (Associativity):** $\mathbf{u} \oplus (\mathbf{v} \oplus \mathbf{w}) = (\mathbf{u} \oplus \mathbf{v}) \oplus \mathbf{w}$ (addition grouping does not matter).`,
               String.raw`**Axiom 7 (Distributivity over vectors):** $k \odot (\mathbf{u} \oplus \mathbf{v}) = (k \odot \mathbf{u}) \oplus (k \odot \mathbf{v})$.`,
               String.raw`**Axiom 8 (Distributivity over scalars):** $(k + m) \odot \mathbf{u} = (k \odot \mathbf{u}) \oplus (m \odot \mathbf{u})$.`,
               String.raw`**Axiom 9 (Scalar associativity):** $k \odot (m \odot \mathbf{u}) = (km) \odot \mathbf{u}$.`,
-              String.raw`**Axiom 10 (Scalar identity):** $1 \odot \mathbf{u} = \mathbf{u}$ (multiplying by real $1$ must leave every vector completely unchanged).`,
+              String.raw`**Axiom 10 (Scalar identity):** $1 \odot \mathbf{u} = \mathbf{u}$ (multiplying by $1$ leaves every vector unchanged).`,
             ],
-            visualTranslation: String.raw`A single pair of numbers where LHS $\neq$ RHS breaks that axiom. Check **Axiom 10 ($1\odot\mathbf{u}=\mathbf{u}$)** and **Axiom 8 ($(1+1)\odot\mathbf{u} = 1\odot\mathbf{u} \oplus 1\odot\mathbf{u}$)** first on weird operation problems—they catch 90% of hidden traps in 5 seconds.`,
+            visualTranslation: String.raw`One pair of numbers where LHS $\neq$ RHS breaks that axiom. For example, $k\odot(u_1, u_2) = (ku_1, 0)$ fails Axiom 10 on $(2, 4)$ since $1\odot(2,4) = (2,0) \neq (2,4)$, while $k\odot\mathbf{u} = k^2\mathbf{u}$ fails Axiom 8 since $(1+1)\odot(1,0) = (4,0) \neq (2,0)$.`,
           },
           {
             badge: 'Standard Vector Spaces & Theorem 4.1.1 (§4.1, pp. 185–189)',
             title: 'Standard Real Vector Spaces & Four Guaranteed Consequences',
-            formalStatement: String.raw`Under standard componentwise/pointwise operations, all of these automatically pass all 10 axioms: $\{\mathbf{0}\}$ (the **zero vector space** — just 1 vector), $\mathbb{R}^n$, $M_{mn}$ ($m\times n$ matrices), $P_n$ (polynomials of degree $\le n$), and $F(-\infty, \infty)$ (all real functions, where $\mathbf{0}$ is the flat function $f(x) = 0$ for EVERY $x$).
+            formalStatement: String.raw`Under standard componentwise operations, these familiar sets pass all 10 axioms automatically: $\{\mathbf{0}\}$ (the zero space with 1 vector), $\mathbb{R}^n$, $M_{mn}$ ($m\times n$ matrices), $P_n$ (polynomials of degree $\le n$), and $F(-\infty, \infty)$ (all real functions, where $\mathbf{0}$ is $f(x) = 0$ for every $x$).
 
-**Theorem 4.1.1:** Once ALL 10 axioms hold in $V$, then automatically for every $\mathbf{u} \in V$ and $k \in \mathbb{R}$:
-**(a)** $0\odot\mathbf{u} = \mathbf{0}_V$ $\quad$ **(b)** $k\odot\mathbf{0}_V = \mathbf{0}_V$ $\quad$ **(c)** $(-1)\odot\mathbf{u} = -\mathbf{u}$ $\quad$ **(d)** If $k\odot\mathbf{u} = \mathbf{0}_V$, then $k = 0$ OR $\mathbf{u} = \mathbf{0}_V$.`,
+Once all 10 axioms hold in $V$, four properties follow automatically for every $\mathbf{u} \in V$ and $k \in \mathbb{R}$:
+**(a)** $0\odot\mathbf{u} = \mathbf{0}_V$ $\quad$ **(b)** $k\odot\mathbf{0}_V = \mathbf{0}_V$ $\quad$ **(c)** $(-1)\odot\mathbf{u} = -\mathbf{u}$ $\quad$ **(d)** If $k\odot\mathbf{u} = \mathbf{0}_V$, then $k = 0$ or $\mathbf{u} = \mathbf{0}_V$.`,
             math: String.raw`0\odot\mathbf{u} = \mathbf{0}_V, \qquad k\odot\mathbf{0}_V = \mathbf{0}_V, \qquad (-1)\odot\mathbf{u} = -\mathbf{u}`,
-            visualTranslation: String.raw`Look how satisfying Theorem 4.1.1(a) is in the positive half-plane where $k\odot u = u^k$ and $0_V = 1$: the vector-space law $0\odot u = 0_V$ literally turns into the familiar exponent rule **$u^0 = 1$**.`,
+            visualTranslation: String.raw`In the positive half-plane where $k\odot u_1 = u_1^k$ and $0_V = 1$, the rule $0\odot u = 0_V$ becomes the exponent identity $u_1^0 = 1$. Watch property (d) carefully: $k\mathbf{u} = \mathbf{0}$ does not force $k = 0$, because $5\cdot\mathbf{0} = \mathbf{0}$ has $k = 5 \neq 0$.`,
           },
         ],
         examRadar: [
@@ -133,18 +133,18 @@ Look at the diagram on the right: $V = \{(u_1, u_2) : u_1 > 0\}$ bans the usual 
         difficulty: 'Foundational',
         problemStatement: String.raw`Using the **3 Axiom Buckets** from Stage 2, test whether $V = \{(u_1, u_2) \in \mathbb{R}^2 : u_1 > 0\}$ equipped with
 $$\mathbf{u}\oplus\mathbf{v} = (u_1 v_1,\; u_2 + v_2), \qquad k\odot\mathbf{u} = (u_1^k,\; k u_2)$$
-is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_V$ (Axiom 4) and additive inverse $-\mathbf{u}$ (Axiom 5). *(Compare why invertible $2\times 2$ matrices fail Bucket 1 immediately)*`,
+is a real vector space, and explicitly find its custom zero vector $\mathbf{0}_V$ (Axiom 4) and additive inverse $-\mathbf{u}$ (Axiom 5). *(Compare why invertible $2\times 2$ matrices fail Bucket 1 immediately)*`,
         steps: [
           {
             stepNumber: 1,
             title: 'Inspect Domain V & Warm Up Bucket 1 (Why Invertible Matrices Fail Axiom 1)',
-            narration: String.raw`First inspect what belongs to $V = \{(u_1, u_2) : u_1 > 0\}$: every point strictly to the right of the $u_2$-axis ($u_1 > 0$). Notice immediately that $(0, 0)$ is **NOT in $V$**—so if our custom operations happen to make $\mathbf{0}_V = (0,0)$, Axiom 4 would fail. Also compare Bucket 1 on a quick counterexample: the set of invertible $2\times 2$ matrices FAILS **Axiom 1** immediately because $I_2 + (-I_2) = \mathbf{0}_{2\times 2}$ (not invertible). Let's check whether $V = \{u_1 > 0\}$ survives all 3 buckets.`,
+            narration: String.raw`First inspect what belongs to $V = \{(u_1, u_2) : u_1 > 0\}$: every point strictly to the right of the $u_2$-axis ($u_1 > 0$). Notice immediately that $(0, 0)$ is **NOT in $V$**, so if our custom operations happen to make $\mathbf{0}_V = (0,0)$, Axiom 4 would fail. Also compare Bucket 1 on a quick counterexample: the set of invertible $2\times 2$ matrices FAILS **Axiom 1** immediately because $I_2 + (-I_2) = \mathbf{0}_{2\times 2}$ (not invertible). Let's check whether $V = \{u_1 > 0\}$ survives all 3 buckets.`,
             algebra: String.raw`V = \{(u_1, u_2) \in \mathbb{R}^2 : u_1 > 0\} \qquad \bigl(\text{compare: } I_2 + (-I_2) = 0_{2\times 2} \text{ breaks Axiom 1.}\bigr)`,
             visualCue: 'Shading valid open half-plane u₁ > 0 (emerald) vs. forbidden zone u₁ ≤ 0 (rose containing (0,0)).',
           },
           {
             stepNumber: 2,
-            title: 'Test Bucket 1 — Closure Rules (Axioms 1 & 6)',
+            title: 'Test Bucket 1: Closure Rules (Axioms 1 & 6)',
             narration: String.raw`Take any $\mathbf{u} = (u_1, u_2) \in V$ ($u_1 > 0$), $\mathbf{v} = (v_1, v_2) \in V$ ($v_1 > 0$), and any real scalar $k \in \mathbb{R}$:
 - **Axiom 1 ($\oplus$ closure):** Since $u_1 > 0$ and $v_1 > 0$, their product $u_1 v_1 > 0$ is strictly positive, so $\mathbf{u}\oplus\mathbf{v} = (u_1 v_1, u_2 + v_2) \in V$ ✓.
 - **Axiom 6 ($\odot$ closure):** Any real power of a positive number is strictly positive ($u_1^k > 0$ even when $k = 0$ or $k = -2$), so $k\odot\mathbf{u} = (u_1^k, k u_2) \in V$ ✓.`,
@@ -153,43 +153,43 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
           },
           {
             stepNumber: 3,
-            title: 'Test Bucket 2 — Existence Rule Axiom 4 (Derive Zero Vector 0_V)',
+            title: 'Test Bucket 2: Existence Rule Axiom 4 (Derive Zero Vector 0_V)',
             narration: String.raw`By **Axiom 4** from Stage 2, we need a fixed element $\mathbf{0}_V = (e_1, e_2) \in V$ such that $\mathbf{u} \oplus (e_1, e_2) = \mathbf{u}$ for every $\mathbf{u} \in V$. Match both coordinates and verify the result actually lies inside $V$ ($e_1 > 0$):`,
             algebra: String.raw`(u_1 e_1,\; u_2 + e_2) = (u_1,\; u_2) \implies \begin{cases} u_1 e_1 = u_1 \implies e_1 = 1 \; (\text{since } u_1 > 0) \\ u_2 + e_2 = u_2 \implies e_2 = 0 \end{cases} \implies \mathbf{0}_V = (1, 0) \in V \;\checkmark \;\;(\textbf{Axiom 4 PASS})`,
-            visualCue: 'Illuminating 0_V = (1, 0) in gold — confirming u ⊕ (1, 0) leaves u untouched',
+            visualCue: 'Highlighting 0_V = (1, 0) and confirming u ⊕ (1, 0) leaves u untouched',
             qa: {
               id: 'qa-26-s3',
               studentName: 'Jasmine',
               studentInitials: 'JM',
               avatarColor: 'rose',
-              question: String.raw`Wait—why did we have to check $(1, 0) \in V$ at the end of Axiom 4?`,
+              question: String.raw`Why did we have to check $(1, 0) \in V$ at the end of Axiom 4?`,
               answer: String.raw`**Axiom 4** requires $\mathbf{0}_V$ to belong to $V$ itself. Here $e_1 = 1 > 0$, so $(1, 0) \in V$ passes. If $V$ had been $\{(u_1, u_2) : u_1 > 2\}$, then $(1, 0) \notin V$ and Axiom 4 would FAIL.`,
             },
           },
           {
             stepNumber: 4,
-            title: 'Test Bucket 2 — Existence Rule Axiom 5 (Derive Negative -u)',
+            title: 'Test Bucket 2: Existence Rule Axiom 5 (Derive Negative -u)',
             narration: String.raw`Now use our newly discovered $\mathbf{0}_V = (1, 0)$ inside **Axiom 5**: for any $\mathbf{u} = (u_1, u_2) \in V$, solve $\mathbf{u} \oplus (x_1, x_2) = (1, 0)$ for $-\mathbf{u} = (x_1, x_2)$ and confirm $x_1 = 1/u_1 > 0 \implies -\mathbf{u} \in V$:`,
             algebra: String.raw`(u_1 x_1,\; u_2 + x_2) = (1, 0) \implies x_1 = \frac{1}{u_1} > 0,\;\; x_2 = -u_2 \implies -\mathbf{u} = \left(\frac{1}{u_1},\; -u_2\right) \in V \;\checkmark \;\;(\textbf{Axiom 5 PASS})`,
-            visualCue: 'Plotting -u = (1/2, -1.5) pulling u = (2, 1.5) straight back to the gold origin 0_V = (1, 0)',
+            visualCue: 'Plotting -u = (1/2, -1.5) pulling u = (2, 1.5) straight back to the origin 0_V = (1, 0)',
             qa: {
               id: 'qa-26-s4',
               studentName: 'Tarek',
               studentInitials: 'TK',
               avatarColor: 'cyan',
-              question: String.raw`Does Theorem 4.1.1(c) from Stage 2, $(-1)\odot\mathbf{u} = -\mathbf{u}$, match our Axiom 5 formula?`,
+              question: String.raw`Does the Stage 2 identity $(-1)\odot\mathbf{u} = -\mathbf{u}$ match our Axiom 5 formula?`,
               answer: String.raw`YES. Plug $k = -1$ into $k\odot\mathbf{u} = (u_1^k, ku_2)$: $(-1)\odot(u_1, u_2) = (u_1^{-1}, -u_2) = (1/u_1, -u_2)$. Instant confirmation that our $-\mathbf{u}$ is 100% right.`,
             },
           },
           {
             stepNumber: 5,
-            title: 'Test Bucket 3 — Algebraic Rules (Axioms 2, 3, 7, 8, 9, 10)',
+            title: 'Test Bucket 3: Algebraic Rules (Axioms 2, 3, 7, 8, 9, 10)',
             narration: String.raw`Finally check all 6 LHS = RHS identities in **Bucket 3**:
 - **Axioms 2 & 3:** $\mathbf{u}\oplus\mathbf{v} = (u_1 v_1, u_2 + v_2) = (v_1 u_1, v_2 + u_2) = \mathbf{v}\oplus\mathbf{u}$, and multiplication/addition in $\mathbb{R}$ are associative ✓.
 - **Axiom 7:** $k\odot(\mathbf{u}\oplus\mathbf{v}) = ((u_1 v_1)^k, k(u_2+v_2)) = (u_1^k v_1^k, ku_2 + kv_2) = (k\odot\mathbf{u})\oplus(k\odot\mathbf{v})$ ✓.
 - **Axiom 8:** $(k+m)\odot\mathbf{u} = (u_1^{k+m}, (k+m)u_2) = (u_1^k u_1^m, ku_2 + mu_2) = (k\odot\mathbf{u})\oplus(m\odot\mathbf{u})$ ✓.
 - **Axioms 9 & 10:** $k\odot(m\odot\mathbf{u}) = ((u_1^m)^k, kmu_2) = (km)\odot\mathbf{u}$ ✓, and $1\odot\mathbf{u} = (u_1^1, 1\cdot u_2) = \mathbf{u}$ ✓.`,
-            algebra: String.raw`V = \{(u_1, u_2) : u_1 > 0\} \text{ passes ALL 3 Buckets (10/10 Axioms) — valid real vector space.}`,
+            algebra: String.raw`V = \{(u_1, u_2) : u_1 > 0\} \text{ passes ALL 3 Buckets (10/10 Axioms): valid real vector space.}`,
             visualCue: 'Showing 2⊙u = (4, 3) and (-1)⊙u = (0.5, -1.5) with ALL 10 AXIOMS VERIFIED',
           },
         ],
@@ -199,20 +199,20 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
         title: 'Hunting Hidden Axiom Failures Across Three Deceptive Spaces',
         sourceRef: 'Anton §4.1 Example 7, Exercise 4.1 #2 & Exercise 4.1 #7',
         difficulty: 'Advanced',
-        problemStatement: String.raw`Determine whether each system on $\mathbb{R}^2$ (or $\mathbb{R}^3$) is a real vector space—and if not, pinpoint **the EXACT axioms that fail** with concrete numeric counterexamples:
-- **System 1 (Anton Ex. 7):** Standard addition, $k\odot(u_1, u_2) = (ku_1, 0)$.
-- **System 2 (Anton Ex. 4.1 #2):** $\mathbf{u}\oplus\mathbf{v} = (u_1 + v_1 + 1,\; u_2 + v_2 + 1)$, standard scaling $k\odot\mathbf{u} = (ku_1, ku_2)$.
-- **System 3 (Anton Ex. 4.1 #7):** Standard addition, $k\odot(x, y, z) = (k^2 x,\; k^2 y,\; k^2 z)$.`,
+        problemStatement: String.raw`Determine whether each system on $\mathbb{R}^2$ (or $\mathbb{R}^3$) is a real vector space, and if not, pinpoint **the EXACT axioms that fail** with concrete numeric counterexamples:
+- **System 1:** Standard addition, $k\odot(u_1, u_2) = (ku_1, 0)$.
+- **System 2:** $\mathbf{u}\oplus\mathbf{v} = (u_1 + v_1 + 1,\; u_2 + v_2 + 1)$, standard scaling $k\odot\mathbf{u} = (ku_1, ku_2)$.
+- **System 3:** Standard addition, $k\odot(x, y, z) = (k^2 x,\; k^2 y,\; k^2 z)$.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'System 1 (Anton Ex. 7): Passes A1–A9, Crashes ONLY on Axiom A10',
+            title: 'System 1: Passes A1–A9, Crashes ONLY on Axiom A10',
             narration: String.raw`With standard addition and $k\odot(u_1, u_2) = (ku_1, 0)$, Axioms A1–A6 pass immediately. Even A7, A8, and A9 pass because BOTH sides zero out the 2nd coordinate. Look at **Axiom A10** with $\mathbf{u} = (2, 4)$:`,
             algebra: String.raw`1\odot(2, 4) = (1\cdot 2,\; 0) = (2, 0) \neq (2, 4) \implies \textbf{Axiom A10 FAILS.}`,
           },
           {
             stepNumber: 2,
-            title: 'System 2 (Anton Ex. 4.1 #2): Zero Vector & Inverse Exist—So What Breaks?',
+            title: 'System 2: Zero Vector & Inverse Exist, So What Breaks?',
             narration: String.raw`Don't stop at A4 & A5. Solving $(u_1 + e_1 + 1, u_2 + e_2 + 1) = (u_1, u_2)$ gives **$\mathbf{0}_V = (-1, -1)$**, and solving $(u_1 + x_1 + 1, u_2 + x_2 + 1) = (-1, -1)$ gives **$-\mathbf{u} = (-u_1 - 2, -u_2 - 2)$**. Yet look what happens to **Axiom A7** and **Axiom A8** when we plug in $k = 2, m = 3, \mathbf{u} = (0, 0), \mathbf{v} = (0, 0)$:`,
             algebra: String.raw`\begin{aligned} \textbf{A7:}\; & 2\odot\bigl((0,0)\oplus(0,0)\bigr) = 2\odot(1,1) = (2,2), \quad \text{but}\; (2\odot(0,0))\oplus(2\odot(0,0)) = (0,0)\oplus(0,0) = (1,1) \neq (2,2) \\ \textbf{A8:}\; & (2+3)\odot(0,0) = (0,0), \quad \text{but}\; (2\odot(0,0))\oplus(3\odot(0,0)) = (0,0)\oplus(0,0) = (1,1) \neq (0,0) \end{aligned}`,
             qa: {
@@ -220,13 +220,13 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
               studentName: 'Hannah',
               studentInitials: 'HN',
               avatarColor: 'amber',
-              question: String.raw`Wait—why did you test $\mathbf{u} = (0, 0)$ in System 2? Is $(0, 0)$ allowed?`,
+              question: String.raw`Why did you test $\mathbf{u} = (0, 0)$ in System 2? Is $(0, 0)$ allowed?`,
               answer: String.raw`YES. In System 2, $V = \mathbb{R}^2$ (so $(0, 0) \in V$), and $(0, 0)$ is NOT even the zero vector of System 2. Plugging $(0, 0)$ makes the arithmetic instant and exposes A7 and A8 failing in 3 seconds.`,
             },
           },
           {
             stepNumber: 3,
-            title: 'System 3 (Anton Ex. 4.1 #7): Even A10 Passes—Yet ONLY Axiom A8 Fails',
+            title: 'System 3: Even A10 Passes, Yet ONLY Axiom A8 Fails',
             narration: String.raw`With $k\odot(x, y, z) = (k^2 x, k^2 y, k^2 z)$, check A7: $k^2(x_1+x_2) = k^2x_1 + k^2x_2$ ✓. Check A9: $k^2(m^2 x) = (km)^2 x$ ✓. Check A10: $1^2 x = x$ ✓. Now test **Axiom A8** with $k = 1, m = 1, \mathbf{u} = (1, 0, 0)$:`,
             algebra: String.raw`(1 + 1)\odot(1, 0, 0) = 2\odot(1, 0, 0) = (4, 0, 0) \neq (2, 0, 0) = (1, 0, 0) + (1, 0, 0) = 1\odot\mathbf{u} + 1\odot\mathbf{u} \implies \textbf{ONLY A8 FAILS.}`,
           },
@@ -234,9 +234,9 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
             stepNumber: 4,
             title: 'Systematic Counterexample Checklist',
             narration: String.raw`When a problem asks *"Which axiom fails?"*, run this quick checklist in order:
-1. Test **A10** ($1\odot\mathbf{u} = \mathbf{u}$) — catches zeroed or shifted scaling.
-2. Test **A1 & A6** (closure — especially $k = -1$ or $k = 0$).
-3. Test **A8** ($(1+1)\odot\mathbf{u} = 1\odot\mathbf{u} \oplus 1\odot\mathbf{u}$) and **A7** ($2\odot(\mathbf{u}\oplus\mathbf{v})$) — catches shifted addition and $k^2$ scaling.`,
+1. Test **A10** ($1\odot\mathbf{u} = \mathbf{u}$), which catches zeroed or shifted scaling.
+2. Test **A1 & A6** (closure, especially $k = -1$ or $k = 0$).
+3. Test **A8** ($(1+1)\odot\mathbf{u} = 1\odot\mathbf{u} \oplus 1\odot\mathbf{u}$) and **A7** ($2\odot(\mathbf{u}\oplus\mathbf{v})$), which catch shifted addition and $k^2$ scaling.`,
             algebra: String.raw`\text{Quick Failure Order: } \text{A10} \longrightarrow \text{A1 / A6 (closure)} \longrightarrow \text{A8 / A7 (distributivity)} \longrightarrow \text{A4 / A5}`,
           },
         ],
@@ -337,12 +337,12 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
       referencePdf: 'ch4-vector-spaces-subspaces.pdf (§4.2, pp. 191–195, 198–200)',
       title: 'Subspaces',
       bigIdea:
-        'A subset W inside a known vector space V inherits 8 of the 10 axioms automatically once nonempty and closed—you only need to verify the 3-Step Subspace Test: (1) 0 ∈ W, (2) u + v stays in W, and (3) k·u stays in W for every real k.',
+        'Identify flat subsets inside a vector space that stay closed under addition and scaling, using a fast 3-step test instead of checking all 10 axioms.',
       flowType: 'rules-first',
       visualizerId: 'subspace-sandbox',
       quickFormulas: [
         {
-          label: '3-Step Subspace Test (Thm 4.2.1)',
+          label: '3-Step Subspace Test',
           math: String.raw`1.\;\mathbf{0} \in W \qquad 2.\;\mathbf{u},\mathbf{v} \in W \implies \mathbf{u}+\mathbf{v} \in W \qquad 3.\;\mathbf{u} \in W, k \in \mathbb{R} \implies k\mathbf{u} \in W`,
           rule: String.raw`Test $k = -1$ and $k = 0$ immediately to catch half-spaces and shifted sets.`,
         },
@@ -352,7 +352,7 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
           rule: String.raw`In $\mathbb{R}^3$, ONLY $\{\mathbf{0}\}$, lines through $\mathbf{0}$, planes through $\mathbf{0}$, and $\mathbb{R}^3$ are subspaces.`,
         },
         {
-          label: 'Intersection vs. Union (Thm 4.2.2)',
+          label: 'Intersection vs. Union',
           math: String.raw`W_1 \cap W_2 \text{ is ALWAYS a subspace;} \qquad W_1 \cup W_2 \text{ generally FAILS addition.}`,
           rule: String.raw`Example: $x$-axis $\cup$ $y$-axis contains $(1,0)$ and $(0,1)$, yet $(1,1)$ is in neither.`,
         },
@@ -368,53 +368,55 @@ is a real vector space—and explicitly find its custom zero vector $\mathbf{0}_
         String.raw`Explain why we only need to check 3 closure conditions for a subspace instead of all 10 vector space axioms.`,
       ],
       stage1Hook: {
-        question: String.raw`If you carve out a subset $W$ inside $\mathbb{R}^3$—like a plane, a half-space, or a pair of quadrants—why do 8 of the 10 axioms come FREE, and what visually separates a true **subspace** from an impostor?`,
-        narrative: String.raw`In Section 4.1, testing a brand-new vector space meant checking all 10 axioms from scratch. Yet if $W$ is a **subset** sitting *inside* a known vector space $V$ (such as $\mathbb{R}^3$, $M_{nn}$, or $P_n$) using the **same** $+$ and scalar multiplication, you almost never have to re-check Axioms 2, 3, 7, 8, 9, or 10—they already hold everywhere in $V$.
+        question: String.raw`When you carve out a subset inside $\mathbb{R}^3$, why do 8 of the 10 vector-space rules come free, and what separates a true subspace from an impostor?`,
+        narrative: String.raw`Compare two lines in $\mathbb{R}^2$: the line $y = x$ through the origin, and the shifted line $y = x + 1$. On $y = x + 1$, adding two points like $(0, 1) + (1, 2) = (1, 3)$ jumps right off the line because $3 \neq 1 + 1$.
 
-The ONLY way a subset $W$ can fail to be a vector space in its own right is by **leaking out of $W$** when you add two vectors, scale by $k \in \mathbb{R}$, or miss the zero vector $\mathbf{0}$ completely.
+When a subset $W$ sits inside a known vector space $V$ using the same $+$ and scalar multiplication, algebraic laws like $\mathbf{u} + \mathbf{v} = \mathbf{v} + \mathbf{u}$ already hold everywhere in $V$. The only way $W$ can fail is by missing $\mathbf{0}$ or leaking outside $W$ when you add or scale.
 
-In the 3D diagram on the right, the **emerald plane** passes straight through $\mathbf{0}$, so adding $\mathbf{u} + \mathbf{v}$ or flipping by negative $k$ keeps every arrow trapped cleanly inside the plane (a valid subspace). Shift that exact same plane slightly off the origin (**rose plane**) and $\mathbf{0}$ is outside—so adding or scaling bursts right off the sheet. Stage 2 proves the **3-Step Subspace Test** cleanly before we test any examples.`,
+In the 3D scene on the right, the plane through $\mathbf{0}$ traps every sum and scaled arrow inside itself, while the shifted plane misses $\mathbf{0}$ and breaks closure.`,
         visualCaption:
-          'The emerald plane contains the origin 0 (a subspace); the parallel rose plane misses 0, so u + v and k·u leave it (not a subspace).',
+          'A plane through the origin keeps every sum and scaled vector inside it; a shifted plane misses 0 and breaks closure.',
         takeaway:
-          'Inside R³, the only possible subspaces are {0}, lines through 0, planes through 0, and all of R³—every shifted shape, curve, or inequality fence fails closure.',
+          'Inside R³, the only subspaces are {0}, lines through 0, planes through 0, and all of R³. Every shifted shape or inequality fence fails closure.',
       },
       stage2Theory: {
         sourcePdf: 'ch4-vector-spaces-subspaces.pdf (§4.2, pp. 191–195, 198–200)',
         items: [
           {
             badge: 'Definition 1 & Theorem 4.2.1 (§4.2, pp. 191–192)',
-            title: 'Subspace & Why 8 of the 10 Axioms Come Free (The 3-Step Subspace Test)',
-            formalStatement: String.raw`A subset $W$ of a known vector space $V$ is a **subspace** of $V$ if $W$ is itself a vector space under the **same** addition and scalar multiplication defined on $V$.
+            title: 'The 3-Step Subspace Test (Why 8 Axioms Come Free)',
+            formalStatement: String.raw`A subset $W$ of a known vector space $V$ is a **subspace** of $V$ if $W$ is itself a vector space under the same addition and scalar multiplication as $V$. Six algebraic laws (commutativity, associativity, distributivity, and $1\mathbf{u}=\mathbf{u}$) are inherited automatically from $V$, and scaling by $k = 0$ and $k = -1$ produces $\mathbf{0}$ and $-\mathbf{u}$.
 
-Why do **8 of the 10 axioms** require zero separate proof once $W$ passes closure?
-- **6 Algebraic Laws Automatic (Axioms 2, 3, 7, 8, 9, 10):** Commutativity, associativity, distributivity, and $1\mathbf{u}=\mathbf{u}$ ALREADY hold for every vector in the surrounding room $V$, so they are automatically inherited by every subset $W \subseteq V$.
-- **2 Existence Laws Free from Scaling (Axioms 4 & 5):** Once $W$ is nonempty ($\mathbf{0} \in W$) and closed under scalar multiplication (**Axiom 6**), setting $k = 0$ puts $0\mathbf{u} = \mathbf{0} \in W$ (**Axiom 4**) and setting $k = -1$ puts $(-1)\mathbf{u} = -\mathbf{u} \in W$ (**Axiom 5**).
-
-**Theorem 4.2.1 (3-Step Subspace Test):** Therefore, $W \subseteq V$ is a subspace if and only if all 3 conditions hold:`,
-            math: String.raw`W \text{ is a subspace of } V \iff \begin{cases} 1.\; \mathbf{0} \in W & (\text{nonempty / contains zero vector}) \\ 2.\; \mathbf{u}, \mathbf{v} \in W \implies \mathbf{u} + \mathbf{v} \in W & (\text{Axiom 1: closed under } +) \\ 3.\; \mathbf{u} \in W,\; k \in \mathbb{R} \implies k\mathbf{u} \in W & (\text{Axiom 6: closed under scaling}) \end{cases}`,
-            visualTranslation: String.raw`Step 1 ($\mathbf{0} \in W$) simultaneously proves $W$ is nonempty AND instantly kills every shifted plane or curve that misses the origin. Steps 2 and 3 guarantee vector addition and stretching/flipping stay trapped inside $W$ forever.`,
+Therefore, $W$ is a subspace of $V$ **if and only if** it passes three checks:`,
+            math: String.raw`1.\;\mathbf{0} \in W \qquad 2.\;\mathbf{u},\mathbf{v} \in W \implies \mathbf{u}+\mathbf{v} \in W \qquad 3.\;\mathbf{u} \in W,\; k \in \mathbb{R} \implies k\mathbf{u} \in W`,
+            visualTranslation: String.raw`Step 1 ($\mathbf{0} \in W$) guarantees $W$ is nonempty and immediately rules out shifted lines or planes like $y = x + 1$, where $(0, 0) \notin W$ and $(0, 1) + (1, 2) = (1, 3)$ leaves the line.`,
           },
           {
-            badge: 'Table 1 (§4.2, p. 193) & Theorems 4.2.2, 4.2.4, 4.2.5',
-            title: 'Complete Geometric Classification & Key Subspace Families',
-            formalStatement: String.raw`**Complete List of ALL Subspaces (Table 1, p. 193):**
-- **In $\mathbb{R}^2$:** $\{\mathbf{0}\}$, lines through the origin, and $\mathbb{R}^2$.
-- **In $\mathbb{R}^3$:** $\{\mathbf{0}\}$, lines through the origin, planes through the origin, and $\mathbb{R}^3$.
-
-**Key Subspace Theorems in §4.2:**
-- **Theorem 4.2.2 (p. 195):** The **intersection** $W_1 \cap W_2 \cap \cdots \cap W_r$ of any collection of subspaces of $V$ is ALWAYS a subspace of $V$ *(whereas the union $W_1 \cup W_2$ is almost NEVER a subspace)*.
-- **Theorems 4.2.4–4.2.5 (pp. 198–200):** The solution set of any **homogeneous** linear system $A\mathbf{x} = \mathbf{0}$ (the nullspace of $A$, i.e., all solutions to $A\mathbf{x} = \mathbf{0}$) is ALWAYS a subspace of $\mathbb{R}^n$.`,
-            math: String.raw`\{\mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \mathbf{0}\} \text{ is ALWAYS a subspace;} \qquad \{\mathbf{x} : A\mathbf{x} = \mathbf{b}\}\; (\mathbf{b} \neq \mathbf{0}) \text{ is NEVER a subspace.}`,
-            visualTranslation: String.raw`Every homogeneous equation like $a - 2c = 0$ or $\mathbf{y}\cdot\mathbf{x} = 0$ is literally $A\mathbf{x} = \mathbf{0}$—so it passes through the origin and stays closed forever. Meanwhile, any nonzero RHS constant ($a - 2c = 1$) shifts off the origin and immediately fails.`,
+            badge: 'Table 1 (§4.2, p. 193)',
+            title: 'Geometric Subspaces in ℝ² and ℝ³',
+            formalStatement: String.raw`In low dimensions, every subspace is a flat object anchored at the origin:`,
+            bullets: [
+              String.raw`**In $\mathbb{R}^2$:** $\{\mathbf{0}\}$, lines through the origin, and all of $\mathbb{R}^2$.`,
+              String.raw`**In $\mathbb{R}^3$:** $\{\mathbf{0}\}$, lines through the origin, planes through the origin, and all of $\mathbb{R}^3$.`,
+            ],
+            visualTranslation: String.raw`Inequality fences break closure: the half-space $c \ge 0$ fails scaling when $k = -1$ flips $(0, 0, 1)$ to $(0, 0, -1)$, while the region $ab \ge 0$ passes scaling yet fails addition because $(2, 1, 0) + (-1, -2, 0) = (1, -1, 0)$ has $ab = -1 < 0$.`,
+          },
+          {
+            badge: 'Theorems 4.2.2, 4.2.4 & 4.2.5 (§4.2, pp. 195–200)',
+            title: 'Homogeneous Systems & Intersections vs. Unions',
+            formalStatement: String.raw`The solution set of any **homogeneous** system $A\mathbf{x} = \mathbf{0}$ is always a subspace of $\mathbb{R}^n$, and the **intersection** $W_1 \cap W_2$ of any two subspaces is always a subspace of $V$.`,
+            math: String.raw`\{\mathbf{x} \in \mathbb{R}^n : A\mathbf{x} = \mathbf{0}\} \text{ is a subspace;} \qquad \{\mathbf{x} : A\mathbf{x} = \mathbf{b}\}\;(\mathbf{b}\neq\mathbf{0}) \text{ is NOT.}`,
+            visualTranslation: String.raw`A nonhomogeneous system $A\mathbf{x} = \mathbf{b}$ ($\mathbf{b} \neq \mathbf{0}$) misses $\mathbf{0}$ since $A\mathbf{0} = \mathbf{0} \neq \mathbf{b}$. Meanwhile, the union $x\text{-axis} \cup y\text{-axis}$ fails addition because $(1, 0) + (0, 1) = (1, 1)$ lies on neither axis.`,
           },
           {
             badge: 'Examples 5–10 (§4.2, pp. 193–194)',
-            title: 'Matrix & Function Subspaces vs. Classic Non-Subspaces',
-            formalStatement: String.raw`- **Subspaces of $M_{nn}$:** Symmetric ($A^T=A$), skew-symmetric ($A^T=-A$), diagonal, upper/lower triangular, trace-zero ($\operatorname{tr}(A)=0$), and matrices commuting with fixed $B$ ($AB=BA$).
-- **NOT subspaces of $M_{nn}$:** Invertible matrices ($\det(A)\neq 0$ fails BOTH closure rules) and singular matrices ($\det(A)=0$ passes scaling yet FAILS addition).
-- **Function Hierarchy (Fig. 4.2.5):** $P_n \subset P_\infty \subset C^\infty \subset C^m \subset C^1 \subset C(-\infty,\infty) \subset F(-\infty,\infty)$. *(Exact-degree-$n$ polynomials are NOT a subspace because leading terms can cancel when added)*`,
-            visualTranslation: String.raw`Whenever a condition is **linear and equals $0$** (like $p(1)=0$, $\operatorname{tr}(A)=0$, $A^T = A$), it forms a subspace. Whenever a condition uses **$\det$, $\neq 0$, exact degree, or $\ge 0$**, be on high alert—it almost always breaks closure.`,
+            title: 'Matrix & Polynomial Subspaces vs. Classic Failures',
+            formalStatement: String.raw`Linear zero-conditions define valid subspaces inside $M_{nn}$ and function spaces:`,
+            bullets: [
+              String.raw`**Subspaces of $M_{nn}$:** Symmetric ($A^T = A$), skew-symmetric ($A^T = -A$), diagonal, upper or lower triangular, and trace-zero ($\operatorname{tr}(A) = 0$) matrices.`,
+              String.raw`**Function hierarchy:** Polynomials $P_n$ sit inside continuous functions $C(-\infty, \infty)$, which sit inside all real functions $F(-\infty, \infty)$.`,
+            ],
+            visualTranslation: String.raw`Watch out for determinant and exact-degree conditions: singular $2\times 2$ matrices ($\det(A) = 0$) fail addition because $\operatorname{diag}(1,0) + \operatorname{diag}(0,1) = I_2$ is invertible, and exact-degree-$2$ polynomials fail addition because $x^2 + (-x^2 + 1) = 1$ drops to degree $0$.`,
           },
         ],
         examRadar: [
@@ -440,7 +442,7 @@ Why do **8 of the 10 axioms** require zero separate proof once $W$ passes closur
         title: 'Applying the 3-Step Subspace Test: Plane Through 0 vs. Shifted Plane in R³',
         sourceRef: 'Anton §4.2 Examples 1 & 3',
         difficulty: 'Foundational',
-        problemStatement: String.raw`Use **Theorem 4.2.1 (the 3-Step Subspace Test)** from Stage 2 to prove that $W = \{(a, b, c) \in \mathbb{R}^3 : a - 2c = 0\}$ is a subspace of $\mathbb{R}^3$, and contrast it step-by-step against the shifted plane $W_{\text{shift}} = \{(a, b, c) \in \mathbb{R}^3 : a - 2c = 1\}$.`,
+        problemStatement: String.raw`Use **the 3-Step Subspace Test** from Stage 2 to prove that $W = \{(a, b, c) \in \mathbb{R}^3 : a - 2c = 0\}$ is a subspace of $\mathbb{R}^3$, and contrast it step-by-step against the shifted plane $W_{\text{shift}} = \{(a, b, c) \in \mathbb{R}^3 : a - 2c = 1\}$.`,
         steps: [
           {
             stepNumber: 1,
@@ -461,7 +463,7 @@ Why do **8 of the 10 axioms** require zero separate proof once $W$ passes closur
               studentInitials: 'LM',
               avatarColor: 'rose',
               question: String.raw`Why must we always check $\mathbf{0} \in W$ (that $W$ is nonempty) before testing addition and scalar multiplication?`,
-              answer: String.raw`Because the empty set $\emptyset$ has no elements to break Steps 2 or 3—yet $\emptyset$ has no zero vector so it is NEVER a subspace. Checking $\mathbf{0} \in W$ proves nonemptiness AND kills shifted sets in 1 second.`,
+              answer: String.raw`Because the empty set $\emptyset$ has no elements to break Steps 2 or 3, yet $\emptyset$ has no zero vector so it is NEVER a subspace. Checking $\mathbf{0} \in W$ proves nonemptiness AND kills shifted sets in 1 second.`,
             },
           },
           {
@@ -485,7 +487,7 @@ Why do **8 of the 10 axioms** require zero separate proof once $W$ passes closur
 1. $\mathbf{0} = (0,0,0)$ gives $0 - 0 = 0 \neq 1 \implies \mathbf{0} \notin W_{\text{shift}}$ (**FAIL**).
 2. Addition: $(1,1,0) + (3,-1,1) = (4,0,1)$ has $4 - 2(1) = 2 \neq 1$ (**FAIL**).
 3. Scaling: $(-1)(1,1,0) = (-1,-1,0)$ has $-1 - 0 = -1 \neq 1$ (**FAIL**).`,
-            algebra: String.raw`W_{\text{shift}} = \{(a, b, c) : a - 2c = 1\} \text{ fails ALL 3 closure conditions — NOT a subspace.}`,
+            algebra: String.raw`W_{\text{shift}} = \{(a, b, c) : a - 2c = 1\} \text{ fails ALL 3 closure conditions: NOT a subspace.}`,
             visualCue: 'Switching 3D scene to shifted rose plane a - 2c = 1: origin misses and u+v, -u burst straight off the sheet',
             qa: {
               id: 'qa-27-s5',
@@ -537,7 +539,7 @@ Why do **8 of the 10 axioms** require zero separate proof once $W$ passes closur
           },
           {
             stepNumber: 4,
-            title: 'W₄ = {x : y · x = 0} & Matrix Determinant Sets in M₂₂ (Anton Ex. 4.2 #2b & Ex. 6)',
+            title: 'W₄ = {x : y · x = 0} & Matrix Determinant Sets in M₂₂',
             narration: String.raw`- **$W_4 = \{\mathbf{x} : \mathbf{y}\cdot\mathbf{x} = 0\}$:** $\mathbf{y}\cdot\mathbf{0} = 0$, $\mathbf{y}\cdot(\mathbf{u}+\mathbf{v}) = 0+0 = 0$, $\mathbf{y}\cdot(k\mathbf{u}) = k(0) = 0 \implies$ **VALID SUBSPACE.**
 - **Singular matrices $S = \{\det(A) = 0\}$ in $M_{22}$:** Passes scaling ($\det(kA) = k^2\det(A) = 0$), yet **FAILS addition**.
 - **Invertible matrices $G = \{\det(A) \neq 0\}$ in $M_{22}$:** Fails BOTH ($0\cdot I_2 = 0$, and $I_2 + (-I_2) = 0$).`,

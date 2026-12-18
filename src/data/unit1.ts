@@ -18,7 +18,7 @@ export const UNIT_1: UnitData = {
       referencePdf: 'ch5-eigenvalues-markov.pdf (§5.1, pp. 291–302)',
       title: 'Eigenvalues & Eigenvectors',
       bigIdea:
-        'When a square matrix A transforms space, almost every vector changes direction, except for special invariant axes (eigenvectors) that stay on their own line through the origin, purely scaled by λ.',
+        'Find the special directions a square matrix stretches without rotating, measure their scaling factors, and describe every vector on those invariant lines.',
       flowType: 'rules-first',
       visualizerId: 'eigen',
       quickFormulas: [
@@ -50,46 +50,55 @@ export const UNIT_1: UnitData = {
       ],
       stage1Hook: {
         question:
-          'When a linear transformation $A$ stretches, shears, and rotates every vector in space, which special arrows refuse to change direction?',
-        narrative: String.raw`Consider a $2\times 2$ linear transformation $A$ acting on the plane. Almost every vector $\mathbf{x}$ rotates off its original line through the origin when mapped to $A\mathbf{x}$.
+          'When a square matrix stretches, shears, and rotates arrows in the plane, which special directions stay on their own line?',
+        narrative: String.raw`Consider the $2\times 2$ matrix
 
-Along certain special directions, however, the output $A\mathbf{x}$ remains collinear with $\mathbf{x}$. For $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$, every vector on the line $y = x$ is simply tripled ($A\mathbf{x} = 3\mathbf{x}$), while every vector on $y = -x$ is left unchanged ($A\mathbf{x} = 1\mathbf{x}$).
+$$A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}.$$
 
-When a **nonzero** vector $\mathbf{x} \neq \mathbf{0}$ satisfies $A\mathbf{x} = \lambda\mathbf{x}$ for some scalar $\lambda$, we call $\mathbf{x}$ an **eigenvector** of $A$ and $\lambda$ its **eigenvalue** (the scaling factor along that invariant line). Identifying those invariant axes simplifies high powers $A^k$, long-term population models, and systems of differential equations.`,
+Most vectors rotate off their starting line when multiplied by $A$. For example, $(1, 0)^T$ maps to $(2, 1)^T$, which points in a new direction.
+
+Along two special lines, however, the output stays on the exact same line through the origin. Multiplying $(1, 1)^T$ gives $(3, 3)^T = 3(1, 1)^T$, and multiplying $(-1, 1)^T$ gives $(-1, 1)^T = 1(-1, 1)^T$.
+
+Any **nonzero** vector $\mathbf{x}$ that satisfies $A\mathbf{x} = \lambda\mathbf{x}$ is an **eigenvector** of $A$, and the scaling factor $\lambda$ is its **eigenvalue**.`,
         visualCaption:
-          'Vector x and its image Ax align along the dashed eigenspaces of A whenever x lies on an invariant direction.',
+          'For A = [2, 1; 1, 2], generic (1, 0) swings off its line to (2, 1), while (1, 1) stays on y = x and triples to (3, 3).',
         takeaway:
-          'An eigenvector is a nonzero direction (x ≠ 0) that A keeps on its own line; its eigenvalue λ in Ax = λx is the scaling factor along that line.',
+          String.raw`An eigenvector is a nonzero direction ($\mathbf{x} \neq \mathbf{0}$) that $A$ keeps on its own line; its eigenvalue $\lambda$ in $A\mathbf{x} = \lambda\mathbf{x}$ is the scaling factor along that line.`,
       },
       stage2Theory: {
         sourcePdf: 'ch5-eigenvalues-markov.pdf (§5.1, pp. 291–302)',
         items: [
           {
-            badge: 'Definition 1 (§5.1, p. 291)',
-            title: 'Eigenvalue and Eigenvector',
-            formalStatement: String.raw`If $A$ is an $n \times n$ matrix, then a **nonzero** vector $\mathbf{x}$ in $\mathbb{R}^n$ is called an **eigenvector** of $A$ if $A\mathbf{x}$ is a scalar multiple of $\mathbf{x}$; that is, $A\mathbf{x} = \lambda\mathbf{x}$ for some scalar $\lambda$. The scalar $\lambda$ is called an **eigenvalue** of $A$, and $\mathbf{x}$ is an eigenvector corresponding to $\lambda$.`,
+            badge: '6.1 Definition & Equation',
+            title: 'Eigenvalues and Eigenvectors',
+            formalStatement: String.raw`For an $n\times n$ matrix $A$, a **nonzero** vector $\mathbf{x}$ in $\mathbb{R}^n$ is an **eigenvector** of $A$ if $A\mathbf{x}$ is a scalar multiple of $\mathbf{x}$: $A\mathbf{x} = \lambda\mathbf{x}$. The scalar $\lambda$ is the **eigenvalue** paired with $\mathbf{x}$.`,
             math: String.raw`A\mathbf{x} = \lambda\mathbf{x} \iff (\lambda I - A)\mathbf{x} = \mathbf{0}, \qquad \mathbf{x} \neq \mathbf{0}`,
-            visualTranslation: String.raw`Geometrically: multiplying $\mathbf{x}$ by $A$ keeps it on its line through the origin. Specifically, $\lambda > 1$ stretches, $0 < \lambda < 1$ compresses, $-1 < \lambda < 0$ compresses and flips $180^\circ$, $\lambda < -1$ stretches and flips $180^\circ$, and $\lambda = 0$ maps the entire line onto $\mathbf{0}$.`,
+            visualTranslation: String.raw`Why $\mathbf{x} \neq \mathbf{0}$ is required: for the zero vector, $A\mathbf{0} = \lambda\mathbf{0}$ holds trivially for every number $\lambda$, which would tell us nothing about the geometry of $A$. Excluding $\mathbf{0}$ isolates genuine invariant directions.`,
           },
           {
-            badge: 'Theorems 5.1.1 & 5.1.3 (§5.1, pp. 292–295)',
-            title: 'Characteristic Polynomial & Eigenspaces',
-            formalStatement: String.raw`$\lambda$ is an eigenvalue of $A$ if and only if $\lambda$ satisfies the **characteristic equation** $\det(\lambda I - A) = 0$. Expanding $\det(\lambda I - A)$ produces a monic degree-$n$ **characteristic polynomial** $p(\lambda) = \lambda^n + c_1\lambda^{n-1} + \cdots + c_n$, so an $n \times n$ matrix has at most $n$ distinct eigenvalues.
-
-For each eigenvalue $\lambda$, the solution space of $(\lambda I - A)\mathbf{x} = \mathbf{0}$ is called the **eigenspace** $E_\lambda$ corresponding to $\lambda$ (equivalently, the nullspace of $\lambda I - A$).`,
-            math: String.raw`p(\lambda) = \det(\lambda I - A) = 0, \qquad E_\lambda = \{\mathbf{x} \in \mathbb{R}^n : (\lambda I - A)\mathbf{x} = \mathbf{0}\}`,
+            badge: '6.1 Characteristic Equation',
+            title: 'Characteristic Polynomial & Real Eigenvalues',
+            formalStatement: String.raw`A scalar $\lambda$ is an eigenvalue of $A$ if and only if $(\lambda I - A)\mathbf{x} = \mathbf{0}$ has a nonzero solution, which happens precisely when $\det(\lambda I - A) = 0$. Expanding $\det(\lambda I - A)$ gives the degree-$n$ **characteristic polynomial** $p(\lambda)$.`,
+            math: String.raw`p(\lambda) = \det(\lambda I - A) = 0, \qquad \sum_{i=1}^n \lambda_i = \operatorname{tr}(A), \qquad \prod_{i=1}^n \lambda_i = \det(A)`,
             bullets: [
-              String.raw`**Triangular Shortcut (Theorem 5.1.2):** If $A$ is upper triangular, lower triangular, or diagonal, its eigenvalues lie directly on its main diagonal.`,
-              String.raw`**Fast Arithmetic Checks:** For every $n\times n$ matrix, $\sum \lambda_i = \operatorname{tr}(A)$ and $\prod \lambda_i = \det(A) = (-1)^n p(0)$.`,
+              String.raw`**Triangular shortcut:** If $A$ is upper triangular, lower triangular, or diagonal, its eigenvalues sit directly on the main diagonal.`,
+              String.raw`**Trace and determinant checks:** For any $2\times 2$ matrix, $p(\lambda) = \lambda^2 - \operatorname{tr}(A)\lambda + \det(A) = 0$.`,
             ],
-            visualTranslation: String.raw`Requiring $\mathbf{x} \neq \mathbf{0}$ forces $(\lambda I - A)$ to squash at least one line to zero—meaning its volume-scaling factor $\det(\lambda I - A)$ must vanish. Once $\lambda$ is found, $E_\lambda$ is the entire line, plane, or hyperplane through the origin consisting of every vector scaled by $\lambda$ (plus $\mathbf{0}$ so $E_\lambda$ is a valid subspace).`,
+            visualTranslation: String.raw`Failure case: a $90^\circ$ rotation matrix has rows $(0, -1)$ and $(1, 0)$, giving $p(\lambda) = \lambda^2 + 1 = 0$. Because no real number squares to $-1$, a quarter-turn has zero real eigenvectors in $\mathbb{R}^2$.`,
           },
           {
-            badge: 'Theorems 5.1.4 & 5.1.5 (§5.1, pp. 298–299)',
-            title: 'Zero Eigenvalue & Invertibility Connection',
-            formalStatement: String.raw`A square matrix $A$ is **invertible if and only if $\lambda = 0$ is NOT an eigenvalue of $A$**. This joins the Equivalence Theorem: $\det(A) \neq 0 \iff A\mathbf{x} = \mathbf{0}$ has only the trivial solution $\iff \lambda = 0$ is not an eigenvalue of $A$.`,
+            badge: '6.1 Eigenspaces & Row-Reduction Trap',
+            title: 'Eigenspaces & Why Row Operations Must Wait',
+            formalStatement: String.raw`Once you find an eigenvalue $\lambda$, plug that fixed number into $(\lambda I - A)\mathbf{x} = \mathbf{0}$ and solve for its null space. This solution space is the **eigenspace** $E_\lambda$, which contains every eigenvector for $\lambda$ together with $\mathbf{0}$.`,
+            math: String.raw`E_\lambda = \ker(\lambda I - A) = \{\mathbf{x} \in \mathbb{R}^n : (\lambda I - A)\mathbf{x} = \mathbf{0}\}`,
+            visualTranslation: String.raw`Failure case: never row-reduce $A$ before finding eigenvalues. Scaling rows of $A = 2I_2$ gives $\operatorname{RREF}(A) = I_2$, which changes the eigenvalue from $\lambda = 2$ to $\lambda = 1$. Only row-reduce $(\lambda I - A)$ after substituting a fixed $\lambda$.`,
+          },
+          {
+            badge: '6.1 Invertibility Connection',
+            title: 'Zero Eigenvalues and Invertibility',
+            formalStatement: String.raw`A square matrix $A$ is invertible if and only if $\lambda = 0$ is **not** an eigenvalue of $A$. Having $\lambda = 0$ means some nonzero vector satisfies $A\mathbf{x} = 0\mathbf{x} = \mathbf{0}$, so $A$ collapses that entire line to zero.`,
             math: String.raw`p(0) = \det(-A) = (-1)^n \det(A) \implies \bigl(0 \text{ is an eigenvalue} \iff \det(A) = 0\bigr)`,
-            visualTranslation: String.raw`An invertible matrix never collapses any nonzero direction down to $\mathbf{0}$. Having $\lambda = 0$ means some entire nonzero line gets annihilated ($A\mathbf{x} = 0\mathbf{x} = \mathbf{0}$), making $A$ non-invertible.`,
+            visualTranslation: String.raw`Failure case: the projection matrix with rows $(1, 0)$ and $(0, 0)$ maps $(0, 1)^T$ to $(0, 0)^T = 0(0, 1)^T$. That $\lambda = 0$ direction cannot be recovered, so the matrix is not invertible.`,
           },
         ],
         examRadar: [
@@ -122,14 +131,14 @@ and describe geometrically how $A$ acts on $\mathbb{R}^2$.`,
           {
             stepNumber: 1,
             title: 'Rewrite Ax = λx as a Homogeneous System (λI - A)x = 0',
-            narration: String.raw`First test a generic vector like $\mathbf{v} = \begin{bmatrix} 2 \\ 0 \end{bmatrix}$: $A\mathbf{v} = \begin{bmatrix} -2 \\ 4 \end{bmatrix}$ moves completely off the $x$-axis. To find the rare nonzero vectors $\mathbf{x} \neq \mathbf{0}$ satisfying $A\mathbf{x} = \lambda\mathbf{x}$, move both terms to one side and insert the identity matrix $I$ so $\lambda$ and $A$ have the same size before factoring out $\mathbf{x}$:`,
+            narration: String.raw`First test a generic vector like $\mathbf{v} = (2, 0)^T$: $A\mathbf{v} = (-2, 4)^T$ moves completely off the $x$-axis. To find the rare nonzero vectors $\mathbf{x} \neq \mathbf{0}$ satisfying $A\mathbf{x} = \lambda\mathbf{x}$, move both terms to one side and insert the identity matrix $I$ so $\lambda$ and $A$ have the same size before factoring out $\mathbf{x}$:`,
             algebra: String.raw`A\mathbf{x} = \lambda\mathbf{x} \iff \lambda I\mathbf{x} - A\mathbf{x} = \mathbf{0} \iff (\lambda I - A)\mathbf{x} = \mathbf{0}, \qquad \lambda I - A = \begin{bmatrix} \lambda + 1 & -3 \\ -2 & \lambda \end{bmatrix}`,
             visualCue: 'Plotting generic vector v = (2, 0) and its image Av = (-2, 4) swinging completely off its line.',
           },
           {
             stepNumber: 2,
             title: 'Force Nonzero Solutions via det(λI - A) = 0',
-            narration: String.raw`From basic matrix algebra, a square homogeneous system $M\mathbf{x} = \mathbf{0}$ has a **nonzero** solution $\mathbf{x} \neq \mathbf{0}$ if and only if $M$ is not invertible—that is, $\det(M) = 0$. Setting $\det(\lambda I - A) = 0$ reveals the scaling factors $\lambda$:`,
+            narration: String.raw`From basic matrix algebra, a square homogeneous system $M\mathbf{x} = \mathbf{0}$ has a **nonzero** solution $\mathbf{x} \neq \mathbf{0}$ if and only if $M$ is not invertible, that is, $\det(M) = 0$. Setting $\det(\lambda I - A) = 0$ reveals the scaling factors $\lambda$:`,
             algebra: String.raw`\det(\lambda I - A) = \begin{vmatrix} \lambda + 1 & -3 \\ -2 & \lambda \end{vmatrix} = \lambda(\lambda + 1) - (-3)(-2) = \lambda^2 + \lambda - 6 = (\lambda - 2)(\lambda + 3) = 0 \implies \lambda_1 = 2,\;\; \lambda_2 = -3`,
             visualCue: 'Roots λ₁ = 2 and λ₂ = -3 reveal that A has exactly two invariant eigenlines through the origin.',
             qa: {
@@ -159,7 +168,7 @@ and describe geometrically how $A$ acts on $\mathbb{R}^2$.`,
               studentName: 'Liam',
               studentInitials: 'LM',
               avatarColor: 'emerald',
-              question: String.raw`Here we wrote the basis vector as $\begin{bmatrix} -3/2 \\ 1 \end{bmatrix}$, but can I clear the fraction and write $\begin{bmatrix} -3 \\ 2 \end{bmatrix}$ instead?`,
+              question: String.raw`Here we wrote the basis vector as $(-3/2, 1)^T$, but can I clear the fraction and write $(-3, 2)^T$ instead?`,
               answer: String.raw`Yes. Any nonzero scalar multiple of an eigenvector lies on the exact same eigenline and is an equally valid eigenvector and basis vector. On multiple-choice questions, always check whether an option is a nonzero multiple of the vector you found.`,
             },
           },
@@ -171,7 +180,7 @@ $$A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \end{bmatrix} =
             visualCue: 'Both eigenlines L₁ (λ=2) and L₂ (λ=-3) shown together against a non-eigenvector v.',
           },
         ],
-        finalSummary: String.raw`Whenever you solve $(\lambda I - A)\mathbf{x} = \mathbf{0}$, verify your eigenvectors by multiplying $A\mathbf{x}$ directly—it takes only a few seconds and catches sign mistakes.`,
+        finalSummary: String.raw`Whenever you solve $(\lambda I - A)\mathbf{x} = \mathbf{0}$, verify your eigenvectors by multiplying $A\mathbf{x}$ directly; it takes only a few seconds and catches sign mistakes.`,
       },
       stage4Walkthrough2: {
         title: '2D Eigenspace Basis for a Repeated Eigenvalue & Hidden-Row Problem',
@@ -179,7 +188,7 @@ $$A\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \end{bmatrix} =
         difficulty: 'Advanced',
         problemStatement: String.raw`**Part A:** Find a basis for the eigenspace corresponding to $\lambda = 3$ for the $3\times 3$ matrix
 $$A = \begin{bmatrix} -3 & 12 & -6 \\ -2 & 7 & -2 \\ 0 & 0 & 3 \end{bmatrix}.$$
-**Part B:** Given a partially hidden $3\times 3$ matrix $B = \begin{bmatrix} * & * & * \\ -2 & 1 & 4 \\ * & * & * \end{bmatrix}$ and eigenvector $\mathbf{v} = \begin{bmatrix} -1 \\ -2 \\ 1 \end{bmatrix}$, find its corresponding eigenvalue $\lambda$ without knowing rows 1 and 3.`,
+**Part B:** Given a partially hidden $3\times 3$ matrix $B$ with second row $[-2, 1, 4]$ and eigenvector $\mathbf{v} = (-1, -2, 1)^T$, find its corresponding eigenvalue $\lambda$ without knowing rows 1 and 3.`,
         steps: [
           {
             stepNumber: 1,
@@ -198,7 +207,7 @@ $$A = \begin{bmatrix} -3 & 12 & -6 \\ -2 & 7 & -2 \\ 0 & 0 & 3 \end{bmatrix}.$$
               studentInitials: 'PR',
               avatarColor: 'amber',
               question: String.raw`Two whole rows zeroed out. Does that mean an error occurred, or is the eigenspace a 2D plane in $\mathbb{R}^3$?`,
-              answer: String.raw`There is no error—that is the signature of a **repeated eigenvalue with geometric multiplicity 2**. One pivot ($x_1$) plus two free variables ($x_2 = s$, $x_3 = t$) means $E_3$ is the 2D plane $x_1 - 2x_2 + x_3 = 0$ passing through the origin.`,
+              answer: String.raw`There is no error: that is the signature of a **repeated eigenvalue with geometric multiplicity 2**. One pivot ($x_1$) plus two free variables ($x_2 = s$, $x_3 = t$) means $E_3$ is the 2D plane $x_1 - 2x_2 + x_3 = 0$ passing through the origin.`,
             },
           },
           {
@@ -211,14 +220,14 @@ $$A = \begin{bmatrix} -3 & 12 & -6 \\ -2 & 7 & -2 \\ 0 & 0 & 3 \end{bmatrix}.$$
               studentName: 'Noah',
               studentInitials: 'NH',
               avatarColor: 'violet',
-              question: String.raw`Why is listing $\begin{bmatrix} 2 \\ 1 \\ 0 \end{bmatrix}$ alone as a basis for $E_3$ incomplete?`,
+              question: String.raw`Why is listing $(2, 1, 0)^T$ alone as a basis for $E_3$ incomplete?`,
               answer: String.raw`Because a single vector only describes a 1D line, whereas $E_3$ has **2 free variables** (dimension 2). A basis for a 2D eigenspace must contain **2** linearly independent eigenvectors.`,
             },
           },
           {
             stepNumber: 4,
             title: 'Part B: Solve the Hidden-Row Problem Using a Single Row',
-            narration: String.raw`Now look at $B\mathbf{v} = \lambda\mathbf{v}$ when only the 2nd row $[-2, 1, 4]$ of $B$ is known and $\mathbf{v} = [-1, -2, 1]^T$. Rows 1 and 3 are unnecessary—just compare the **2nd component** of $B\mathbf{v}$ against the 2nd component of $\lambda\mathbf{v}$:`,
+            narration: String.raw`Now look at $B\mathbf{v} = \lambda\mathbf{v}$ when only the 2nd row $[-2, 1, 4]$ of $B$ is known and $\mathbf{v} = [-1, -2, 1]^T$. Rows 1 and 3 are unnecessary: just compare the **2nd component** of $B\mathbf{v}$ against the 2nd component of $\lambda\mathbf{v}$:`,
             algebra: String.raw`(B\mathbf{v})_2 = (-2)(-1) + (1)(-2) + (4)(1) = 2 - 2 + 4 = 4, \qquad (\lambda\mathbf{v})_2 = \lambda(-2) \implies -2\lambda = 4 \implies \lambda = -2`,
           },
         ],
@@ -323,7 +332,7 @@ $$p(\lambda) = \lambda^2 - 7\lambda + 12 = (\lambda - 3)(\lambda - 4) = 0 \impli
       referencePdf: 'ch5-eigenvalues-markov.pdf (§5.2, pp. 302–312)',
       title: 'Diagonalization',
       bigIdea:
-        String.raw`Factoring $A = P D P^{-1}$ switches coordinates into $A$’s eigenvector axes, where $A$ acts as a simple diagonal scaling $D$, turning high powers $A^k$ into a direct calculation.`,
+        'Switch into a matrix’s eigenvector coordinate axes so it acts as pure diagonal scaling, compute high matrix powers cleanly, and spot when a matrix lacks enough eigenvectors.',
       flowType: 'rules-first',
       visualizerId: 'diagonalization',
       quickFormulas: [
@@ -333,7 +342,7 @@ $$p(\lambda) = \lambda^2 - 7\lambda + 12 = (\lambda - 3)(\lambda - 4) = 0 \impli
           rule: String.raw`Column $j$ of $P$ must be an eigenvector matching entry $d_{jj} = \lambda_j$ of $D$.`,
         },
         {
-          label: 'Multiplicity Criterion (Thm 5.2.4)',
+          label: 'Multiplicity Criterion',
           math: String.raw`1 \le \dim(E_{\lambda_0}) = n - \operatorname{rank}(\lambda_0 I - A) \le \text{alg. mult.}(\lambda_0)`,
           rule: String.raw`Diagonalizable iff geometric multiplicity equals algebraic multiplicity for every $\lambda$.`,
         },
@@ -354,49 +363,54 @@ $$p(\lambda) = \lambda^2 - 7\lambda + 12 = (\lambda - 3)(\lambda - 4) = 0 \impli
         String.raw`Explain why diagonalizable does NOT imply invertible and invertible does NOT imply diagonalizable.`,
       ],
       stage1Hook: {
-        question: String.raw`How can you compute $A^{1000}$ for a general $3\times 3$ matrix without multiplying matrices a thousand times?`,
-        narrative: String.raw`Multiplying a general matrix $A$ by itself $10$ or $1000$ times combines every row and column at each step. Raising a **diagonal** matrix $D = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ to the $k$-th power, by contrast, only requires raising each diagonal entry to the $k$-th power.
+        question: String.raw`How can you compute $A^{10}$ without multiplying $A$ by itself ten times?`,
+        narrative: String.raw`Raising a diagonal matrix like $D = \operatorname{diag}(2, -3)$ to the 10th power is immediate: you just raise each diagonal entry separately to get $\operatorname{diag}(2^{10}, (-3)^{10})$. Multiplying a general matrix $A$ ten times, by contrast, mixes every row and column at every step.
 
-Under $A = \begin{bmatrix} 0 & 3 \\ 2 & -1 \end{bmatrix}$, the standard $(x, y)$ unit square shears into a slanted parallelogram. Along the **eigenvector axes** $\mathbf{p}_1 = (3, 2)$ and $\mathbf{p}_2 = (1, -1)$, however, $A$ acts as pure diagonal scaling by factors $2$ and $-3$.
+Consider the $2\times 2$ matrix
 
-**Diagonalization** ($A = P D P^{-1}$) is a 3-step round trip: change into the eigenvector coordinate system ($P^{-1}$), scale along each axis $k$ times ($D^k$), and change back to standard coordinates ($P$).`,
+$$A = \begin{bmatrix} 0 & 3 \\ 2 & -1 \end{bmatrix}.$$
+
+In standard $(x, y)$ coordinates, $A$ stretches and skews the unit square into a slanted parallelogram. Along its two eigenvector axes $\mathbf{p}_1 = (3, 2)^T$ and $\mathbf{p}_2 = (1, -1)^T$, however, $A$ acts as pure diagonal scaling by $2$ and $-3$.
+
+Writing $A = P D P^{-1}$ captures this 3-step round trip: convert into eigenvector coordinates ($P^{-1}$), scale each axis ($D$), and convert back ($P$).`,
         visualCaption:
-          'In standard coordinates, A maps the unit square into a skewed parallelogram, whereas along the p₁ and p₂ eigenvector axes it acts as pure diagonal scaling.',
+          'In standard coordinates, A maps the unit square into a skewed parallelogram, while along the p₁ and p₂ eigenvector axes it acts as pure scaling.',
         takeaway:
-          String.raw`$A = P D P^{-1}$ means $A$ and $D$ represent the same geometric scaling in two coordinate systems, so middle $P^{-1}P$ pairs cancel in $A^k = P D^k P^{-1}$.`,
+          String.raw`Factoring $A = P D P^{-1}$ lets you switch into eigenvector coordinates where $A$ acts as a diagonal matrix $D$, turning $A^k$ into $P D^k P^{-1}$.`,
       },
       stage2Theory: {
         sourcePdf: 'ch5-eigenvalues-markov.pdf (§5.2, pp. 302–312)',
         items: [
           {
-            badge: 'Definitions 1 & 2 (§5.2, p. 303)',
-            title: 'Similar Matrices & Diagonalizability',
-            formalStatement: String.raw`Square matrices $A$ and $B$ are **similar** if there exists an invertible matrix $P$ such that $B = P^{-1} A P$. A square matrix $A$ is **diagonalizable** if $A$ is similar to some diagonal matrix $D$—that is, $P^{-1} A P = D$ (equivalently $A = P D P^{-1}$).`,
-            math: String.raw`P^{-1} A P = D \iff A = P D P^{-1} \implies A^k = P D^k P^{-1}`,
+            badge: '6.2 Similarity & Diagonalization',
+            title: 'Similar Matrices and Coordinate Switching',
+            formalStatement: String.raw`Square matrices $A$ and $B$ are **similar** when $B = P^{-1} A P$ for an invertible matrix $P$. A matrix $A$ is **diagonalizable** when it is similar to a diagonal matrix $D$, meaning $P^{-1} A P = D$ or $A = P D P^{-1}$.`,
+            math: String.raw`P^{-1} A P = D \iff A = P D P^{-1}`,
             bullets: [
-              String.raw`**Similarity Invariants:** Similar matrices ALWAYS share the exact same **determinant, invertibility, rank, nullity, trace, characteristic polynomial, eigenvalues, and eigenspace dimensions** (though not the same eigenvectors).`,
+              String.raw`**Similarity invariants:** Similar matrices share the exact same determinant, trace, rank, nullity, characteristic polynomial, and eigenvalues.`,
             ],
-            visualTranslation: String.raw`Similar matrices perform the **identical geometric action** viewed in a changed coordinate basis ($P$). Volume scaling ($\det$), stretch factors (eigenvalues), and collapsed dimensions (nullity) cannot change when you change coordinate axes.`,
+            visualTranslation: String.raw`Failure case: column $j$ of $P$ must be an eigenvector matching diagonal entry $d_{jj}$ of $D$. Swapping two columns of $P$ without swapping the matching diagonal entries of $D$ produces $P_{\text{swap}} D P_{\text{swap}}^{-1} \neq A$.`,
           },
           {
-            badge: 'Theorems 5.2.1 & 5.2.2 (§5.2, p. 304)',
-            title: 'When Is an n×n Matrix Diagonalizable?',
-            formalStatement: String.raw`**Theorem 5.2.1:** An $n \times n$ matrix $A$ is diagonalizable **if and only if** $A$ has $n$ linearly independent eigenvectors (which become the columns of $P$).
-
-**Theorem 5.2.2:** Eigenvectors corresponding to **distinct** eigenvalues are automatically linearly independent. Therefore, **if an $n \times n$ matrix has $n$ distinct eigenvalues, it is guaranteed to be diagonalizable.**`,
-            math: String.raw`AP = PD \iff A\mathbf{p}_j = \lambda_j \mathbf{p}_j \quad (j = 1, 2, \dots, n)`,
-            visualTranslation: String.raw`To span all of $\mathbb{R}^n$ using eigenvector axes, you need $n$ independent axes (the columns of $P$, so $P^{-1}$ exists). Distinct eigenvalues automatically supply independent axes; repeated eigenvalues require checking whether their eigenspaces have full dimension.`,
+            badge: '6.2 Independent Eigenvectors',
+            title: 'When a Matrix Can Be Diagonalized (and Defective Shears)',
+            formalStatement: String.raw`An $n\times n$ matrix $A$ is diagonalizable if and only if it has **$n$ linearly independent eigenvectors** to fill the columns of an invertible matrix $P$. If $A$ has $n$ distinct eigenvalues, those eigenvectors are automatically independent, so $A$ is guaranteed to be diagonalizable.`,
+            math: String.raw`AP = PD \iff A\mathbf{p}_j = \lambda_j \mathbf{p}_j \quad (j = 1, \dots, n)`,
+            visualTranslation: String.raw`Failure case: the defective shear matrix $S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ has repeated eigenvalue $\lambda = 1$, yet $(I - S)\mathbf{x} = \mathbf{0}$ forces $x_2 = 0$. With only one eigenvector direction $(1, 0)^T$, $S$ cannot form an invertible $2\times 2$ matrix $P$ and fails diagonalization.`,
           },
           {
-            badge: 'Theorems 5.2.3 & 5.2.4 (§5.2, pp. 307–310)',
-            title: 'Matrix Powers & Algebraic vs. Geometric Multiplicity',
-            formalStatement: String.raw`**Theorem 5.2.3:** For ANY square matrix $A$ (diagonalizable or not) and positive integer $k$, if $A\mathbf{x} = \lambda\mathbf{x}$, then $A^k \mathbf{x} = \lambda^k \mathbf{x}$.
-
-**Theorem 5.2.4:** For every eigenvalue $\lambda_0$:
-1. $\text{geometric multiplicity } (\dim E_{\lambda_0} = \operatorname{nullity}(\lambda_0 I - A)) \;\le\; \text{algebraic multiplicity}$ (power of $(\lambda - \lambda_0)$ in $p(\lambda)$).
-2. $A$ is diagonalizable **if and only if** $\text{geom. mult.} = \text{alg. mult.}$ for every eigenvalue.`,
+            badge: '6.2 Multiplicity Test',
+            title: 'Algebraic vs. Geometric Multiplicity',
+            formalStatement: String.raw`For any eigenvalue $\lambda_0$, its **geometric multiplicity** $\dim(E_{\lambda_0}) = n - \operatorname{rank}(\lambda_0 I - A)$ is always at least $1$ and at most its **algebraic multiplicity** (the power of $(\lambda - \lambda_0)$ in $p(\lambda)$). A matrix is diagonalizable if and only if these two multiplicities match for every eigenvalue.`,
             math: String.raw`1 \le \dim(E_{\lambda_0}) \le \text{alg. mult.}(\lambda_0), \qquad \text{Diagonalizable} \iff \sum \dim(E_{\lambda_i}) = n`,
-            visualTranslation: String.raw`If a repeated eigenvalue $(\lambda - 2)^2$ only yields a 1D line instead of a 2D plane ($\dim E_2 = 1 < 2$), the matrix lacks an independent eigenvector axis and cannot be diagonalized.`,
+            visualTranslation: String.raw`Failure case: if a $3\times 3$ matrix has $p(\lambda) = (\lambda - 1)(\lambda - 2)^2$ and $\operatorname{rank}(2I - A) = 2$, then $\dim(E_2) = 3 - 2 = 1 < 2$. It is missing an independent eigenvector and cannot be diagonalized.`,
+          },
+          {
+            badge: '6.2 Fast Powers & Invertibility',
+            title: 'Matrix Powers & Diagonalizable vs. Invertible',
+            formalStatement: String.raw`When $A = P D P^{-1}$, every interior $P^{-1} P$ pair cancels in $A^k$, leaving $A^k = P D^k P^{-1}$. Note that diagonalizability and invertibility are completely independent properties.`,
+            math: String.raw`A^k = (P D P^{-1})^k = P D^k P^{-1}, \qquad \text{Diagonalizable} \not\Longleftrightarrow \text{Invertible}`,
+            visualTranslation: String.raw`Two quick counterexamples: $\operatorname{diag}(2, 0)$ is diagonalizable yet not invertible ($\det = 0$), while the shear with rows $(1, 1)$ and $(0, 1)$ is invertible ($\det = 1$) yet not diagonalizable.`,
           },
         ],
         examRadar: [
@@ -429,7 +443,7 @@ and use $A^k = P D^k P^{-1}$ to compute $A^{10}$.`,
           {
             stepNumber: 1,
             title: 'Find the Eigenvalues via det(λI - A) = 0',
-            narration: String.raw`Start with the characteristic equation of $A$. Finding two *distinct* eigenvalues immediately guarantees $A$ is diagonalizable by Theorem 5.2.2(b).`,
+            narration: String.raw`Start with the characteristic equation of $A$. Finding two *distinct* eigenvalues immediately guarantees $A$ is diagonalizable.`,
             algebra: String.raw`\det(\lambda I - A) = \begin{vmatrix} \lambda & -3 \\ -2 & \lambda + 1 \end{vmatrix} = \lambda(\lambda + 1) - 6 = \lambda^2 + \lambda - 6 = (\lambda - 2)(\lambda + 3) = 0 \implies \lambda_1 = 2,\;\; \lambda_2 = -3`,
             visualCue: 'Showing A acting directly on unit square & x = (2, 1) → Ax = (3, 3) before switching coordinates.',
           },
@@ -437,8 +451,8 @@ and use $A^k = P D^k P^{-1}$ to compute $A^{10}$.`,
             stepNumber: 2,
             title: 'Find Eigenvector Basis & Assemble P and D in Matching Order',
             narration: String.raw`Solve $(\lambda I - A)\mathbf{x} = \mathbf{0}$ for each eigenvalue:
-- For $\lambda_1 = 2$: $\begin{bmatrix} 2 & -3 \\ -2 & 3 \end{bmatrix}\mathbf{x} = \mathbf{0} \implies 2x_1 = 3x_2 \implies \mathbf{p}_1 = \begin{bmatrix} 3 \\ 2 \end{bmatrix}$.
-- For $\lambda_2 = -3$: $\begin{bmatrix} -3 & -3 \\ -2 & -2 \end{bmatrix}\mathbf{x} = \mathbf{0} \implies x_1 = -x_2 \implies \mathbf{p}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}$.
+- For $\lambda_1 = 2$, $(2I - A)\mathbf{x} = \mathbf{0}$ gives $2x_1 = 3x_2$, so $\mathbf{p}_1 = (3, 2)^T$.
+- For $\lambda_2 = -3$, $(-3I - A)\mathbf{x} = \mathbf{0}$ gives $x_1 = -x_2$, so $\mathbf{p}_2 = (1, -1)^T$.
 
 Place $\mathbf{p}_1, \mathbf{p}_2$ as columns of $P$ and match $\lambda_1, \lambda_2$ along $D$:`,
             algebra: String.raw`P = \begin{bmatrix} 3 & 1 \\ 2 & -1 \end{bmatrix}, \qquad D = \begin{bmatrix} 2 & 0 \\ 0 & -3 \end{bmatrix}`,
@@ -448,21 +462,21 @@ Place $\mathbf{p}_1, \mathbf{p}_2$ as columns of $P$ and match $\lambda_1, \lamb
               studentName: 'Chloe',
               studentInitials: 'CH',
               avatarColor: 'cyan',
-              question: String.raw`What if I put $\mathbf{p}_2 = \begin{bmatrix} 1 \\ -1 \end{bmatrix}$ in Column 1 and $\mathbf{p}_1 = \begin{bmatrix} 3 \\ 2 \end{bmatrix}$ in Column 2?`,
-              answer: String.raw`That is valid as long as you also swap the diagonal of $D$ to $\begin{bmatrix} -3 & 0 \\ 0 & 2 \end{bmatrix}$. The only requirement is that column $j$ of $P$ corresponds to entry $(j, j)$ of $D$.`,
+              question: String.raw`What if I put $\mathbf{p}_2 = (1, -1)^T$ in Column 1 and $\mathbf{p}_1 = (3, 2)^T$ in Column 2?`,
+              answer: String.raw`That is valid as long as you also swap the diagonal of $D$ to $\operatorname{diag}(-3, 2)$. The only requirement is that column $j$ of $P$ corresponds to entry $(j, j)$ of $D$.`,
             },
           },
           {
             stepNumber: 3,
             title: 'Compute P⁻¹ (Change-of-Basis Into Eigen-Coordinates)',
-            narration: String.raw`Use the $2\times 2$ inverse formula $\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad-bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}$. Here $\det(P) = (3)(-1) - (1)(2) = -5 \neq 0$:`,
+            narration: String.raw`Use the $2\times 2$ inverse formula $(ad-bc)^{-1}\operatorname{adj}(P)$. Here $\det(P) = (3)(-1) - (1)(2) = -5 \neq 0$:`,
             algebra: String.raw`P^{-1} = \frac{1}{-5}\begin{bmatrix} -1 & -1 \\ -2 & 3 \end{bmatrix} = \frac{1}{5}\begin{bmatrix} 1 & 1 \\ 2 & -3 \end{bmatrix}`,
             visualCue: 'Applying P⁻¹ transforms x = (2, 1) cleanly into eigenvector coordinates P⁻¹x = (3/5, 1/5).',
           },
           {
             stepNumber: 4,
             title: 'Raise D to Power k (Pure Axis Scaling)',
-            narration: String.raw`Inside the eigenbasis coordinate system, taking the 10th power requires no matrix multiplication—just raise each diagonal eigenvalue to the 10th power ($2^{10} = 1024$ and $(-3)^{10} = 59049$):`,
+            narration: String.raw`Inside the eigenbasis coordinate system, taking the 10th power requires no matrix multiplication: just raise each diagonal eigenvalue to the 10th power ($2^{10} = 1024$ and $(-3)^{10} = 59049$):`,
             algebra: String.raw`D^{10} = \begin{bmatrix} 2^{10} & 0 \\ 0 & (-3)^{10} \end{bmatrix} = \begin{bmatrix} 1024 & 0 \\ 0 & 59049 \end{bmatrix}`,
             visualCue: 'Applying diagonal scaling D² = diag(4, 9) stretches purely along the eigenbasis axes.',
             qa: {
@@ -488,9 +502,9 @@ Place $\mathbf{p}_1, \mathbf{p}_2$ as columns of $P$ and match $\lambda_1, \lamb
         title: 'Same Characteristic Polynomial, Opposite Diagonalizability',
         sourceRef: 'Anton §5.2 Examples 1, 2 & 6 (pp. 305–309)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`Compare the two $3\times 3$ matrices below—both share the **exact same** characteristic polynomial $p(\lambda) = (\lambda - 1)(\lambda - 2)^2$:
+        problemStatement: String.raw`Compare the two $3\times 3$ matrices below; both share the **exact same** characteristic polynomial $p(\lambda) = (\lambda - 1)(\lambda - 2)^2$:
 $$A_1 = \begin{bmatrix} 0 & 0 & -2 \\ 1 & 2 & 1 \\ 1 & 0 & 3 \end{bmatrix}, \qquad A_2 = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 2 & 0 \\ -3 & 5 & 2 \end{bmatrix}.$$
-Determine which matrix is diagonalizable using the **Rank–Nullity Shortcut** (Theorem 5.2.4), and explain why $A_1^{13}$ can be computed via $P D^{13} P^{-1}$ while $A_2$ cannot be diagonalized.`,
+Determine which matrix is diagonalizable using the **Rank–Nullity Shortcut**, and explain why $A_1^{13}$ can be computed via $P D^{13} P^{-1}$ while $A_2$ cannot be diagonalized.`,
         steps: [
           {
             stepNumber: 1,
@@ -522,14 +536,14 @@ Determine which matrix is diagonalizable using the **Rank–Nullity Shortcut** (
               studentName: 'Tessa',
               studentInitials: 'TS',
               avatarColor: 'rose',
-              question: String.raw`$A_2$ has $\det(A_2) = 1\cdot 2\cdot 2 = 4 \neq 0$, so $A_2$ is invertible—yet it's not diagonalizable?`,
+              question: String.raw`$A_2$ has $\det(A_2) = 1\cdot 2\cdot 2 = 4 \neq 0$, so $A_2$ is invertible, yet it's not diagonalizable?`,
               answer: String.raw`Correct. $E_2(A_2)$ is only 1-dimensional (basis $\{(0,0,1)^T\}$), giving only $1 + 1 = 2$ total independent eigenvectors in $\mathbb{R}^3$. Invertibility only checks whether $\lambda = 0$ is absent; diagonalizability checks whether every repeated eigenvalue has a full-dimensional eigenspace.`,
             },
           },
           {
             stepNumber: 4,
-            title: 'Assemble A₁ = P D P⁻¹ & Power Shortcut A₁¹³ (Anton Ex. 6)',
-            narration: String.raw`For $A_1$, $E_2$ has basis $\mathbf{p}_1 = [-1, 0, 1]^T$, $\mathbf{p}_2 = [0, 1, 0]^T$, and $E_1$ gives $\mathbf{p}_3 = [-2, 1, 1]^T$. Thus $P = \begin{bmatrix} -1 & 0 & -2 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}$ and $D = \operatorname{diag}(2, 2, 1)$, so $A_1^{13} = P\operatorname{diag}(2^{13}, 2^{13}, 1)P^{-1}$ directly—and even for non-diagonalizable $A_2$, Theorem 5.2.3 still tells us the eigenvalues of $A_2^{13}$ are $1^{13} = 1$ and $2^{13} = 8192$.`,
+            title: 'Assemble A₁ = P D P⁻¹ & Power Shortcut A₁¹³',
+            narration: String.raw`For $A_1$, $E_2$ has basis $\mathbf{p}_1 = [-1, 0, 1]^T$, $\mathbf{p}_2 = [0, 1, 0]^T$, and $E_1$ gives $\mathbf{p}_3 = [-2, 1, 1]^T$. Thus $P = [\mathbf{p}_1\;\mathbf{p}_2\;\mathbf{p}_3]$ and $D = \operatorname{diag}(2, 2, 1)$, so $A_1^{13} = P\operatorname{diag}(2^{13}, 2^{13}, 1)P^{-1}$ directly. Even for non-diagonalizable $A_2$, the eigenvalues of $A_2^{13}$ are still $1^{13} = 1$ and $2^{13} = 8192$.`,
             algebra: String.raw`A_1^{13} = \begin{bmatrix} -1 & 0 & -2 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}\begin{bmatrix} 8192 & 0 & 0 \\ 0 & 8192 & 0 \\ 0 & 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 0 & 2 \\ 1 & 1 & 1 \\ -1 & 0 & -1 \end{bmatrix} = \begin{bmatrix} -8190 & 0 & -16382 \\ 8191 & 8192 & 8191 \\ 8191 & 0 & 16383 \end{bmatrix}`,
           },
         ],
@@ -634,7 +648,7 @@ Determine which matrix is diagonalizable using the **Rank–Nullity Shortcut** (
       referencePdf: 'ch5-eigenvalues-markov.pdf (§5.5, pp. 332–342)',
       title: 'Dynamical Systems & Markov Chains',
       bigIdea:
-        String.raw`Stepping a system forward via $\mathbf{x}_{k+1} = P\mathbf{x}_k$ multiplies every eigen-mode by $\lambda^k$, so modes with $|\lambda| < 1$ decay, $\lambda = 0$ vanishes immediately, and a regular Markov chain settles into its unique $\lambda = 1$ steady-state probability vector $\mathbf{q}$.`,
+        'Step probability distributions forward one period at a time, find the unique long-term steady state of a regular Markov chain, and spot chains that never settle.',
       flowType: 'rules-first',
       visualizerId: 'markov',
       quickFormulas: [
@@ -666,47 +680,51 @@ Determine which matrix is diagonalizable using the **Rank–Nullity Shortcut** (
       ],
       stage1Hook: {
         question:
-          'If customers switch between two competing streaming services every year at fixed percentages, why does the market settle into the **exact same long-term split** no matter who started with 95% of the market?',
-        narrative: String.raw`Suppose Channel 1 starts with a **95%** share, while in an alternate scenario Channel 1 starts at **10%**. If we represent year-$k$ market shares as a probability vector $\mathbf{x}_k$ (nonnegative entries summing to $1$) and encode yearly switching percentages into a transition matrix $P$, then next year's market is given by $\mathbf{x}_{k+1} = P\mathbf{x}_k$.
+          'If viewers switch between two streaming services every year at fixed rates, why does the market settle into the same split no matter who started on top?',
+        narrative: String.raw`Suppose Service 1 keeps $80\%$ of its viewers each year and loses $20\%$ to Service 2, while Service 2 keeps $90\%$ and loses $10\%$ to Service 1. Starting from an even $(0.50, 0.50)^T$ split, one year produces $(0.8(0.5)+0.1(0.5),\, 0.2(0.5)+0.9(0.5))^T = (0.45, 0.55)^T$.
 
-Over 15 years, both trajectories converge toward the exact same equilibrium split ($33.3\%$ vs. $66.7\%$), regardless of the starting distribution.
+In the plot on the right, one curve starts at **$95\%$** and the other starts at **$10\%$**. After 15 steps of $\mathbf{x}_{k+1} = P\mathbf{x}_k$, both curves merge onto the exact same equilibrium at $q_1 = 1/3$ ($33.3\%$).
 
-Memory of the initial state disappears because expanding $\mathbf{x}_0$ in eigenvectors of $P$ separates the $\lambda_1 = 1$ equilibrium mode $\mathbf{q}$ ($P\mathbf{q} = \mathbf{q}$) from secondary modes with $|\lambda_2| = 0.7 < 1$, whose contributions $(0.7)^k$ decay exponentially to zero.`,
+Memory of the starting split washes away because the $\lambda_1 = 1$ equilibrium mode stays constant while the secondary mode shrinks by $(0.7)^k \to 0$.`,
         visualCaption:
           'Starting from either 95% or 10%, both trajectories converge onto the same equilibrium q₁ = 1/3 under the transition matrix P.',
         takeaway:
-          'Repeatedly multiplying x_{k+1} = Px_k drives positive-transition markets toward a unique steady-state vector q satisfying Pq = q.',
+          String.raw`Repeatedly multiplying $\mathbf{x}_{k+1} = P\mathbf{x}_k$ drives regular transition markets toward a unique steady-state vector $\mathbf{q}$ satisfying $P\mathbf{q} = \mathbf{q}$.`,
       },
       stage2Theory: {
         sourcePdf: 'ch5-eigenvalues-markov.pdf (§5.5, pp. 332–342)',
         items: [
           {
-            badge: 'Definition 1 (§5.5, p. 335)',
-            title: 'Probability Vectors, Stochastic Matrices & Markov Chains',
-            formalStatement: String.raw`A **probability vector** has nonnegative entries summing to $1$. A square matrix whose **columns** are probability vectors is a **stochastic matrix**.
-
-A **Markov chain** is a dynamical system whose state vectors are probability vectors evolving by $\mathbf{x}(k + 1) = P\mathbf{x}(k)$ (so $\mathbf{x}_k = P^k \mathbf{x}_0$), where $p_{ij}$ is the probability of moving **FROM state $j$** (column) **TO state $i$** (row).`,
-            math: String.raw`\mathbf{x}_{k+1} = P\mathbf{x}_k \implies \mathbf{x}_k = P^k \mathbf{x}_0, \qquad p_{ij} = \Pr(\text{state } i \text{ at } k+1 \mid \text{state } j \text{ at } k)`,
-            visualTranslation: String.raw`Each column $j$ of $P$ accounts for where 100% of state $j$'s population moves at the next step (FROM column $j \to$ TO row $i$). Because every column sums to $1$, total probability is conserved at every step.`,
+            badge: '6.3 Stochastic Matrices',
+            title: 'Probability Vectors & Column-Stochastic Matrices',
+            formalStatement: String.raw`A **probability vector** has nonnegative entries summing to $1$. A square matrix $P$ is **stochastic** when every column is a probability vector, with entry $p_{ij}$ giving the fraction moving **from column $j$ to row $i$**.`,
+            math: String.raw`\mathbf{x}_{k+1} = P\mathbf{x}_k \implies \mathbf{x}_k = P^k \mathbf{x}_0, \qquad \sum_{i=1}^n p_{ij} = 1`,
+            visualTranslation: String.raw`Failure case: swapping rows and columns transposes $P$ so rows sum to $1$ instead of columns. That breaks conservation of total probability on the next step.`,
           },
           {
-            badge: 'Definition 2 & Theorem 5.5.1 (§5.5, pp. 338–339)',
-            title: 'Regular Markov Chains & Steady-State Vector q',
-            formalStatement: String.raw`A stochastic matrix $P$ is **regular** if $P$ or *some positive power* $P^m$ ($m \ge 1$) has **all strictly positive entries** (no zeros anywhere in $P^m$).
-
-**Theorem 5.5.1:** If $P$ is regular, then:
-(a) There is a **unique** probability vector $\mathbf{q}$ with positive entries satisfying $P\mathbf{q} = \mathbf{q}$ (called the **steady-state vector**).
-(b) For ANY initial probability vector $\mathbf{x}_0$, $P^k \mathbf{x}_0 \to \mathbf{q}$ as $k \to \infty$.
-(c) $P^k \to Q = [\mathbf{q}\;\; \mathbf{q}\;\; \cdots\;\; \mathbf{q}]$.`,
-            math: String.raw`P\mathbf{q} = \mathbf{q} \iff (I - P)\mathbf{q} = \mathbf{0} \quad \text{with } q_1 + q_2 + \dots + q_n = 1,\; q_i \ge 0`,
-            visualTranslation: String.raw`Regularity means that after some finite number of steps $m$, every state can reach every other state with nonzero probability—there are no absorbing traps and no strictly alternating cycles like $\begin{bmatrix}0&1\\1&0\end{bmatrix}$.`,
+            badge: '6.3 Regular Markov Chains',
+            title: 'Regular Chains & the Unique Steady State',
+            formalStatement: String.raw`A stochastic matrix $P$ is **regular** if $P$ or some positive power $P^m$ has **all strictly positive entries**. Every regular chain has a unique steady-state probability vector $\mathbf{q}$ solving $(I - P)\mathbf{q} = \mathbf{0}$ with $\sum q_i = 1$, and $P^k \mathbf{x}_0 \to \mathbf{q}$ for every starting vector $\mathbf{x}_0$.`,
+            math: String.raw`P\mathbf{q} = \mathbf{q} \iff (I - P)\mathbf{q} = \mathbf{0}, \qquad q_1 + \cdots + q_n = 1,\;\; q_i \ge 0`,
+            visualTranslation: String.raw`A zero in $P$ does not rule out regularity: the matrix with columns $(0.5, 0.5)^T$ and $(1, 0)^T$ has a zero, yet squaring it gives strictly positive entries $(0.75, 0.25)^T$ and $(0.5, 0.5)^T$, so it is regular.`,
           },
           {
-            badge: 'Eigen-Decomposition Evolution (§5.5)',
-            title: 'General Dynamical Systems via Eigenvalues',
-            formalStatement: String.raw`If $\mathbf{v}_{t+1} = A\mathbf{v}_t$ and initial state $\mathbf{v}_0 = c_1\mathbf{x}_1 + c_2\mathbf{x}_2 + \dots + c_n\mathbf{x}_n$ is written in terms of eigenvectors of $A$ with eigenvalues $\lambda_1, \dots, \lambda_n$, then at any time $t \ge 0$:`,
-            math: String.raw`\mathbf{v}_t = A^t \mathbf{v}_0 = c_1 \lambda_1^t \mathbf{x}_1 + c_2 \lambda_2^t \mathbf{x}_2 + \dots + c_n \lambda_n^t \mathbf{x}_n`,
-            visualTranslation: String.raw`View $\mathbf{v}_0$ as a combination of eigen-modes $\mathbf{x}_i$. As $t$ increases, modes with $|\lambda_i| < 1$ decay to $\mathbf{0}$, $\lambda_i = 0$ vanishes immediately at $t=1$, and $\lambda_i = 1$ persists as the steady equilibrium.`,
+            badge: '6.3 Non-Regular Failure Cases',
+            title: 'Why Non-Regular Chains Fail to Converge',
+            formalStatement: String.raw`When every power $P^k$ still contains zeros, the chain is **not regular** and can fail to converge to a single starting-state-independent limit:`,
+            math: String.raw`P_{\text{swap}} = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}, \qquad P_{\text{absorb}} = \begin{bmatrix} 0.2 & 0 \\ 0.8 & 1 \end{bmatrix}`,
+            bullets: [
+              String.raw`**Periodic oscillation:** Starting at $(0.9, 0.1)^T$ under $P_{\text{swap}}$ alternates $(0.1, 0.9)^T \to (0.9, 0.1)^T$ forever without settling.`,
+              String.raw`**Absorbing traps:** Under $P_{\text{absorb}}$, State 2 never leaks mass back to State 1, while $I_2$ leaves every initial vector stuck at $\mathbf{x}_0$ with no unique steady state.`,
+            ],
+            visualTranslation: String.raw`Regularity guarantees every state can reach every other state in $m$ steps; without it, states can loop forever or trap all probability in one corner.`,
+          },
+          {
+            badge: '6.3 Eigen-Mode Evolution',
+            title: 'Long-Term Behavior via Eigenvalues',
+            formalStatement: String.raw`Expanding an initial vector $\mathbf{v}_0 = c_1\mathbf{x}_1 + \cdots + c_n\mathbf{x}_n$ in eigenvectors of $A$ turns $\mathbf{v}_t = A^t \mathbf{v}_0$ into a weighted sum of powers $\lambda_i^t$:`,
+            math: String.raw`\mathbf{v}_t = A^t \mathbf{v}_0 = c_1 \lambda_1^t \mathbf{x}_1 + c_2 \lambda_2^t \mathbf{x}_2 + \cdots + c_n \lambda_n^t \mathbf{x}_n`,
+            visualTranslation: String.raw`Modes with $|\lambda_i| < 1$ decay to $\mathbf{0}$, $\lambda_i = 0$ vanishes immediately at $t = 1$, and $\lambda_1 = 1$ persists as the steady state. In the failure case $P_{\text{swap}}$, $\lambda_2 = -1$ produces $(-1)^t$, causing permanent oscillation.`,
           },
         ],
         examRadar: [
@@ -732,7 +750,7 @@ A **Markov chain** is a dynamical system whose state vectors are probability vec
         title: 'Market Share Evolution & Exact Steady-State Vector q',
         sourceRef: 'Anton §5.5 Examples 1, 2, 5 & 8 (pp. 332–339)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`Two competing TV channels start with an even $50\% / 50\%$ split, $\mathbf{x}_0 = \begin{bmatrix} 0.5 \\ 0.5 \end{bmatrix}$. Each year, Channel 1 retains $80\%$ of its viewers (losing $20\%$ to Channel 2), while Channel 2 retains $90\%$ of its viewers (losing $10\%$ to Channel 1). Build $P$, compute $\mathbf{x}_1$ and $\mathbf{x}_3$, verify regularity, and find the exact long-term steady-state vector $\mathbf{q}$.`,
+        problemStatement: String.raw`Two competing TV channels start with an even $50\% / 50\%$ split, $\mathbf{x}_0 = (0.5, 0.5)^T$. Each year, Channel 1 retains $80\%$ of its viewers (losing $20\%$ to Channel 2), while Channel 2 retains $90\%$ of its viewers (losing $10\%$ to Channel 1). Build $P$, compute $\mathbf{x}_1$ and $\mathbf{x}_3$, verify regularity, and find the exact long-term steady-state vector $\mathbf{q}$.`,
         steps: [
           {
             stepNumber: 1,
@@ -786,7 +804,8 @@ A **Markov chain** is a dynamical system whose state vectors are probability vec
             visualCue: 'Convergence of both 50% and 90% starting trajectories onto [1/3, 2/3]ᵀ.',
           },
         ],
-        finalSummary: String.raw`For any $2\times 2$ positive-entry transition matrix $P = \begin{bmatrix} 1-\alpha & \beta \\ \alpha & 1-\beta \end{bmatrix}$, equilibrium $P\mathbf{q} = \mathbf{q}$ says $\alpha q_1 = \beta q_2$ (outflow equals inflow), giving $\mathbf{q} = \frac{1}{\alpha + \beta}\begin{bmatrix} \beta \\ \alpha \end{bmatrix}$.`,
+        finalSummary: String.raw`For any $2\times 2$ positive-entry transition matrix with off-diagonals $\alpha$ (outflow from state 1) and $\beta$ (outflow from state 2), equilibrium $P\mathbf{q} = \mathbf{q}$ says $\alpha q_1 = \beta q_2$, giving:
+$$\mathbf{q} = \frac{1}{\alpha + \beta}\begin{bmatrix} \beta \\ \alpha \end{bmatrix}.$$`,
       },
       stage4Walkthrough2: {
         title: 'Regularity With Zeros, Two-Box Chain & Eigen-Mode Evolution',

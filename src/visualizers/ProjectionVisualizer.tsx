@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MathTex } from '../components/MathTex';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
 import {
@@ -28,49 +28,24 @@ const GuidedProjCanvas: React.FC<{
   const palette = useCanvasPalette();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 330);
+  const size = useCanvasSize(containerRef, 310);
 
-  const hudItems = useMemo<TelemetryItem[]>(() => {
-    if (mode === 'hook') {
-      return [
-        { label: 'Split', value: 'u = w₁ + w₂', tone: 'primary' },
-        { label: 'Orthogonality', value: 'w₁ · w₂ = 0 (90°)', tone: 'secondary' },
-      ];
-    }
+  const headerTitle = useMemo(() => {
+    if (mode === 'hook') return 'Orthogonal Projection · u = w₁ + w₂';
     if (mode === 'walkthrough') {
-      const steps: TelemetryItem[][] = [
-        [
-          { label: 'u', value: '(2, −1, 3)', tone: 'primary' },
-          { label: 'a', value: '(4, −1, 2)', tone: 'secondary' },
-        ],
-        [{ label: 'Scalar', value: '(u·a)/||a||² = 5/7', tone: 'tertiary' }],
-        [{ label: 'Shadow w₁', value: '(20/7, −5/7, 10/7)', tone: 'ok' }],
-        [{ label: 'Residual w₂', value: '(−6/7, −2/7, 11/7)', tone: 'err' }],
-        [{ label: 'Pythagoras', value: '75/7 + 23/7 = 14 ✓', tone: 'secondary' }],
+      const titles = [
+        'Step 1 of 5 · u = (2, −1, 3), a = (4, −1, 2)',
+        'Step 2 of 5 · (u · a) / ||a||² = 5/7',
+        'Step 3 of 5 · w₁ = (20/7, −5/7, 10/7)',
+        'Step 4 of 5 · w₂ = (−6/7, −2/7, 11/7)',
+        'Step 5 of 5 · ||w₁||² + ||w₂||² = ||u||²',
       ];
-      return steps[Math.max(0, Math.min(step, 4))];
+      return titles[Math.max(0, Math.min(step, 4))];
     }
-    if (step <= 0) {
-      return [
-        { label: 'Plane Dist', value: '|ax₀+by₀+cz₀+d|/||n||', tone: 'tertiary' },
-        { label: 'D', value: '6/7', tone: 'ok' },
-      ];
-    }
-    if (step === 1) {
-      return [
-        { label: 'Parallel Planes', value: 'Pick Q on Plane 1', tone: 'secondary' },
-        { label: 'D', value: 'Distance to Plane 2', tone: 'ok' },
-      ];
-    }
-    if (step === 2) {
-      return [
-        { label: 'Point-to-Line', value: 'Project QP₀ onto d', tone: 'tertiary' },
-      ];
-    }
-    return [
-      { label: 'Point-to-Line', value: 'Perpendicular Drop', tone: 'primary' },
-      { label: '||w₂||', value: '√6', tone: 'err' },
-    ];
+    if (step <= 0) return 'Step 1 of 4 · Point-to-plane distance D = 6/7';
+    if (step === 1) return 'Step 2 of 4 · Parallel planes distance';
+    if (step === 2) return 'Step 3 of 4 · Project QP₀ onto line direction d';
+    return 'Step 4 of 4 · Perpendicular drop ||w₂|| = √6';
   }, [mode, step]);
 
   useEffect(() => {
@@ -90,7 +65,7 @@ const GuidedProjCanvas: React.FC<{
       const [lx1, ly1] = worldToScreen(vp, -4, -0.5);
       const [lx2, ly2] = worldToScreen(vp, 4, -0.5);
       ctx.save();
-      ctx.strokeStyle = palette.ok;
+      ctx.strokeStyle = palette.tertiary;
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(lx1, ly1);
@@ -103,7 +78,7 @@ const GuidedProjCanvas: React.FC<{
       const [px, py] = worldToScreen(vp, 1.4, 2.2);
 
       ctx.save();
-      ctx.fillStyle = palette.okFill;
+      ctx.fillStyle = palette.tertiaryFill;
       ctx.beginPath();
       ctx.moveTo(qx, qy);
       ctx.lineTo(fx, fy);
@@ -113,8 +88,8 @@ const GuidedProjCanvas: React.FC<{
       ctx.restore();
 
       drawRightAngleMarker(ctx, fx, fy, qx - fx, qy - fy, px - fx, py - fy, 14, palette.secondary);
-      drawArrow(ctx, qx, qy, px, py, palette.tertiary, 2.8, 'QP₀', false, false, palette);
-      drawArrow(ctx, fx, fy, px, py, palette.primary, 3.0, 'D = ||proj_n(QP₀)||', true, false, palette);
+      drawArrow(ctx, qx, qy, px, py, palette.text, 2.8, 'QP₀', false, false, palette);
+      drawArrow(ctx, fx, fy, px, py, palette.secondary, 3.0, 'D = ||proj_n(QP₀)||', true, false, palette);
       return;
     }
 
@@ -158,7 +133,7 @@ const GuidedProjCanvas: React.FC<{
     // Shaded triangle revealed at Step 5 (index 4) or hook
     if (mode === 'hook' || (mode === 'walkthrough' && step >= 4) || (mode === 'walkthrough2' && step >= 3)) {
       ctx.save();
-      ctx.fillStyle = palette.okFill;
+      ctx.fillStyle = palette.tertiaryFill;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.lineTo(w1x, w1y);
@@ -177,7 +152,7 @@ const GuidedProjCanvas: React.FC<{
         w1y,
         ux,
         uy,
-        palette.primary,
+        palette.secondary,
         2.8,
         mode === 'walkthrough2' ? 'D = ||w₂|| = √6' : mode === 'hook' ? 'w₂ (90° drop)' : 'w₂ = u − w₁',
         true,
@@ -192,7 +167,7 @@ const GuidedProjCanvas: React.FC<{
       oy,
       ax,
       ay,
-      palette.secondary,
+      palette.textMuted,
       2.6,
       mode === 'walkthrough2' ? 'line dir d' : mode === 'hook' ? 'a (axis)' : 'a = (4,−1,2)',
       false,
@@ -208,7 +183,7 @@ const GuidedProjCanvas: React.FC<{
         oy,
         w1x,
         w1y,
-        palette.ok,
+        palette.tertiary,
         3.2,
         mode === 'walkthrough2' ? 'proj_d(QP₀)' : mode === 'hook' ? 'w₁ = proj_a(u)' : 'w₁ = (20/7,−5/7,10/7)',
         false,
@@ -223,7 +198,7 @@ const GuidedProjCanvas: React.FC<{
       oy,
       ux,
       uy,
-      palette.tertiary,
+      palette.text,
       3.0,
       mode === 'walkthrough2' ? 'QP₀' : mode === 'hook' ? 'u' : 'u = (2,−1,3)',
       false,
@@ -234,17 +209,25 @@ const GuidedProjCanvas: React.FC<{
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={
-          mode === 'hook'
-            ? 'Orthogonal Projection Triangle'
-            : mode === 'walkthrough'
-            ? 'Orthogonal Decomposition'
-            : 'Distance via Normal Projection'
-        }
-        items={hudItems}
-      />
-      <div ref={containerRef} className="h-[330px] w-full" style={{ backgroundColor: palette.bg }}>
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
+      >
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {headerTitle}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            w₁ (parallel)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            w₂ (90° drop)
+          </span>
+        </div>
+      </div>
+      <div ref={containerRef} className="h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
     </div>
@@ -311,7 +294,7 @@ const DiscoveryProjCanvas: React.FC = () => {
 
     if (data.normW1 > 0.05) {
       ctx.save();
-      ctx.fillStyle = palette.okFill;
+      ctx.fillStyle = palette.tertiaryFill;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.lineTo(w1x, w1y);
@@ -334,31 +317,43 @@ const DiscoveryProjCanvas: React.FC = () => {
         palette.secondary
       );
     }
-    drawArrow(ctx, w1x, w1y, ux, uy, palette.primary, 2.8, 'w₂ (90° drop)', true, false, palette);
-    drawArrow(ctx, ox, oy, ax, ay, palette.secondary, 2.5, 'a', false, false, palette);
+    drawArrow(ctx, w1x, w1y, ux, uy, palette.secondary, 2.8, 'w₂ (90° drop)', true, false, palette);
+    drawArrow(ctx, ox, oy, ax, ay, palette.textMuted, 2.5, 'a', false, false, palette);
     if (data.normW1 > 0.05) {
-      drawArrow(ctx, ox, oy, w1x, w1y, palette.ok, 3.2, 'w₁ (shadow)', false, false, palette);
+      drawArrow(ctx, ox, oy, w1x, w1y, palette.tertiary, 3.2, 'w₁ (shadow)', false, false, palette);
     }
-    drawArrow(ctx, ox, oy, ux, uy, palette.tertiary, 3.0, 'u', false, false, palette);
+    drawArrow(ctx, ox, oy, ux, uy, palette.text, 3.0, 'u', false, false, palette);
   }, [size, u, a, data, palette]);
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title="Projection Geometry Presets"
-        items={[
-          { label: '||w₁||', value: formatNum(data.normW1, 2), tone: 'ok' },
-          { label: '||w₂||', value: formatNum(data.normW2, 2), tone: 'primary' },
-          { label: 'w₁ · w₂', value: '0 (90°)', tone: 'secondary' },
-        ]}
-      />
-      <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
+      >
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            w₁ (shadow)
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            w₂ (90° drop)
+          </span>
+        </div>
+        <div className="flex items-center gap-4 font-mono text-[11px]" style={{ color: palette.textMuted }}>
+          <span>||w₁|| = {formatNum(data.normW1, 2)}</span>
+          <span>||w₂|| = {formatNum(data.normW2, 2)}</span>
+          <span>w₁ · w₂ = 0</span>
+        </div>
+      </div>
+      <div ref={containerRef} className="h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
 
       <div
-        className="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2.5 text-xs"
-        style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+        className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
       >
         <div className="flex flex-wrap gap-1.5">
           {(

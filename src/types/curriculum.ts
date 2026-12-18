@@ -195,9 +195,12 @@ export interface ExamBlockMeta {
   groupByUnitInSidebar?: boolean;
 }
 
+export type DrillModeTab = 'compute' | 'rref' | 'tf';
+
 export type ActiveRoute =
   | { type: 'home' }
   | { type: 'lecture'; lectureId: string }
   | { type: 'summary'; unitId: string }
   | { type: 'missed' }
-  | { type: 'practice'; initialUnitIds?: string[] };
+  | { type: 'practice'; initialUnitIds?: string[] }
+  | { type: 'drills'; tab?: DrillModeTab };

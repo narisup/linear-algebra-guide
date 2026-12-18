@@ -92,7 +92,7 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
   walkthroughStep = 0,
 }) => {
   const palette = useCanvasPalette();
-  const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
+  const [viewMode, setViewMode] = useState<'3d' | '2d'>(mode === 'hook' ? '2d' : '3d');
 
   // 3D state
   const [step3D, setStep3D] = useState<1 | 2 | 3 | 4>(3);
@@ -350,10 +350,34 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
     }
 
     drawArrow(ctx, ox, oy, u1x, u1y, palette.tertiary, 3.0, undefined, false, false, palette);
-    drawArrow(ctx, ox, oy, u2x, u2y, palette.primary, 2.4, undefined, true, false, palette);
+    drawArrow(
+      ctx,
+      ox,
+      oy,
+      u2x,
+      u2y,
+      mode !== 'sandbox' ? palette.tertiary : palette.primary,
+      2.4,
+      undefined,
+      true,
+      false,
+      palette
+    );
     drawArrow(ctx, ox, oy, px, py, palette.secondary, 2.4, undefined, false, false, palette);
     if (!isDegenerate2D) {
-      drawArrow(ctx, ox, oy, v2x, v2y, palette.ok, 3.2, undefined, false, false, palette);
+      drawArrow(
+        ctx,
+        ox,
+        oy,
+        v2x,
+        v2y,
+        mode !== 'sandbox' ? palette.secondary : palette.ok,
+        3.2,
+        undefined,
+        false,
+        false,
+        palette
+      );
     }
 
     const placer = new CanvasLabelPlacer(ctx, vp, palette);
@@ -373,7 +397,7 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
       oy,
       u2x,
       u2y,
-      palette.primary,
+      mode !== 'sandbox' ? palette.tertiary : palette.primary,
       { offset: 22 }
     );
     if (Math.hypot(px - ox, py - oy) > 18) {
@@ -386,7 +410,7 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
         oy,
         v2x,
         v2y,
-        palette.ok,
+        mode !== 'sandbox' ? palette.secondary : palette.ok,
         { offset: 22 }
       );
     }
@@ -394,9 +418,10 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
     if (effective2D.showNorm && !isDegenerate2D) {
       const [q1x, q1y] = worldToScreen(vp, q1_2d[0], q1_2d[1]);
       const [q2x, q2y] = worldToScreen(vp, q2_2d[0], q2_2d[1]);
-      drawArrow(ctx, ox, oy, q1x, q1y, palette.primary, 3.0, undefined, false, false, palette);
+      const q1Col = mode !== 'sandbox' ? palette.tertiary : palette.primary;
+      drawArrow(ctx, ox, oy, q1x, q1y, q1Col, 3.0, undefined, false, false, palette);
       drawArrow(ctx, ox, oy, q2x, q2y, palette.secondary, 3.0, undefined, false, false, palette);
-      placer.addVectorLabel('q₁', ox, oy, q1x, q1y, palette.primary, { offset: 18 });
+      placer.addVectorLabel('q₁', ox, oy, q1x, q1y, q1Col, { offset: 18 });
       placer.addVectorLabel('q₂', ox, oy, q2x, q2y, palette.secondary, { offset: 18 });
     }
 
@@ -421,6 +446,7 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
     dragTarget,
     hoverTarget,
     palette,
+    mode,
   ]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -515,8 +541,6 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
     return String.raw`\mathbf{v}_3 = \mathbf{u}_3 - \operatorname{proj}_{\mathbf{v}_1}\mathbf{u}_3 - \operatorname{proj}_{\mathbf{v}_2}\mathbf{u}_3 = (${toLatexFraction(gs3D.v3[0])},\; ${toLatexFraction(gs3D.v3[1])},\; ${toLatexFraction(gs3D.v3[2])})`;
   }, [mode, effective3D.step, effective3D.normalize, gs3D]);
 
-  const isTwoColumn = mode === 'discovery' || mode === 'sandbox';
-
   const viewToggle = (
     <div className="flex items-center gap-1.5">
       <div
@@ -570,7 +594,87 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
   // RENDER 3D FRAME MODE
   // =========================================================================
   if (viewMode === '3d') {
-    const canControlSteps = mode !== 'walkthrough' && mode !== 'walkthrough2';
+    if (mode !== 'sandbox') {
+      const caption3D =
+        mode === 'discovery'
+          ? `3D Gram–Schmidt: ${GS_PRESETS_3D[preset3DIdx]?.label ?? 'Standard Basis'}`
+          : mode === 'walkthrough2'
+          ? 'Project u onto orthonormal basis {q₁, q₂} and W⊥'
+          : '3D Gram–Schmidt orthogonalization step by step';
+      return (
+        <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+            <span className="font-medium" style={{ color: palette.textMuted }}>
+              {caption3D}
+            </span>
+            {viewToggle}
+          </div>
+
+          <div className={mode === 'discovery' ? 'grid lg:grid-cols-12' : ''}>
+            <div
+              className={`${
+                mode === 'discovery'
+                  ? 'border-t border-b lg:col-span-7 lg:border-b-0 lg:border-r'
+                  : 'border-t'
+              } w-full`}
+              style={{ borderColor: palette.border }}
+            >
+              <Suspense fallback={<Scene3DFallback height={350} />}>
+                <GramSchmidt3DScene
+                  data={effective3D}
+                  resetSignal={resetCamSignal}
+                  height={350}
+                />
+              </Suspense>
+            </div>
+
+            {mode === 'discovery' && (
+              <div
+                className="flex flex-col justify-between gap-3 border-t p-4 text-xs lg:col-span-5"
+                style={{ borderColor: palette.border }}
+              >
+                <div className="space-y-3">
+                  <div className="flex flex-wrap gap-1.5">
+                    {GS_PRESETS_3D.map((p, idx) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setPreset3DIdx(idx)}
+                        className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                        style={
+                          preset3DIdx === idx
+                            ? {
+                                backgroundColor: palette.primaryFill,
+                                borderColor: palette.primary,
+                                color: palette.primary,
+                              }
+                            : {
+                                backgroundColor: palette.badgeBg,
+                                borderColor: palette.border,
+                                color: palette.textMuted,
+                              }
+                        }
+                      >
+                        {p.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="border-t pt-3" style={{ borderColor: palette.border }}>
+                  <MathTex tex={activeFormula3D} block />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {mode !== 'discovery' && (
+            <div className="border-t px-4 py-2.5 text-xs" style={{ borderColor: palette.border }}>
+              <MathTex tex={activeFormula3D} block />
+            </div>
+          )}
+        </div>
+      );
+    }
 
     return (
       <div style={{ backgroundColor: palette.surface, color: palette.text }}>
@@ -590,69 +694,26 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
           rightSlot={viewToggle}
         />
 
-        <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+        <div className="grid lg:grid-cols-12">
           <div
-            className={`${
-              isTwoColumn
-                ? 'border-b lg:col-span-7 lg:border-b-0 lg:border-r'
-                : ''
-            } w-full`}
+            className="w-full border-b lg:col-span-7 lg:border-b-0 lg:border-r"
             style={{ borderColor: palette.border }}
           >
-            <Suspense fallback={<Scene3DFallback height={isTwoColumn ? 360 : 350} />}>
+            <Suspense fallback={<Scene3DFallback height={360} />}>
               <GramSchmidt3DScene
                 data={effective3D}
                 resetSignal={resetCamSignal}
-                height={isTwoColumn ? 360 : 350}
+                height={360}
               />
             </Suspense>
           </div>
 
-          {isTwoColumn && (
-            <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
-              <div className="space-y-3">
-                {mode === 'discovery' && (
-                  <>
-                    <div
-                      className="text-[11px] font-semibold uppercase tracking-wider"
-                      style={{ color: palette.textMuted }}
-                    >
-                      3D Basis Presets
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {GS_PRESETS_3D.map((p, idx) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => setPreset3DIdx(idx)}
-                          className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                          style={
-                            preset3DIdx === idx
-                              ? {
-                                  backgroundColor: palette.primaryFill,
-                                  borderColor: palette.primary,
-                                  color: palette.primary,
-                                }
-                              : {
-                                  backgroundColor: palette.badgeBg,
-                                  borderColor: palette.border,
-                                  color: palette.textMuted,
-                                }
-                          }
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {mode === 'sandbox' && (
-                  <>
-                    <div className="flex items-center justify-between">
-                      <span
-                        className="text-[11px] font-semibold uppercase tracking-wider"
-                        style={{ color: palette.textMuted }}
+          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span
+                  className="text-[11px] font-semibold uppercase tracking-wider"
+                  style={{ color: palette.textMuted }}
                       >
                         3D Vector Controls
                       </span>
@@ -699,8 +760,6 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
                         />
                       </label>
                     </div>
-                  </>
-                )}
 
                 <div
                   className="text-[11px] font-semibold uppercase tracking-wider"
@@ -783,7 +842,6 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
                 <MathTex tex={activeFormula3D} block />
               </div>
             </div>
-          )}
         </div>
 
         {/* Docked legend & controls bar below 3D viewport */}
@@ -797,71 +855,8 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
             <span style={{ color: palette.primary }}>■ v₃ (q₃)</span>
             <span style={{ color: palette.secondary }}>┄ proj</span>
           </div>
-          {canControlSteps && !isTwoColumn ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {([1, 2, 3] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => {
-                    setStep3D(s);
-                    setNormalize3D(false);
-                  }}
-                  className="rounded border px-2 py-0.5 text-[10px] font-semibold transition"
-                  style={
-                    !normalize3D && step3D === s
-                      ? {
-                          backgroundColor: palette.primaryFill,
-                          borderColor: palette.primary,
-                          color: palette.primary,
-                        }
-                      : {
-                          backgroundColor: palette.surface,
-                          borderColor: palette.border,
-                          color: palette.textMuted,
-                        }
-                  }
-                >
-                  Step {s}: v{s === 1 ? '₁' : s === 2 ? '₂' : '₃'}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => {
-                  setNormalize3D((n) => !n);
-                  setStep3D(3);
-                }}
-                className="rounded border px-2 py-0.5 text-[10px] font-semibold transition"
-                style={
-                  normalize3D
-                    ? {
-                        backgroundColor: palette.okFill,
-                        borderColor: palette.ok,
-                        color: palette.ok,
-                      }
-                    : {
-                        backgroundColor: palette.surface,
-                        borderColor: palette.borderStrong,
-                        color: palette.text,
-                      }
-                }
-              >
-                {normalize3D ? 'Unit {q₁,q₂,q₃} ✓' : 'Normalize {qᵢ}'}
-              </button>
-            </div>
-          ) : (
-            <span>Drag to orbit · Scroll to zoom</span>
-          )}
+          <span>Drag to orbit · Scroll to zoom</span>
         </div>
-
-        {!isTwoColumn && (
-          <div
-            className="border-t px-4 py-2.5 text-xs"
-            style={{ backgroundColor: palette.surface, borderColor: palette.border }}
-          >
-            <MathTex tex={activeFormula3D} block />
-          </div>
-        )}
       </div>
     );
   }
@@ -869,6 +864,132 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
   // =========================================================================
   // RENDER 2D PROJECTION SUBTRACTOR MODE
   // =========================================================================
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Subtract the shadow of u₂ along v₁ to carve a 90° axis
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.tertiary }}
+              />
+              Input u₁, u₂
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.secondary }}
+              />
+              Shadow &amp; 90° v₂
+            </span>
+          </div>
+        </div>
+        <div ref={wrapRef} className="h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (mode !== 'sandbox') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              Input u₁, u₂
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              Shadow &amp; 90° v₂
+            </span>
+          </div>
+          {viewToggle}
+        </div>
+
+        <div className={mode === 'discovery' ? 'grid lg:grid-cols-12' : ''}>
+          <div
+            ref={wrapRef}
+            className={`${
+              mode === 'discovery'
+                ? 'h-[340px] border-t border-b lg:col-span-7 lg:border-b-0 lg:border-r'
+                : 'h-[340px] border-t'
+            } w-full`}
+            style={{ backgroundColor: palette.bg, borderColor: palette.border }}
+          >
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+
+          {mode === 'discovery' && (
+            <div
+              className="flex flex-col justify-between gap-3 border-t p-4 text-xs lg:col-span-5"
+              style={{ borderColor: palette.border }}
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {GS_PRESETS_2D.map((p, idx) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setDiscoveryIdx(idx)}
+                      className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                      style={
+                        discoveryIdx === idx
+                          ? {
+                              backgroundColor: palette.primaryFill,
+                              borderColor: palette.primary,
+                              color: palette.primary,
+                            }
+                          : {
+                              backgroundColor: palette.badgeBg,
+                              borderColor: palette.border,
+                              color: palette.textMuted,
+                            }
+                      }
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNormalize((n) => !n)}
+                  className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                  style={
+                    normalize
+                      ? {
+                          backgroundColor: palette.primaryFill,
+                          borderColor: palette.primary,
+                          color: palette.primary,
+                        }
+                      : {
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.borderStrong,
+                          color: palette.text,
+                        }
+                  }
+                >
+                  {normalize ? 'Hide Unit Circle {q₁, q₂}' : 'Normalize to Orthonormal {q₁, q₂}'}
+                </button>
+              </div>
+              <div className="border-t pt-3" style={{ borderColor: palette.border }}>
+                <MathTex
+                  tex={String.raw`\mathbf{v}_2 = \mathbf{u}_2 - \frac{\mathbf{u}_2\cdot\mathbf{v}_1}{\|\mathbf{v}_1\|^2}\mathbf{v}_1 = \begin{bmatrix}${toLatexFraction(v2_2d[0])}\\${toLatexFraction(v2_2d[1])}\end{bmatrix}`}
+                  block
+                />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar
@@ -878,35 +999,13 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
           tone: isDegenerate2D ? 'err' : 'ok',
         }}
         items={hudItems2D}
-        rightSlot={
-          <div className="flex items-center gap-1.5">
-            {mode === 'hook' && (
-              <button
-                type="button"
-                onClick={() => setNormalize((n) => !n)}
-                className="rounded border px-2 py-0.5 text-[10px] font-semibold"
-                style={{
-                  backgroundColor: normalize ? palette.primaryFill : palette.surface,
-                  borderColor: normalize ? palette.primary : palette.borderStrong,
-                  color: normalize ? palette.primary : palette.textMuted,
-                }}
-              >
-                {normalize ? 'Hide {q₁, q₂}' : 'Normalize to {q₁, q₂}'}
-              </button>
-            )}
-            {viewToggle}
-          </div>
-        }
+        rightSlot={viewToggle}
       />
 
-      <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+      <div className="grid lg:grid-cols-12">
         <div
           ref={wrapRef}
-          className={`${
-            isTwoColumn
-              ? 'h-[350px] border-b lg:col-span-7 lg:border-b-0 lg:border-r'
-              : 'h-[340px]'
-          } w-full`}
+          className="h-[350px] w-full border-b lg:col-span-7 lg:border-b-0 lg:border-r"
           style={{ backgroundColor: palette.bg, borderColor: palette.border }}
         >
           <canvas
@@ -921,75 +1020,7 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
           />
         </div>
 
-        {mode === 'discovery' && (
-          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
-            <div className="space-y-3">
-              <div
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: palette.textMuted }}
-              >
-                Presets
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {GS_PRESETS_2D.map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setDiscoveryIdx(idx)}
-                    className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                    style={
-                      discoveryIdx === idx
-                        ? {
-                            backgroundColor: palette.primaryFill,
-                            borderColor: palette.primary,
-                            color: palette.primary,
-                          }
-                        : {
-                            backgroundColor: palette.badgeBg,
-                            borderColor: palette.border,
-                            color: palette.textMuted,
-                          }
-                    }
-                  >
-                    {p.label}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                onClick={() => setNormalize((n) => !n)}
-                className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                style={
-                  normalize
-                    ? {
-                        backgroundColor: palette.primaryFill,
-                        borderColor: palette.primary,
-                        color: palette.primary,
-                      }
-                    : {
-                        backgroundColor: palette.badgeBg,
-                        borderColor: palette.borderStrong,
-                        color: palette.text,
-                      }
-                }
-              >
-                {normalize ? 'Hide Unit Circle {q₁, q₂}' : 'Normalize to Orthonormal {q₁, q₂}'}
-              </button>
-            </div>
-            <div
-              className="rounded-lg border p-3"
-              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-            >
-              <MathTex
-                tex={String.raw`\mathbf{v}_2 = \mathbf{u}_2 - \frac{\mathbf{u}_2\cdot\mathbf{v}_1}{\|\mathbf{v}_1\|^2}\mathbf{v}_1 = \begin{bmatrix}${toLatexFraction(v2_2d[0])}\\${toLatexFraction(v2_2d[1])}\end{bmatrix}`}
-                block
-              />
-            </div>
-          </div>
-        )}
-
-        {mode === 'sandbox' && (
-          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+        <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px]" style={{ color: palette.textMuted }}>
@@ -1062,20 +1093,7 @@ export const GramSchmidtVisualizer: React.FC<VisualizerGuidedProps> = ({
               />
             </div>
           </div>
-        )}
       </div>
-
-      {!isTwoColumn && (
-        <div
-          className="border-t px-4 py-2.5 text-xs"
-          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-        >
-          <MathTex
-            tex={String.raw`\mathbf{v}_2 = \mathbf{u}_2 - \frac{\mathbf{u}_2\cdot\mathbf{v}_1}{\|\mathbf{v}_1\|^2}\mathbf{v}_1 = (${toLatexFraction(effective2D.v2Src[0])}, ${toLatexFraction(effective2D.v2Src[1])}) - (${toLatexFraction(coeff2D)})(${toLatexFraction(v1_2d[0])}, ${toLatexFraction(v1_2d[1])}) = (${toLatexFraction(v2_2d[0])}, ${toLatexFraction(v2_2d[1])})`}
-            block
-          />
-        </div>
-      )}
     </div>
   );
 };

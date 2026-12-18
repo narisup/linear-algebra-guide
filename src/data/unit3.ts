@@ -17,7 +17,7 @@ export const UNIT_3: UnitData = {
       referencePdf: 'ch3-euclidean-vectors.pdf (§3.1–§3.2, pp. 131–155)',
       title: 'Vectors, Norms & Dot Product',
       bigIdea:
-        'The dot product u · v connects coordinate algebra (u₁v₁ + … + uₙvₙ) to geometry (||u|| ||v|| cos θ)—providing lengths, angles, orthogonality tests, and norm expansions in any dimension.',
+        'Measure vector lengths, distances, and angles in any dimension using the dot product, and test when two vectors are perpendicular.',
       flowType: 'rules-first',
       visualizerId: 'dot-product',
       quickFormulas: [
@@ -48,67 +48,60 @@ export const UNIT_3: UnitData = {
         String.raw`Walk me through a coordinate-free norm problem like finding $\|3\mathbf{u} - 2\mathbf{v}\|$.`,
       ],
       stage1Hook: {
-        question: String.raw`We can draw right triangles and protractors in 2D and 3D—but how can you measure lengths, distances, and the exact angle between two vectors in $\mathbb{R}^4$ or $\mathbb{R}^{1000}$ where you can’t draw a picture?`,
-        narrative: String.raw`In high school geometry, you used the Law of Cosines on a triangle formed by arrows $\mathbf{u}$, $\mathbf{v}$, and $\mathbf{u} - \mathbf{v}$:
+        question: String.raw`We can draw right triangles and protractors in 2D and 3D, so how can we measure lengths, distances, and angles in $\mathbb{R}^4$ or $\mathbb{R}^{1000}$ where we cannot draw a picture?`,
+        narrative: String.raw`In 2D or 3D, the Law of Cosines on a triangle with sides $\mathbf{u}$, $\mathbf{v}$, and $\mathbf{u} - \mathbf{v}$ gives:
 $$\|\mathbf{u} - \mathbf{v}\|^2 = \|\mathbf{u}\|^2 + \|\mathbf{v}\|^2 - 2\|\mathbf{u}\|\|\mathbf{v}\|\cos\theta.$$
-When you expand the left-hand side using coordinates, the squared terms cancel—leaving an identity connecting geometry ($\|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$) to the simplest coordinate sum imaginable: **$u_1 v_1 + u_2 v_2 + \cdots + u_n v_n$**.
+Expanding the left side in coordinates cancels the squared terms and leaves a simple sum: **$u_1 v_1 + u_2 v_2 + \cdots + u_n v_n$**.
 
-The diagram on the right shows two arrows and the angle between them. That single number $\mathbf{u} \cdot \mathbf{v}$ acts as a **directional alignment score**: positive when two arrows agree (acute), exactly zero when they snap to $90^\circ$ (orthogonal), and negative when they pull apart (obtuse)—and works identically in $\mathbb{R}^2$, $\mathbb{R}^3$, and $\mathbb{R}^n$.`,
+The diagram shows two vectors and the angle between them. That single number $\mathbf{u} \cdot \mathbf{v}$ acts as an **alignment score**: positive when the angle is acute, zero when they meet at $90^\circ$ (orthogonal), and negative when the angle is obtuse.`,
         visualCaption:
           'The sign of u · v tracks the angle: positive for acute angles, zero at 90° (orthogonal), and negative for obtuse angles.',
         takeaway:
-          'Dot product bridges algebra and geometry: compute u · v in coordinates to measure angles, test orthogonality, and expand linear-combination norms like ||2u - v||.',
+          'The dot product connects coordinate arithmetic to lengths and angles in any dimension.',
       },
       stage2Theory: {
         sourcePdf: 'ch3-euclidean-vectors.pdf (§3.1–§3.2, pp. 131–155)',
         items: [
           {
-            badge: 'Definitions 1–2 & Theorem 3.2.1 (§3.2, pp. 142–145)',
+            badge: 'Norm, Unit Vectors & Distance',
             title: 'Norm, Unit Vectors & Euclidean Distance in Rⁿ',
-            formalStatement: String.raw`For $\mathbf{v} = (v_1, \dots, v_n) \in \mathbb{R}^n$, the **norm (length)** is $\|\mathbf{v}\| = \sqrt{v_1^2 + \dots + v_n^2}$, and the **Euclidean distance** between $\mathbf{u}$ and $\mathbf{v}$ is $d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|$.
-
-**Theorem 3.2.1:** (a) $\|\mathbf{v}\| \ge 0$; (b) $\|\mathbf{v}\| = 0 \iff \mathbf{v} = \mathbf{0}$; (c) **$\|k\mathbf{v}\| = |k|\|\mathbf{v}\|$** (absolute value on $k$). Normalizing a nonzero vector $\mathbf{v}$ gives unit vector $\mathbf{u} = \frac{1}{\|\mathbf{v}\|}\mathbf{v}$.`,
+            formalStatement: String.raw`For $\mathbf{v} = (v_1, \dots, v_n) \in \mathbb{R}^n$, the **norm (length)** is $\|\mathbf{v}\| = \sqrt{v_1^2 + \dots + v_n^2}$, and the **Euclidean distance** between $\mathbf{u}$ and $\mathbf{v}$ is $d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|$. Scaling by $k$ gives **$\|k\mathbf{v}\| = |k|\|\mathbf{v}\|$**, and normalizing a nonzero vector gives the unit vector $\frac{1}{\|\mathbf{v}\|}\mathbf{v}$.`,
             math: String.raw`\|\mathbf{v}\| = \sqrt{\mathbf{v}\cdot\mathbf{v}}, \qquad \|k\mathbf{v}\| = |k|\|\mathbf{v}\|, \qquad d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\|`,
-            visualTranslation: String.raw`The norm is simply the multi-dimensional Pythagorean Theorem. And putting $|k|$ in $\|k\mathbf{v}\| = |k|\|\mathbf{v}\|$ ensures flipping a vector by $k = -3$ still gives a *positive* length $3\|\mathbf{v}\|$.`,
+            visualTranslation: String.raw`Failure case: dropping the absolute value on $k$ in $\|-3\mathbf{v}\|$ gives $-3\|\mathbf{v}\|$, which is impossible because length is never negative.`,
           },
           {
-            badge: 'Definitions 3–4 & Theorems 3.2.2–3.2.3 (§3.2, pp. 145–148)',
+            badge: 'Algebraic & Geometric Dot Product',
             title: 'Geometric & Algebraic Dot Product and Linearity',
-            formalStatement: String.raw`For $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$, the **dot product (Euclidean inner product)** is $\mathbf{u}\cdot\mathbf{v} = u_1 v_1 + \cdots + u_n v_n = \mathbf{u}^T \mathbf{v}$. For nonzero $\mathbf{u}, \mathbf{v}$, the angle $\theta \in [0, \pi]$ satisfies $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$.
-
-It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), distributivity ($\mathbf{u}\cdot(\mathbf{v}+\mathbf{w}) = \mathbf{u}\cdot\mathbf{v} + \mathbf{u}\cdot\mathbf{w}$), homogeneity ($k(\mathbf{u}\cdot\mathbf{v}) = (k\mathbf{u})\cdot\mathbf{v}$), and positivity ($\mathbf{v}\cdot\mathbf{v} = \|\mathbf{v}\|^2 \ge 0$).`,
+            formalStatement: String.raw`For $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$, the **dot product** is $\mathbf{u}\cdot\mathbf{v} = u_1 v_1 + \cdots + u_n v_n = \mathbf{u}^T \mathbf{v}$. For nonzero vectors, the angle $\theta \in [0, \pi]$ satisfies $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$. It obeys symmetry, distributivity, scalar homogeneity, and the adjoint identity $A\mathbf{u}\cdot\mathbf{v} = \mathbf{u}\cdot A^T \mathbf{v}$.`,
             math: String.raw`\cos\theta = \frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}, \qquad \|a\mathbf{u} + b\mathbf{v}\|^2 = a^2\|\mathbf{u}\|^2 + 2ab(\mathbf{u}\cdot\mathbf{v}) + b^2\|\mathbf{v}\|^2`,
-            bullets: [
-              String.raw`**Matrix Adjoint Identity (Eq. 3.2.26, p. 151):** For any $n\times n$ matrix $A$, $A\mathbf{u}\cdot\mathbf{v} = \mathbf{u}\cdot A^T \mathbf{v}$.`,
-            ],
-            visualTranslation: String.raw`Because dot product distributes like FOIL, you NEVER need vector coordinates to find $\|2\mathbf{u} - \mathbf{v}\|$—just square it into $(2\mathbf{u} - \mathbf{v})\cdot(2\mathbf{u} - \mathbf{v})$, plug in $\|\mathbf{u}\|, \|\mathbf{v}\|, \mathbf{u}\cdot\mathbf{v}$, and take the square root.`,
+            visualTranslation: String.raw`Failure case: $\|2\mathbf{u} - \mathbf{v}\| \neq 2\|\mathbf{u}\| - \|\mathbf{v}\|$ because norms do not distribute; always square into a dot product first, then take the square root.`,
           },
           {
-            badge: 'Theorems 3.2.4–3.2.6 (§3.2, pp. 149–150)',
+            badge: 'Cauchy–Schwarz & Triangle Inequalities',
             title: 'Cauchy–Schwarz, Triangle & Parallelogram Inequalities',
-            formalStatement: String.raw`**Theorem 3.2.4 (Cauchy–Schwarz):** For all $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$, $|\mathbf{u}\cdot\mathbf{v}| \le \|\mathbf{u}\|\|\mathbf{v}\|$ (equality iff parallel).
-**Theorem 3.2.5 (Triangle Inequality):** $\|\mathbf{u} + \mathbf{v}\| \le \|\mathbf{u}\| + \|\mathbf{v}\|$.
-**Theorem 3.2.6 (Parallelogram Equation):** $\|\mathbf{u}+\mathbf{v}\|^2 + \|\mathbf{u}-\mathbf{v}\|^2 = 2(\|\mathbf{u}\|^2 + \|\mathbf{v}\|^2)$.`,
+            formalStatement: String.raw`**Cauchy–Schwarz Inequality:** $|\mathbf{u}\cdot\mathbf{v}| \le \|\mathbf{u}\|\|\mathbf{v}\|$ (equality holds iff $\mathbf{u}$ and $\mathbf{v}$ are parallel).
+**Triangle Inequality:** $\|\mathbf{u} + \mathbf{v}\| \le \|\mathbf{u}\| + \|\mathbf{v}\|$.
+**Parallelogram Equation:** $\|\mathbf{u}+\mathbf{v}\|^2 + \|\mathbf{u}-\mathbf{v}\|^2 = 2(\|\mathbf{u}\|^2 + \|\mathbf{v}\|^2)$.`,
             math: String.raw`|\mathbf{u}\cdot\mathbf{v}| \le \|\mathbf{u}\|\|\mathbf{v}\|, \qquad \|\mathbf{u}+\mathbf{v}\| \le \|\mathbf{u}\| + \|\mathbf{v}\|`,
-            visualTranslation: String.raw`Cauchy–Schwarz says $|\cos\theta| \le 1$—two vectors can never align *more* than 100%. The Triangle Inequality says walking straight along $\mathbf{u}+\mathbf{v}$ is never longer than taking the two-leg detour along $\mathbf{u}$ then $\mathbf{v}$.`,
+            visualTranslation: String.raw`Failure case: $|\mathbf{u}\cdot\mathbf{v}|$ can never exceed $\|\mathbf{u}\|\|\mathbf{v}\|$ because $|\cos\theta| \le 1$; two vectors with norms $2$ and $3$ can never have dot product $7$.`,
           },
         ],
         examRadar: [
           {
             trapTitle: 'Pitfall #1: No Cancellation Law & Undefined Expressions',
-            detail: String.raw`**Anton §3.2 TF(f)–(h) & Ex. 15:** $\mathbf{u}\cdot\mathbf{v} = \mathbf{u}\cdot\mathbf{w}$ does NOT imply $\mathbf{v}=\mathbf{w}$ (only $\mathbf{u}\perp(\mathbf{v}-\mathbf{w})$). $\mathbf{u}\cdot\mathbf{v} = 0$ does NOT force $\mathbf{u}=\mathbf{0}$ or $\mathbf{v}=\mathbf{0}$. And expressions like $\mathbf{u}\cdot(\mathbf{v}\cdot\mathbf{w})$ or $(\mathbf{u}\cdot\mathbf{v}) + \mathbf{w}$ are **meaningless** (scalar dotted/added with vector).`,
+            detail: String.raw`$\mathbf{u}\cdot\mathbf{v} = \mathbf{u}\cdot\mathbf{w}$ does NOT imply $\mathbf{v}=\mathbf{w}$ (only $\mathbf{u}\perp(\mathbf{v}-\mathbf{w})$). $\mathbf{u}\cdot\mathbf{v} = 0$ does NOT force $\mathbf{u}=\mathbf{0}$ or $\mathbf{v}=\mathbf{0}$. Expressions like $\mathbf{u}\cdot(\mathbf{v}\cdot\mathbf{w})$ or $(\mathbf{u}\cdot\mathbf{v}) + \mathbf{w}$ are **meaningless** (scalar dotted or added with a vector).`,
           },
           {
             trapTitle: 'Pitfall #2: Backwards Triangle Inequality',
-            detail: String.raw`Is $\|\mathbf{u}+\mathbf{v}\| + \|\mathbf{u}-\mathbf{v}\| \le \|2\mathbf{u}\|$ always true? **FALSE—it's backwards.** By the Triangle Inequality, $\|2\mathbf{u}\| = \|(\mathbf{u}+\mathbf{v}) + (\mathbf{u}-\mathbf{v})\| \le \|\mathbf{u}+\mathbf{v}\| + \|\mathbf{u}-\mathbf{v}\|$.`,
+            detail: String.raw`Is $\|\mathbf{u}+\mathbf{v}\| + \|\mathbf{u}-\mathbf{v}\| \le \|2\mathbf{u}\|$ always true? **FALSE, it is backwards.** By the Triangle Inequality, $\|2\mathbf{u}\| = \|(\mathbf{u}+\mathbf{v}) + (\mathbf{u}-\mathbf{v})\| \le \|\mathbf{u}+\mathbf{v}\| + \|\mathbf{u}-\mathbf{v}\|$.`,
           },
           {
             trapTitle: 'Pitfall #3: Orthogonal to the Same Vector in R³',
-            detail: String.raw`"If $\mathbf{u}\cdot\mathbf{v} = 0$ and $\mathbf{u}\cdot\mathbf{w} = 0$, then $\mathbf{v} = k\mathbf{w}$" is **FALSE in $\mathbb{R}^3$.** (Both $\mathbf{i}$ and $\mathbf{j}$ are perpendicular to $\mathbf{k}$, yet $\mathbf{i}$ and $\mathbf{j}$ aren't scalar multiples)`,
+            detail: String.raw`"If $\mathbf{u}\cdot\mathbf{v} = 0$ and $\mathbf{u}\cdot\mathbf{w} = 0$, then $\mathbf{v} = k\mathbf{w}$" is **FALSE in $\mathbb{R}^3$.** (Both $\mathbf{i}$ and $\mathbf{j}$ are perpendicular to $\mathbf{k}$, yet $\mathbf{i}$ and $\mathbf{j}$ are not scalar multiples.)`,
           },
           {
             trapTitle: 'Pitfall #4: Forgetting |k| or √ When Solving Norms',
-            detail: String.raw`**Anton §3.2 Ex. 7:** Solving $\|k\mathbf{v}\| = 5$ gives TWO scalars $k = \pm \frac{5}{\|\mathbf{v}\|}$ (don't drop the negative). And after finding $\|2\mathbf{u}-\mathbf{v}\|^2 = 33$, take $\sqrt{33}$.`,
+            detail: String.raw`Solving $\|k\mathbf{v}\| = 5$ gives TWO scalars $k = \pm \frac{5}{\|\mathbf{v}\|}$ (do not drop the negative). After finding $\|2\mathbf{u}-\mathbf{v}\|^2 = 33$, take $\sqrt{33}$.`,
           },
         ],
       },
@@ -123,7 +116,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
             title: 'Compute Norms ||u|| and ||v||',
             narration: String.raw`Both vectors have $x = 0$, so they lie cleanly in the $yz$-plane. Compute each length using the Euclidean norm formula:`,
             algebra: String.raw`\|\mathbf{u}\| = \sqrt{0^2 + 0^2 + 1^2} = 1, \qquad \|\mathbf{v}\| = \sqrt{0^2 + 2^2 + 2^2} = \sqrt{8} = 2\sqrt{2}`,
-            visualCue: 'Plotting u = (0, 0, 1) [cyan, length 1] and v = (0, 2, 2) [emerald, length 2√2] in the yz-plane.',
+            visualCue: 'Plotting u = (0, 0, 1) and v = (0, 2, 2) in the yz-plane.',
           },
           {
             stepNumber: 2,
@@ -144,7 +137,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
               studentInitials: 'SP',
               avatarColor: 'cyan',
               question: String.raw`Can $\theta$ ever be greater than $180^\circ$ (like $270^\circ$)?`,
-              answer: String.raw`No. By Definition 3, the angle $\theta$ between two tail-to-tail vectors is ALWAYS the *smaller* angle in $[0, \pi]$ ($0^\circ$ to $180^\circ$), which matches the exact range of $\cos^{-1}$.`,
+              answer: String.raw`No. The angle $\theta$ between two tail-to-tail vectors is ALWAYS the smaller angle in $[0, \pi]$ ($0^\circ$ to $180^\circ$), which matches the range of $\cos^{-1}$.`,
             },
           },
           {
@@ -157,16 +150,16 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
           {
             stepNumber: 5,
             title: 'Compute Euclidean Distance d(u, v) = ||u - v||',
-            narration: String.raw`Subtract $\mathbf{u} - \mathbf{v} = (0, -2, -1)$ (the rose arrow from tip of $\mathbf{v}$ to tip of $\mathbf{u}$) and take its norm:`,
+            narration: String.raw`Subtract $\mathbf{u} - \mathbf{v} = (0, -2, -1)$ (the vector from the tip of $\mathbf{v}$ to the tip of $\mathbf{u}$) and take its norm:`,
             algebra: String.raw`d(\mathbf{u}, \mathbf{v}) = \|\mathbf{u} - \mathbf{v}\| = \sqrt{0^2 + (-2)^2 + (-1)^2} = \sqrt{5}`,
-            visualCue: 'Drawing the rose difference arrow u - v connecting the tips with exact length √5',
+            visualCue: 'Drawing the difference vector u - v connecting the tips with exact length √5',
             qa: {
               id: 'qa-23-s5',
               studentName: 'Dylan',
               studentInitials: 'DL',
               avatarColor: 'amber',
               question: String.raw`Does $d(\mathbf{u}, \mathbf{v}) = d(\mathbf{v}, \mathbf{u})$?`,
-              answer: String.raw`Yes. Because $\mathbf{v} - \mathbf{u} = -(\mathbf{u} - \mathbf{v})$, Theorem 3.2.1(c) gives $\|\mathbf{v} - \mathbf{u}\| = |-1|\|\mathbf{u} - \mathbf{v}\| = \|\mathbf{u} - \mathbf{v}\|$. Distance never depends on which point you start from.`,
+              answer: String.raw`Yes. Because $\mathbf{v} - \mathbf{u} = -(\mathbf{u} - \mathbf{v})$, scaling by $-1$ preserves length: $\|\mathbf{v} - \mathbf{u}\| = |-1|\|\mathbf{u} - \mathbf{v}\| = \|\mathbf{u} - \mathbf{v}\|$. Distance never depends on which point you start from.`,
             },
           },
         ],
@@ -177,7 +170,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
         sourceRef: 'Anton §3.2 Example 7 (p. 147)',
         difficulty: 'Advanced',
         problemStatement: String.raw`**Part A:** Given $\|\mathbf{u}\| = 2$, $\|\mathbf{v}\| = 3$, and $\mathbf{u}\cdot\mathbf{v} = -2$, evaluate $\|2\mathbf{u} - \mathbf{v}\|$ (notice NO components are given).
-**Part B (Anton §3.2 Ex. 7):** Find the angle $\theta$ between a body diagonal of a cube of arbitrary side length $k > 0$ and one of its edges.`,
+**Part B:** Find the angle $\theta$ between a body diagonal of a cube of arbitrary side length $k > 0$ and one of its edges.`,
         steps: [
           {
             stepNumber: 1,
@@ -187,7 +180,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
           },
           {
             stepNumber: 2,
-            title: 'Part A: Expand Using Theorems 3.2.2 & 3.2.3 (Symmetry & Distributivity)',
+            title: 'Part A: Expand Using Symmetry & Distributivity',
             narration: String.raw`FOIL the dot product cleanly, combining $-2(\mathbf{u}\cdot\mathbf{v}) - 2(\mathbf{v}\cdot\mathbf{u}) = -4(\mathbf{u}\cdot\mathbf{v})$ by symmetry:`,
             algebra: String.raw`\|2\mathbf{u} - \mathbf{v}\|^2 = 4(\mathbf{u}\cdot\mathbf{u}) - 4(\mathbf{u}\cdot\mathbf{v}) + (\mathbf{v}\cdot\mathbf{v}) = 4\|\mathbf{u}\|^2 - 4(\mathbf{u}\cdot\mathbf{v}) + \|\mathbf{v}\|^2`,
             qa: {
@@ -207,7 +200,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
           },
           {
             stepNumber: 4,
-            title: 'Part B (Anton Ex. 7): Angle of a Cube’s Body Diagonal',
+            title: 'Part B: Angle of a Cube’s Body Diagonal',
             narration: String.raw`Place one corner of the cube at the origin with edge $\mathbf{u}_1 = (k, 0, 0)$ ($k > 0$) and body diagonal $\mathbf{d} = (k, k, k)$. Watch the arbitrary side length $k$ cancel completely.`,
             algebra: String.raw`\cos\theta = \frac{\mathbf{u}_1 \cdot \mathbf{d}}{\|\mathbf{u}_1\|\|\mathbf{d}\|} = \frac{k^2}{(k)(\sqrt{k^2 + k^2 + k^2})} = \frac{k^2}{k^2\sqrt{3}} = \frac{1}{\sqrt{3}} \implies \theta = \cos^{-1}\!\left(\frac{1}{\sqrt{3}}\right) \approx 54.74^\circ`,
             qa: {
@@ -220,22 +213,22 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
             },
           },
         ],
-        finalSummary: String.raw`Never guess linear-combination lengths—ALWAYS square into a dot product, watch double negatives, and take $\sqrt{\cdot}$ at the finish line.`,
+        finalSummary: String.raw`Never guess linear-combination lengths: ALWAYS square into a dot product, watch double negatives, and take $\sqrt{\cdot}$ at the finish line.`,
       },
       stage5Lab: {
-        intro: String.raw`Drag both $\mathbf{u}$ (cyan) and $\mathbf{v}$ (emerald) on the interactive plane below to explore orthogonality, Cauchy–Schwarz equality, and the norm expansion from Example 2.`,
+        intro: String.raw`Drag both $\mathbf{u}$ and $\mathbf{v}$ on the interactive plane below to explore orthogonality, Cauchy–Schwarz equality, and the norm expansion from Example 2.`,
         challenges: [
           {
             id: 'ch-23-1',
             title: 'Saturate the Cauchy–Schwarz Meter to 100%',
             instruction: String.raw`Drag $\mathbf{v}$ until the **Cauchy-Schwarz Inequality** bar hits $100\%$ equality ($|\mathbf{u}\cdot\mathbf{v}| = \|\mathbf{u}\|\|\mathbf{v}\|$).`,
-            revealInsight: String.raw`Equality happens ONLY at $\theta = 0^\circ$ (same direction) or $\theta = 180^\circ$ (exact opposite direction)—i.e., when $\mathbf{u}$ and $\mathbf{v}$ are parallel.`,
+            revealInsight: String.raw`Equality happens ONLY at $\theta = 0^\circ$ (same direction) or $\theta = 180^\circ$ (exact opposite direction), when $\mathbf{u}$ and $\mathbf{v}$ are parallel.`,
           },
           {
             id: 'ch-23-2',
             title: 'Verify Example 2 Geometrically',
-            instruction: String.raw`Click **Load Example 2 Geometry** and verify the yellow dashed arrow $2\mathbf{u} - \mathbf{v}$ has length $\sqrt{33} \approx 5.74$.`,
-            revealInsight: String.raw`Because $\mathbf{u}\cdot\mathbf{v} = -2 < 0$, $\mathbf{u}$ and $\mathbf{v}$ point in an *obtuse* angle—so subtracting $\mathbf{v}$ from $2\mathbf{u}$ actually stretches $2\mathbf{u} - \mathbf{v}$ LONGER than $4 + 0$.`,
+            instruction: String.raw`Click **Load Example 2 Geometry** and verify the dashed arrow $2\mathbf{u} - \mathbf{v}$ has length $\sqrt{33} \approx 5.74$.`,
+            revealInsight: String.raw`Because $\mathbf{u}\cdot\mathbf{v} = -2 < 0$, $\mathbf{u}$ and $\mathbf{v}$ point in an *obtuse* angle, so subtracting $\mathbf{v}$ from $2\mathbf{u}$ stretches $2\mathbf{u} - \mathbf{v}$ LONGER than $4 + 0$.`,
           },
           {
             id: 'ch-23-3',
@@ -293,7 +286,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
             { label: 'E', text: String.raw`$k = \frac{5}{\sqrt{11}}$` },
           ],
           correct: 'B',
-          hint: String.raw`Use Theorem 3.2.1(c): $\|k\mathbf{v}\| = |k|\|\mathbf{v}\|$.`,
+          hint: String.raw`Use $\|k\mathbf{v}\| = |k|\|\mathbf{v}\|$.`,
           solution: String.raw`Compute $\|\mathbf{v}\| = \sqrt{(-2)^2 + 3^2 + 0^2 + 6^2} = \sqrt{4 + 9 + 36} = \sqrt{49} = 7$. Then $|k|\cdot 7 = 5 \implies k = \pm \frac{5}{7}$.`,
         },
         {
@@ -321,7 +314,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
       referencePdf: 'ch3-euclidean-vectors.pdf (§3.3–§3.4, pp. 155–172)',
       title: 'Projections, Lines & Planes',
       bigIdea:
-        'Orthogonal projection splits any vector u uniquely into a component along a (proj_a(u)) plus a perpendicular residual (u - proj_a(u)), and projecting onto a normal vector yields point-to-line and point-to-plane distance formulas.',
+        'Split any vector into a shadow along a given direction plus a perpendicular drop, and use that geometry to measure distances to lines and planes.',
       flowType: 'rules-first',
       visualizerId: 'projection',
       quickFormulas: [
@@ -338,7 +331,7 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
         {
           label: 'Point-to-3D-Line Distance',
           math: String.raw`D_{\text{line in }\mathbb{R}^3} = \left\|\overrightarrow{QP_0} - \operatorname{proj}_{\mathbf{d}}\!\left(\overrightarrow{QP_0}\right)\right\| = \frac{\left\|\overrightarrow{QP_0}\times\mathbf{d}\right\|}{\|\mathbf{d}\|}`,
-          rule: String.raw`A line in $\mathbb{R}^3$ has NO single normal—use orthogonal residual from $\mathbf{d}$.`,
+          rule: String.raw`A line in $\mathbb{R}^3$ has NO single normal; use the orthogonal residual from $\mathbf{d}$.`,
         },
         {
           label: 'Lines, Planes & Dimension Trap',
@@ -352,51 +345,44 @@ It obeys symmetry ($\mathbf{u}\cdot\mathbf{v} = \mathbf{v}\cdot\mathbf{u}$), dis
         String.raw`Why is $3x - y = 2$ a line in $\mathbb{R}^2$ yet a full plane in $\mathbb{R}^3$?`,
       ],
       stage1Hook: {
-        question: String.raw`You want to decompose a force $\mathbf{u}$ into the part pushing *along* a ramp $\mathbf{a}$ and the part pressing *straight into* the ramp—or find the shortest perpendicular distance from a drone $P_0$ to a slanted wall. What single geometric picture solves BOTH?`,
-        narrative: String.raw`Picture a flashlight shining straight down (perpendicular) onto the dashed line along $\mathbf{a}$ in the diagram on the right.
+        question: String.raw`You want to split a force $\mathbf{u}$ into the part pushing *along* a ramp $\mathbf{a}$ and the part pressing *straight into* the ramp, or find the shortest distance from a point $P_0$ to a slanted wall. What single geometric picture solves BOTH?`,
+        narrative: String.raw`Picture a flashlight shining straight down (perpendicular) onto the dashed line along $\mathbf{a}$ in the diagram.
 
 The vector $\mathbf{u}$ always splits into two perpendicular legs:
-1. **The Parallel Shadow ($\mathbf{w}_1$):** The emerald arrow sliding strictly along the line of $\mathbf{a}$—even flipping behind the origin when the angle goes past $90^\circ$.
-2. **The $90^\circ$ Perpendicular Drop ($\mathbf{w}_2$):** The rose arrow dropping straight from the tip of $\mathbf{u}$ onto the line at a locked right angle—giving the **shortest possible distance** from a point to any line or plane.
+1. **The Parallel Shadow ($\mathbf{w}_1$):** The component sliding strictly along the line of $\mathbf{a}$, flipping behind the origin when the angle goes past $90^\circ$.
+2. **The $90^\circ$ Perpendicular Drop ($\mathbf{w}_2$):** The residual dropping straight from the tip of $\mathbf{u}$ onto the line at a right angle, giving the **shortest possible distance** from a point to any line or plane.
 
-A useful question to keep in mind: if $\mathbf{a}$ is stretched or shrunk without changing its direction, should the shadow $\mathbf{w}_1$ change? The formula in Stage 2 answers this.`,
+Notice that stretching or shrinking $\mathbf{a}$ without changing its direction should not change the shadow $\mathbf{w}_1$ at all.`,
         visualCaption:
-          'The vector u splits into an emerald shadow w₁ along a and a 90° perpendicular drop w₂.',
+          'The vector u splits into a parallel shadow w₁ along a and a 90° perpendicular drop w₂.',
         takeaway:
-          'Projection is the component parallel to a, and the residual is the 90° drop perpendicular to a. Every distance formula in §3.3–3.4 measures the length of one of these two components.',
+          'Projection is the component parallel to a, and the residual is the 90° drop perpendicular to a. Every distance formula measures the length of one of these two components.',
       },
       stage2Theory: {
         sourcePdf: 'ch3-euclidean-vectors.pdf (§3.3–§3.4, pp. 155–172)',
         items: [
           {
-            badge: 'Theorems 3.3.2 & 3.3.3 (§3.3, pp. 158–160)',
+            badge: 'Projection Theorem & Pythagoras',
             title: 'Projection Theorem & Pythagoras in Rⁿ',
-            formalStatement: String.raw`**Theorem 3.3.2 (Projection Theorem):** If $\mathbf{u}$ and $\mathbf{a}$ are vectors in $\mathbb{R}^n$ with $\mathbf{a} \neq \mathbf{0}$, then $\mathbf{u}$ can be expressed **uniquely** as $\mathbf{u} = \mathbf{w}_1 + \mathbf{w}_2$, where $\mathbf{w}_1$ is a scalar multiple of $\mathbf{a}$ (vector component along $\mathbf{a}$) and $\mathbf{w}_2$ is orthogonal to $\mathbf{a}$:
+            formalStatement: String.raw`**Projection Theorem:** If $\mathbf{u}$ and $\mathbf{a}$ are vectors in $\mathbb{R}^n$ with $\mathbf{a} \neq \mathbf{0}$, then $\mathbf{u}$ splits **uniquely** as $\mathbf{u} = \mathbf{w}_1 + \mathbf{w}_2$, where $\mathbf{w}_1$ is parallel to $\mathbf{a}$ and $\mathbf{w}_2$ is orthogonal to $\mathbf{a}$:
 $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a}, \qquad \mathbf{w}_2 = \mathbf{u} - \operatorname{proj}_{\mathbf{a}}\mathbf{u}$$
-**Theorem 3.3.3 (Pythagoras in $\mathbb{R}^n$):** Since $\mathbf{w}_1 \perp \mathbf{w}_2$, $\|\mathbf{u}\|^2 = \|\mathbf{w}_1\|^2 + \|\mathbf{w}_2\|^2$.`,
+Because $\mathbf{w}_1 \perp \mathbf{w}_2$, the Pythagorean Theorem gives $\|\mathbf{u}\|^2 = \|\mathbf{w}_1\|^2 + \|\mathbf{w}_2\|^2$.`,
             math: String.raw`\operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a}, \qquad \left\|\operatorname{proj}_{\mathbf{a}}\mathbf{u}\right\| = \frac{|\mathbf{u}\cdot\mathbf{a}|}{\|\mathbf{a}\|} = \|\mathbf{u}\||\cos\theta|`,
-            visualTranslation: String.raw`Notice why $\|\mathbf{a}\|^2$ (NOT $\|\mathbf{a}\|$) sits in the denominator: write $\operatorname{proj}_{\mathbf{a}}\mathbf{u} = (\mathbf{u}\cdot\hat{\mathbf{a}})\hat{\mathbf{a}}$ using unit vector $\hat{\mathbf{a}} = \mathbf{a}/\|\mathbf{a}\|$—dividing by $\|\mathbf{a}\|$ TWICE produces $\|\mathbf{a}\|^2$ so the length of $\mathbf{a}$ cancels completely.`,
+            visualTranslation: String.raw`Failure case: putting $\|\mathbf{a}\|$ instead of $\|\mathbf{a}\|^2$ in the denominator breaks scale invariance, so doubling $\mathbf{a}$ would wrongly double the shadow.`,
           },
           {
-            badge: 'Theorems 3.3.1 & 3.3.4 (§3.3, pp. 156–161)',
+            badge: 'Point-Normal Equations & Distance',
             title: 'Point-Normal Equations & Point-to-Line / Plane Distance',
-            formalStatement: String.raw`**Theorem 3.3.1:** $ax + by + c = 0$ defines a line in $\mathbb{R}^2$ with normal $\mathbf{n} = (a, b)$; $ax + by + cz + d = 0$ defines a plane in $\mathbb{R}^3$ with normal $\mathbf{n} = (a, b, c)$. Both come from $\mathbf{n}\cdot\overrightarrow{P_0 P} = 0$.
-
-**Theorem 3.3.4 (Distance Formulas):** Proved directly via $D = \|\operatorname{proj}_{\mathbf{n}}(\overrightarrow{QP_0})\|$:`,
+            formalStatement: String.raw`$ax + by + c = 0$ defines a line in $\mathbb{R}^2$ with normal $\mathbf{n} = (a, b)$, and $ax + by + cz + d = 0$ defines a plane in $\mathbb{R}^3$ with normal $\mathbf{n} = (a, b, c)$. Projecting $\overrightarrow{QP_0}$ onto $\mathbf{n}$ yields the distance formulas below. For a line in $\mathbb{R}^3$ (which has no single normal), measure the perpendicular residual $D = \|\mathbf{u} - \operatorname{proj}_{\mathbf{d}}\mathbf{u}\|$ from direction $\mathbf{d}$.`,
             math: String.raw`D_{\text{line in }\mathbb{R}^2} = \frac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}}, \qquad D_{\text{plane in }\mathbb{R}^3} = \frac{|ax_0 + by_0 + cz_0 + d|}{\sqrt{a^2 + b^2 + c^2}}`,
-            bullets: [
-              String.raw`**Point-to-3D-Line Distance:** A line in $\mathbb{R}^3$ has NO single normal vector. Instead, pick any base point $Q$ on the line with direction $\mathbf{d}$, form $\mathbf{u} = \overrightarrow{QP_0}$, and measure the perpendicular residual $D = \left\|\mathbf{u} - \operatorname{proj}_{\mathbf{d}}\mathbf{u}\right\|$.`,
-            ],
-            visualTranslation: String.raw`The normal vector $\mathbf{n}$ pokes straight out of the line or plane at $90^\circ$. Taking any slanted vector $\overrightarrow{QP_0}$ from the plane to $P_0$ and dropping its shadow onto $\mathbf{n}$ automatically extracts the exact perpendicular height $D$.`,
+            visualTranslation: String.raw`Failure case: reading $d$ before moving all constants to the left-hand side ($= 0$) flips the sign of $d$ and gives the wrong distance.`,
           },
           {
-            badge: 'Theorems 3.4.1–3.4.4 (§3.4, pp. 164–170)',
+            badge: 'Vector Lines, Planes & Linear Systems',
             title: 'Vector/Parametric Lines, Planes & Linear System Geometry',
-            formalStatement: String.raw`**Theorems 3.4.1–3.4.2:** A line through $\mathbf{x}_0$ parallel to $\mathbf{v} \neq \mathbf{0}$ is $\mathbf{x} = \mathbf{x}_0 + t\mathbf{v}$. A plane through $\mathbf{x}_0$ parallel to noncollinear $\mathbf{v}_1, \mathbf{v}_2$ is $\mathbf{x} = \mathbf{x}_0 + t_1\mathbf{v}_1 + t_2\mathbf{v}_2$.
-
-**Theorem 3.4.3–3.4.4:** Solutions to $A\mathbf{x} = \mathbf{0}$ are all vectors orthogonal to every row of $A$; the general solution of consistent $A\mathbf{x} = \mathbf{b}$ translates that homogeneous solution space by **any particular solution $\mathbf{x}_0$** (NOT by $\mathbf{b}$).`,
+            formalStatement: String.raw`A line through $\mathbf{x}_0$ parallel to $\mathbf{v} \neq \mathbf{0}$ is $\mathbf{x} = \mathbf{x}_0 + t\mathbf{v}$, and a plane through $\mathbf{x}_0$ parallel to noncollinear $\mathbf{v}_1, \mathbf{v}_2$ is $\mathbf{x} = \mathbf{x}_0 + t_1\mathbf{v}_1 + t_2\mathbf{v}_2$. Solutions to $A\mathbf{x} = \mathbf{0}$ are orthogonal to every row of $A$, and the general solution of consistent $A\mathbf{x} = \mathbf{b}$ translates that homogeneous solution space by **any particular solution $\mathbf{x}_0$** (not by $\mathbf{b}$).`,
             math: String.raw`\mathbf{x} = \mathbf{x}_0 + t\mathbf{v} \;\; (\text{line}), \qquad \mathbf{x} = \mathbf{x}_0 + t_1\mathbf{v}_1 + t_2\mathbf{v}_2 \;\; (\text{plane})`,
-            visualTranslation: String.raw`A single linear equation $3x - y = 2$ cuts down dimension by 1: in $\mathbb{R}^2$ that leaves a 1D line, whereas in $\mathbb{R}^3$ ($z$ is completely free) it leaves a **2D vertical plane**.`,
+            visualTranslation: String.raw`Failure case: in $\mathbb{R}^3$, $3x - y = 2$ leaves $z$ completely free, so it describes a **2D plane** rather than a 1D line.`,
           },
         ],
         examRadar: [
@@ -406,15 +392,15 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
           },
           {
             trapTitle: 'Pitfall #2: Denominator ||a||² vs. ||a||',
-            detail: String.raw`Projecting $\mathbf{u} = (0, 3, 2, -3)$ onto $\mathbf{v} = (1, -1, 3, 0)$ gives $\frac{3}{11}(1,-1,3,0)$. Distractor (b) puts $\sqrt{11}$ in the denominator specifically to catch students who divide by $\|\mathbf{v}\|$ instead of $\|\mathbf{v}\|^2$.`,
+            detail: String.raw`Projecting $\mathbf{u} = (0, 3, 2, -3)$ onto $\mathbf{v} = (1, -1, 3, 0)$ gives $\frac{3}{11}(1,-1,3,0)$. Distractor choices often put $\sqrt{11}$ in the denominator to catch students who divide by $\|\mathbf{v}\|$ instead of $\|\mathbf{v}\|^2$.`,
           },
           {
             trapTitle: 'Pitfall #3: Move Everything to LHS Before Reading c or d',
-            detail: String.raw`**Anton §3.3 Ex. 7:** For $2x - 3y + 6z = -1$, you MUST rewrite as $2x - 3y + 6z + 1 = 0$ ($d = +1$, NOT $-1$) before plugging into Theorem 3.3.4.`,
+            detail: String.raw`For $2x - 3y + 6z = -1$, you MUST rewrite as $2x - 3y + 6z + 1 = 0$ ($d = +1$, NOT $-1$) before applying the point-to-plane distance formula.`,
           },
           {
-            trapTitle: 'Pitfall #4: Adding x₀ vs. Adding b (§3.4 TF(e))',
-            detail: String.raw`**Anton §3.4 TF(e):** "The general solution of $A\mathbf{x}=\mathbf{b}$ is obtained by adding $\mathbf{b}$ to the general solution of $A\mathbf{x}=\mathbf{0}$" is **FALSE.** You add a *particular solution* $\mathbf{x}_0$, NOT the RHS vector $\mathbf{b}$ ($\mathbf{b}$ might not even have the same dimension as $\mathbf{x}$).`,
+            trapTitle: 'Pitfall #4: Adding x₀ vs. Adding b',
+            detail: String.raw`"The general solution of $A\mathbf{x}=\mathbf{b}$ is obtained by adding $\mathbf{b}$ to the general solution of $A\mathbf{x}=\mathbf{0}$" is **FALSE.** You add a *particular solution* $\mathbf{x}_0$, NOT the right-hand vector $\mathbf{b}$ ($\mathbf{b}$ might not even have the same dimension as $\mathbf{x}$).`,
           },
         ],
       },
@@ -429,7 +415,7 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
             title: 'Identify Both Vectors & Which Vector Goes in the Subscript',
             narration: String.raw`We are projecting $\mathbf{u} = (2, -1, 3)$ **onto $\mathbf{a} = (4, -1, 2)$**. That means $\mathbf{a}$ goes into the subscript, into the denominator $\|\mathbf{a}\|^2$, AND outside the fraction as the direction vector.`,
             algebra: String.raw`\mathbf{u} = (2, -1, 3), \qquad \mathbf{a} = (4, -1, 2), \qquad \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a}`,
-            visualCue: 'Drawing u (cyan) and direction a (amber) inside the exact 2D plane they determine.',
+            visualCue: 'Drawing u and direction a inside the exact 2D plane they determine.',
           },
           {
             stepNumber: 2,
@@ -443,7 +429,7 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
               studentInitials: 'CB',
               avatarColor: 'amber',
               question: String.raw`What if $\mathbf{u}\cdot\mathbf{a}$ came out **negative**? Does projection break?`,
-              answer: String.raw`Not at all. A negative numerator simply means the angle between $\mathbf{u}$ and $\mathbf{a}$ is obtuse, so the shadow $\operatorname{proj}_{\mathbf{a}}\mathbf{u}$ points in the **opposite direction** along the line of $\mathbf{a}$ (Anton Fig. 3.3.2c).`,
+              answer: String.raw`Not at all. A negative numerator simply means the angle between $\mathbf{u}$ and $\mathbf{a}$ is obtuse, so the shadow $\operatorname{proj}_{\mathbf{a}}\mathbf{u}$ points in the **opposite direction** along the line of $\mathbf{a}$.`,
             },
           },
           {
@@ -451,14 +437,14 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
             title: 'Scale a to Obtain the Parallel Shadow w₁ = proj_a(u)',
             narration: String.raw`Reduce $\frac{15}{21} = \frac{5}{7}$ and multiply every entry of $\mathbf{a} = (4, -1, 2)$ by $\frac{5}{7}$:`,
             algebra: String.raw`\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{15}{21}(4, -1, 2) = \frac{5}{7}(4, -1, 2) = \left(\frac{20}{7},\; -\frac{5}{7},\; \frac{10}{7}\right)`,
-            visualCue: 'Showing the emerald parallel component w₁ = (20/7, -5/7, 10/7) along the line of a.',
+            visualCue: 'Showing the parallel component w₁ = (20/7, -5/7, 10/7) along the line of a.',
           },
           {
             stepNumber: 4,
             title: 'Subtract to Find the Orthogonal Component w₂ = u - w₁',
             narration: String.raw`Write $\mathbf{u} = \left(\frac{14}{7}, -\frac{7}{7}, \frac{21}{7}\right)$ with common denominator $7$ and subtract $\mathbf{w}_1$:`,
             algebra: String.raw`\mathbf{w}_2 = \mathbf{u} - \mathbf{w}_1 = \left(\frac{14 - 20}{7},\; \frac{-7 - (-5)}{7},\; \frac{21 - 10}{7}\right) = \left(-\frac{6}{7},\; -\frac{2}{7},\; \frac{11}{7}\right)`,
-            visualCue: 'Showing the rose 90° perpendicular residual w₂ = (-6/7, -2/7, 11/7) with right-angle marker.',
+            visualCue: 'Showing the 90° perpendicular residual w₂ = (-6/7, -2/7, 11/7) with right-angle marker.',
             qa: {
               id: 'qa-24-s4',
               studentName: 'Nadia',
@@ -482,13 +468,13 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
         title: 'Point-to-Plane, Parallel Planes & Point-to-3D-Line Distance',
         sourceRef: 'Anton §3.3 Ex. 7–8',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A (Anton §3.3 Ex. 7):** Find the distance from $P_0(1, -4, -3)$ to the plane $2x - 3y + 6z = -1$.
-**Part B (Anton §3.3 Ex. 8):** Find the distance between the parallel planes $x + 2y - 2z = 3$ and $2x + 4y - 4z = 7$.
+        problemStatement: String.raw`**Part A:** Find the distance from $P_0(1, -4, -3)$ to the plane $2x - 3y + 6z = -1$.
+**Part B:** Find the distance between the parallel planes $x + 2y - 2z = 3$ and $2x + 4y - 4z = 7$.
 **Part C:** Find the distance from the 3D line $(x, y, z) = (1, 0, 0) + t(1, -1, 1)$ to the point $P(1, 0, 3)$.`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Part A: Move Constant to LHS & Apply Theorem 3.3.4(b)',
+            title: 'Part A: Move Constant to LHS & Apply Distance Formula',
             narration: String.raw`First step: rewrite $2x - 3y + 6z = -1$ with $0$ on the right: $2x - 3y + 6z + 1 = 0$ (so $d = +1$, normal $\mathbf{n} = (2, -3, 6)$, $\|\mathbf{n}\| = \sqrt{4 + 9 + 36} = 7$):`,
             algebra: String.raw`D = \frac{|2(1) - 3(-4) + 6(-3) + 1|}{\sqrt{2^2 + (-3)^2 + 6^2}} = \frac{|2 + 12 - 18 + 1|}{7} = \frac{|-3|}{7} = \frac{3}{7}`,
           },
@@ -509,7 +495,7 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
           {
             stepNumber: 3,
             title: 'Part C: Set Up Point-to-3D-Line Using Orthogonal Projection',
-            narration: String.raw`Careful. Theorem 3.3.4(a) ONLY works for a line in $\mathbb{R}^2$—a line in $\mathbb{R}^3$ has NO single normal vector. Instead, grab the base point $Q(1, 0, 0)$ on the line, form $\mathbf{u} = \overrightarrow{QP} = (1,0,3) - (1,0,0) = (0, 0, 3)$, and project $\mathbf{u}$ onto the line's direction vector $\mathbf{d} = (1, -1, 1)$:`,
+            narration: String.raw`Careful: the 2D point-to-line formula only works in $\mathbb{R}^2$, because a line in $\mathbb{R}^3$ has NO single normal vector. Instead, grab the base point $Q(1, 0, 0)$ on the line, form $\mathbf{u} = \overrightarrow{QP} = (1,0,3) - (1,0,0) = (0, 0, 3)$, and project $\mathbf{u}$ onto the line's direction vector $\mathbf{d} = (1, -1, 1)$:`,
             algebra: String.raw`\mathbf{u} = \overrightarrow{QP} = (0, 0, 3), \quad \mathbf{d} = (1, -1, 1) \implies \operatorname{proj}_{\mathbf{d}}\mathbf{u} = \frac{\mathbf{u}\cdot\mathbf{d}}{\|\mathbf{d}\|^2}\mathbf{d} = \frac{3}{1 + 1 + 1}(1, -1, 1) = (1, -1, 1)`,
           },
           {
@@ -523,7 +509,7 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
               studentInitials: 'PR',
               avatarColor: 'emerald',
               question: String.raw`Can the cross product double-check this distance?`,
-              answer: String.raw`Great preview of **Section 3.3**. Once we introduce the cross product in the next section, you can also compute $\overrightarrow{QP} \times \mathbf{d} = (0,0,3)\times(1,-1,1) = (3, 3, 0)$ (norm $3\sqrt{2}$) and divide by $\|\mathbf{d}\| = \sqrt{3}$ to confirm $\frac{3\sqrt{2}}{\sqrt{3}} = \sqrt{6}$ ✓.`,
+              answer: String.raw`Once we introduce the cross product in the next lesson, you can also compute $\overrightarrow{QP} \times \mathbf{d} = (0,0,3)\times(1,-1,1) = (3, 3, 0)$ (norm $3\sqrt{2}$) and divide by $\|\mathbf{d}\| = \sqrt{3}$ to confirm $\frac{3\sqrt{2}}{\sqrt{3}} = \sqrt{6}$ ✓.`,
             },
           },
         ],
@@ -536,13 +522,13 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
             id: 'ch-24-1',
             title: 'Prove Projection Is Independent of ||a||',
             instruction: String.raw`In **Projection Splitter**, drag the amber axis tip $\mathbf{a}$ straight inward or outward along its own dashed line without changing its angle.`,
-            revealInsight: String.raw`The emerald shadow $\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}(\mathbf{u})$ does NOT budge by a millimeter—proving why $\|\mathbf{a}\|^2$ cancels the length of $\mathbf{a}$.`,
+            revealInsight: String.raw`The shadow $\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}(\mathbf{u})$ does not move, proving why $\|\mathbf{a}\|^2$ cancels the length of $\mathbf{a}$.`,
           },
           {
             id: 'ch-24-2',
             title: 'Flip Projection Behind the Origin',
-            instruction: String.raw`Drag cyan $\mathbf{u}$ until the angle between $\mathbf{u}$ and $\mathbf{a}$ exceeds $90^\circ$ (obtuse).`,
-            revealInsight: String.raw`Watch $\mathbf{u}\cdot\mathbf{a}$ turn negative and the emerald shadow $\mathbf{w}_1$ flip onto the negative half of $\mathbf{a}$'s dashed line—while $\mathbf{w}_1 \cdot \mathbf{w}_2$ stays locked at $0$.`,
+            instruction: String.raw`Drag $\mathbf{u}$ until the angle between $\mathbf{u}$ and $\mathbf{a}$ exceeds $90^\circ$ (obtuse).`,
+            revealInsight: String.raw`Watch $\mathbf{u}\cdot\mathbf{a}$ turn negative and the shadow $\mathbf{w}_1$ flip onto the negative half of $\mathbf{a}$'s dashed line, while $\mathbf{w}_1 \cdot \mathbf{w}_2$ stays locked at $0$.`,
           },
           {
             id: 'ch-24-3',
@@ -601,7 +587,7 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
           correct: 'D',
           tag: 'Lines & Planes in ℝ³',
           hint: String.raw`Check what $z$ can be in (I), and check whether 3-component vectors live in "any $\mathbb{R}^n$" in (II).`,
-          solution: String.raw`(I) is **FALSE**: in $\mathbb{R}^3$, $3x - y + 0z = 2$ is a **plane** (since $z$ is unrestricted). (II) is **FALSE**: the vectors $(7,1,2), (3,0,5), (0,-3,0)$ have 3 entries, so they ONLY live in $\mathbb{R}^3$—not in $\mathbb{R}^2$, $\mathbb{R}^4$, etc. Hence **Neither**.`,
+          solution: String.raw`(I) is **FALSE**: in $\mathbb{R}^3$, $3x - y + 0z = 2$ is a **plane** (since $z$ is unrestricted). (II) is **FALSE**: the vectors $(7,1,2), (3,0,5), (0,-3,0)$ have 3 entries, so they ONLY live in $\mathbb{R}^3$, not in $\mathbb{R}^2$ or $\mathbb{R}^4$. Hence **Neither**.`,
         },
         {
           id: 'qr-24-4',
@@ -628,7 +614,7 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
       referencePdf: 'ch3-euclidean-vectors.pdf (§3.5, pp. 172–182)',
       title: 'Cross Product & Volumes',
       bigIdea:
-        'In ℝ³, u × v is a 3D vector whose direction is perpendicular to both u and v by the right-hand rule, whose length equals their parallelogram area, and whose dot product with a third vector measures parallelepiped volume.',
+        'Build a 3D vector perpendicular to two given vectors using the right-hand rule, and measure areas and 3D volumes directly from determinants.',
       flowType: 'rules-first',
       visualizerId: 'cross-product-3d',
       quickFormulas: [
@@ -660,15 +646,15 @@ $$\mathbf{w}_1 = \operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\c
       ],
       stage1Hook: {
         question:
-          String.raw`How do we measure the exact **rotational twist (torque)** of a wrench turning a bolt AND automatically construct a 3D arrow guaranteed to stick straight out at $90^\circ$ to any flat surface?`,
-        narrative: String.raw`The dot product measures how *parallel* two arrows are and returns a plain number. In 3D physics, engineering, and computer graphics, we need the exact opposite tool: an operation on two 3D arrows $\mathbf{u}$ and $\mathbf{v}$ that pops out a **brand-new 3D arrow**.
+          String.raw`How do we measure the rotational twist (torque) of a wrench turning a bolt and construct a 3D vector guaranteed to stand at $90^\circ$ to any flat plane?`,
+        narrative: String.raw`The dot product measures how *parallel* two vectors are and returns a plain number. In 3D geometry and physics, we also need an operation on two 3D vectors $\mathbf{u}$ and $\mathbf{v}$ that outputs a **new 3D vector**.
 
-Three geometric facts, visible in the diagram on the right, guide everything in this lesson:
-1. **Angle controls size:** as the angle $\theta$ between $\mathbf{u}$ and $\mathbf{v}$ grows from $0^\circ$ to $90^\circ$, the shaded parallelogram (and the length of the rose arrow) grows to its maximum; at $180^\circ$ it collapses back to zero.
-2. **Order controls direction:** curl the fingers of your **right hand** from the first vector toward the second, and your thumb points along the new arrow. Reversing the order flips the arrow $180^\circ$.
-3. **Always perpendicular:** viewed edge-on, the rose arrow sticks out at a right angle to *both* $\mathbf{u}$ and $\mathbf{v}$.`,
+Three geometric facts, visible in the 3D scene, guide everything in this lesson:
+1. **Angle controls size:** as the angle $\theta$ between $\mathbf{u}$ and $\mathbf{v}$ grows from $0^\circ$ to $90^\circ$, the parallelogram area (and the length of the normal vector) grows to its maximum; at $180^\circ$ it collapses to zero.
+2. **Order controls direction:** curl the fingers of your **right hand** from the first vector toward the second, and your thumb points along the new vector. Reversing the order flips it $180^\circ$.
+3. **Always perpendicular:** viewed edge-on, the new vector stands at $90^\circ$ to *both* $\mathbf{u}$ and $\mathbf{v}$.`,
         visualCaption:
-          'The rose normal arrow stands perpendicular to the parallelogram spanned by u and v; its length equals the parallelogram area.',
+          'The normal vector stands perpendicular to the parallelogram spanned by u and v; its length equals the parallelogram area.',
         takeaway:
           'u × v encodes two geometric facts in one vector: its direction is the right-hand-rule normal to u and v, and its length equals the area of their parallelogram.',
       },
@@ -676,53 +662,48 @@ Three geometric facts, visible in the diagram on the right, guide everything in 
         sourcePdf: 'ch3-euclidean-vectors.pdf (§3.5, pp. 172–181)',
         items: [
           {
-            badge: 'Definition 1 & Theorem 3.5.2 (§3.5, pp. 172–175)',
+            badge: 'Cross Product & Right-Hand Rule',
             title: 'Cross Product Formula, Anticommutativity & Right-Hand Rule',
-            formalStatement: String.raw`Defined **ONLY in $\mathbb{R}^3$**, the **cross product** of $\mathbf{u}=(u_1,u_2,u_3)$ and $\mathbf{v}=(v_1,v_2,v_3)$ is the vector:
+            formalStatement: String.raw`Defined **only in $\mathbb{R}^3$**, the **cross product** of $\mathbf{u}=(u_1,u_2,u_3)$ and $\mathbf{v}=(v_1,v_2,v_3)$ is:
 $$\mathbf{u}\times\mathbf{v} = \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \end{vmatrix} = \left(\begin{vmatrix}u_2&u_3\\v_2&v_3\end{vmatrix},\; -\begin{vmatrix}u_1&u_3\\v_1&v_3\end{vmatrix},\; \begin{vmatrix}u_1&u_2\\v_1&v_2\end{vmatrix}\right)$$
-**Theorem 3.5.2:** $\mathbf{v}\times\mathbf{u} = -(\mathbf{u}\times\mathbf{v})$ (**anticommutative**), $\mathbf{u}\times\mathbf{u} = \mathbf{0}$, and $\times$ distributes over addition.`,
+It is **anticommutative** ($\mathbf{v}\times\mathbf{u} = -(\mathbf{u}\times\mathbf{v})$), satisfies $\mathbf{u}\times\mathbf{u} = \mathbf{0}$, and distributes over addition.`,
             math: String.raw`\mathbf{u}\cdot(\mathbf{u}\times\mathbf{v}) = 0, \qquad \mathbf{v}\cdot(\mathbf{u}\times\mathbf{v}) = 0, \qquad \mathbf{v}\times\mathbf{u} = -(\mathbf{u}\times\mathbf{v})`,
-            visualTranslation: String.raw`Flipping $\mathbf{u}\times\mathbf{v}$ to $\mathbf{v}\times\mathbf{u}$ reverses your right-hand curl, pointing your thumb $180^\circ$ into the opposite side of the plane. Always verify $(\mathbf{u}\times\mathbf{v})\cdot\mathbf{u} = 0$ and $(\mathbf{u}\times\mathbf{v})\cdot\mathbf{v} = 0$ to catch sign errors.`,
+            visualTranslation: String.raw`Failure case: cross product is **not associative**; $(\mathbf{i}\times\mathbf{j})\times\mathbf{j} = \mathbf{k}\times\mathbf{j} = -\mathbf{i}$, whereas $\mathbf{i}\times(\mathbf{j}\times\mathbf{j}) = \mathbf{i}\times\mathbf{0} = \mathbf{0}$.`,
             bullets: [
-              String.raw`**Recall Point-Normal Plane Equation (from Section 3.2):** Once you find a normal vector $\mathbf{n} = \mathbf{u}\times\mathbf{v} = (a,b,c)$ and any point $A(x_0,y_0,z_0)$ on the plane, the plane equation is $\mathbf{n}\cdot\overrightarrow{AP} = a(x-x_0)+b(y-y_0)+c(z-z_0) = 0$.`,
+              String.raw`**Point-Normal Plane Equation:** Given normal $\mathbf{n} = \mathbf{u}\times\mathbf{v} = (a,b,c)$ and a point $A(x_0,y_0,z_0)$ on the plane, the plane equation is $a(x-x_0)+b(y-y_0)+c(z-z_0) = 0$.`,
             ],
           },
           {
-            badge: 'Theorems 3.5.1(c) & 3.5.3 (§3.5, pp. 173, 176)',
+            badge: 'Lagrange Identity & Area',
             title: 'Lagrange’s Identity, Parallelogram Area & Triangle Area',
-            formalStatement: String.raw`**Lagrange's Identity (Thm 3.5.1c):** $\|\mathbf{u}\times\mathbf{v}\|^2 = \|\mathbf{u}\|^2\|\mathbf{v}\|^2 - (\mathbf{u}\cdot\mathbf{v})^2$.
-Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta$ yields $\|\mathbf{u}\times\mathbf{v}\| = \|\mathbf{u}\|\|\mathbf{v}\|\sin\theta$.
-
-**Theorem 3.5.3:** $\|\mathbf{u}\times\mathbf{v}\|$ equals the exact **area of the parallelogram** determined by $\mathbf{u}$ and $\mathbf{v}$—so cutting it diagonally in half gives the **exact area of $\triangle ABC$**.`,
+            formalStatement: String.raw`**Lagrange's Identity:** $\|\mathbf{u}\times\mathbf{v}\|^2 = \|\mathbf{u}\|^2\|\mathbf{v}\|^2 - (\mathbf{u}\cdot\mathbf{v})^2$, which gives $\|\mathbf{u}\times\mathbf{v}\| = \|\mathbf{u}\|\|\mathbf{v}\|\sin\theta$. Geometrically, $\|\mathbf{u}\times\mathbf{v}\|$ equals the **area of the parallelogram** determined by $\mathbf{u}$ and $\mathbf{v}$, so cutting it in half gives the **area of $\triangle ABC$**.`,
             math: String.raw`\|\mathbf{u}\times\mathbf{v}\| = \|\mathbf{u}\|\|\mathbf{v}\|\sin\theta = \text{Area}(\text{parallelogram}), \qquad \text{Area}(\triangle ABC) = \frac{1}{2}\|\overrightarrow{AB}\times\overrightarrow{AC}\|`,
-            visualTranslation: String.raw`Base $= \|\mathbf{u}\|$, perpendicular height $= \|\mathbf{v}\|\sin\theta \implies \text{Area} = \text{base}\times\text{height}$. Area peaks at $\theta = 90^\circ$ ($\sin 90^\circ = 1$) and collapses flat to $0$ when parallel ($\theta = 0^\circ$ or $180^\circ$).`,
+            visualTranslation: String.raw`Failure case: crossing raw point coordinates $A \times B$ instead of edge vectors $\overrightarrow{AB} \times \overrightarrow{AC}$, or forgetting the $\frac{1}{2}$, gives the wrong triangle area.`,
           },
           {
-            badge: 'Definition 2 & Theorems 3.5.4–3.5.5 (§3.5, pp. 177–179)',
+            badge: 'Scalar Triple Product & Volume',
             title: 'Scalar Triple Product: Parallelepiped Volume & Coplanarity',
-            formalStatement: String.raw`The **scalar triple product** $\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})$ is a **SCALAR** equal to the $3\times 3$ determinant $\det[\mathbf{u};\; \mathbf{v};\; \mathbf{w}]$.
-- **Theorem 3.5.4(b):** $|\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})|$ equals the **volume $V$ of the 3D parallelepiped** determined by $\mathbf{u}, \mathbf{v}, \mathbf{w}$.
-- **Theorem 3.5.5 (Coplanarity):** $\mathbf{u}, \mathbf{v}, \mathbf{w}$ lie in the **same plane** if and only if $\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w}) = 0$.`,
+            formalStatement: String.raw`The **scalar triple product** $\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})$ is a **scalar** equal to $\det[\mathbf{u};\; \mathbf{v};\; \mathbf{w}]$. Its absolute value $|\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})|$ equals the **volume of the 3D parallelepiped** spanned by $\mathbf{u}, \mathbf{v}, \mathbf{w}$, and the three vectors are **coplanar** if and only if $\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w}) = 0$.`,
             math: String.raw`\text{Vol} = \left|\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})\right| = \left|\det\begin{bmatrix} u_1 & u_2 & u_3 \\ v_1 & v_2 & v_3 \\ w_1 & w_2 & w_3 \end{bmatrix}\right|, \qquad \text{Coplanar} \iff \mathbf{u}\cdot(\mathbf{v}\times\mathbf{w}) = 0`,
-            visualTranslation: String.raw`Base area $= \|\mathbf{v}\times\mathbf{w}\|$, vertical altitude $= \|\mathbf{u}\||\cos\phi|$ along normal $\mathbf{v}\times\mathbf{w} \implies \text{Volume} = \text{Base Area} \times \text{Height} = |\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})|$. If all 3 arrows collapse into one flat sheet, volume $= 0$.`,
+            visualTranslation: String.raw`Failure case: forgetting $|\cdot|$ around a left-handed determinant reports a negative volume, which is impossible.`,
           },
         ],
         examRadar: [
           {
-            trapTitle: 'Pitfall #1: Cross Product Is Not Associative (p. 175)',
-            detail: String.raw`**Anton §3.5 TF(e):** $(\mathbf{u}\times\mathbf{v})\times\mathbf{w} \neq \mathbf{u}\times(\mathbf{v}\times\mathbf{w})$ in general. Counterexample: $(\mathbf{i}\times\mathbf{j})\times\mathbf{j} = \mathbf{k}\times\mathbf{j} = -\mathbf{i}$, whereas $\mathbf{i}\times(\mathbf{j}\times\mathbf{j}) = \mathbf{i}\times\mathbf{0} = \mathbf{0}$.`,
+            trapTitle: 'Pitfall #1: Cross Product Is Not Associative',
+            detail: String.raw`$(\mathbf{u}\times\mathbf{v})\times\mathbf{w} \neq \mathbf{u}\times(\mathbf{v}\times\mathbf{w})$ in general. Counterexample: $(\mathbf{i}\times\mathbf{j})\times\mathbf{j} = \mathbf{k}\times\mathbf{j} = -\mathbf{i}$, whereas $\mathbf{i}\times(\mathbf{j}\times\mathbf{j}) = \mathbf{i}\times\mathbf{0} = \mathbf{0}$.`,
           },
           {
             trapTitle: 'Pitfall #2: Forgetting ½ on Triangle Area',
-            detail: String.raw`$\|\overrightarrow{AB}\times\overrightarrow{AC}\|$ is the *parallelogram* area ($3$); dividing by $2$ gives the triangle area ($\frac{3}{2}$). Also NEVER cross point coordinates $A \times B$ directly—subtract to make edge vectors $\overrightarrow{AB}$ and $\overrightarrow{AC}$ FIRST.`,
+            detail: String.raw`$\|\overrightarrow{AB}\times\overrightarrow{AC}\|$ is the *parallelogram* area ($3$); dividing by $2$ gives the triangle area ($\frac{3}{2}$). Never cross point coordinates $A \times B$ directly: subtract to make edge vectors $\overrightarrow{AB}$ and $\overrightarrow{AC}$ first.`,
           },
           {
             trapTitle: 'Pitfall #3: Scalar Triple Product Is a SCALAR & Needs |·| for Volume',
-            detail: String.raw`**Anton §3.5 TF(c) & Ex. 17:** $\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})$ is a **scalar** (not a vector), and can be negative if left-handed—always take $|\det|$ for positive volume.`,
+            detail: String.raw`$\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})$ is a **scalar** (not a vector), and can be negative if left-handed; always take $|\det|$ for positive volume.`,
           },
           {
             trapTitle: 'Pitfall #4: Lagrange-Type Identities',
-            detail: String.raw`Both (I) $\|\mathbf{u}\times\mathbf{v}\|^2 = 1 - (\mathbf{u}\cdot\mathbf{v})^2$ for unit vectors (Lagrange's identity) AND (II) $(\mathbf{v}-\mathbf{w})\times(\mathbf{v}+\mathbf{w}) = \mathbf{v}\times\mathbf{v} + \mathbf{v}\times\mathbf{w} - \mathbf{w}\times\mathbf{v} - \mathbf{w}\times\mathbf{w} = 2\mathbf{v}\times\mathbf{w}$ are **TRUE.**`,
+            detail: String.raw`Both (I) $\|\mathbf{u}\times\mathbf{v}\|^2 = 1 - (\mathbf{u}\cdot\mathbf{v})^2$ for unit vectors (Lagrange's identity) AND (II) $(\mathbf{v}-\mathbf{w})\times(\mathbf{v}+\mathbf{w}) = 2\mathbf{v}\times\mathbf{w}$ are **TRUE.**`,
           },
         ],
       },
@@ -737,14 +718,14 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
             title: 'Plot the Three Points A, B, C in 3D Space',
             narration: String.raw`Three noncollinear points uniquely determine one flat sheet (plane) in $\mathbb{R}^3$. To write its point-normal equation $\mathbf{n}\cdot(x-x_0, y-y_0, z-z_0) = 0$, we need a **normal vector $\mathbf{n}$** pointing straight out at $90^\circ$ to the sheet.`,
             algebra: String.raw`A = (2, 1, 3), \qquad B = (3, -1, 5), \qquad C = (1, 2, -3)`,
-            visualCue: 'Plotting the three 3D points A (cyan), B (emerald), and C (amber) in space.',
+            visualCue: 'Plotting the three 3D points A, B, and C in space.',
           },
           {
             stepNumber: 2,
             title: 'Construct Two Edge Vectors Lying IN the Plane (AB and AC)',
             narration: String.raw`NEVER cross raw point coordinates. Subtract initial point $A$ from terminal points $B$ and $C$ to build two vectors lying flat inside the plane:`,
             algebra: String.raw`\overrightarrow{AB} = B - A = (3 - 2,\; -1 - 1,\; 5 - 3) = (1, -2, 2) \qquad \overrightarrow{AC} = C - A = (1 - 2,\; 2 - 1,\; -3 - 3) = (-1, 1, -6)`,
-            visualCue: 'Drawing edge vectors AB = (1, -2, 2) [cyan] and AC = (-1, 1, -6) [emerald] starting from A',
+            visualCue: 'Drawing edge vectors AB = (1, -2, 2) and AC = (-1, 1, -6) starting from A',
             qa: {
               id: 'qa-25-s2',
               studentName: 'Maya',
@@ -757,15 +738,15 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
           {
             stepNumber: 3,
             title: 'Cross AB × AC to Pop Out Normal Vector n at 90°',
-            narration: String.raw`Expand the $3\times 3$ symbolic determinant carefully—watch the **minus sign on the middle ($\mathbf{j}$) component**.`,
+            narration: String.raw`Expand the $3\times 3$ symbolic determinant carefully, watching the **minus sign on the middle ($\mathbf{j}$) component**.`,
             algebra: String.raw`\mathbf{n} = \overrightarrow{AB} \times \overrightarrow{AC} = \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\ 1 & -2 & 2 \\ -1 & 1 & -6 \end{vmatrix} = \Bigl((-2)(-6) - (2)(1),\;\; -\bigl((1)(-6) - (2)(-1)\bigr),\;\; (1)(1) - (-2)(-1)\Bigr) = (10,\; 4,\; -1)`,
-            visualCue: 'Animating the parallelogram & popping rose normal n = (10, 4, -1) straight out at 90°',
+            visualCue: 'Showing the parallelogram and normal vector n = (10, 4, -1) at 90°',
             qa: {
               id: 'qa-25-s3',
               studentName: 'Liam',
               studentInitials: 'LM',
               avatarColor: 'cyan',
-              question: String.raw`Wait—why did the $\mathbf{j}$-component get a minus sign in front of its $2\times 2$ determinant?`,
+              question: String.raw`Why did the $\mathbf{j}$-component get a minus sign in front of its $2\times 2$ determinant?`,
               answer: String.raw`Because in cofactor expansion across Row 1, the checkerboard sign pattern is **$+, -, +$**. Check your arithmetic in 3 seconds: $\mathbf{n}\cdot\overrightarrow{AB} = 10(1)+4(-2)+(-1)(2) = 0$ ✓ and $\mathbf{n}\cdot\overrightarrow{AC} = 10(-1)+4(1)+(-1)(-6) = 0$ ✓. If either dot product isn't $0$, you flipped a sign.`,
             },
           },
@@ -787,11 +768,11 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
         finalSummary: String.raw`Four-step plane recipe: (1) Form $\overrightarrow{AB}, \overrightarrow{AC}$; (2) Cross $\mathbf{n} = \overrightarrow{AB}\times\overrightarrow{AC}$; (3) Dot-check $\mathbf{n}\perp\overrightarrow{AB}, \overrightarrow{AC}$; (4) Plug $A$ into $\mathbf{n}\cdot\overrightarrow{AP} = 0$ and verify $B$ and $C$.`,
       },
       stage4Walkthrough2: {
-        title: 'Triangle Area (Anton Ex. 4), Parallelepiped Volume (Ex. 5) & Plane from Point + Line',
+        title: 'Triangle Area, Parallelepiped Volume & Plane from Point + Line',
         sourceRef: 'Anton §3.5 Ex. 4–5',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A (Anton §3.5 Ex. 4):** Find the area of the triangle with vertices $P_1(2, 2, 0)$, $P_2(-1, 0, 2)$, and $P_3(0, 4, 3)$.
-**Part B (Anton §3.5 Ex. 5):** Compute the volume of the parallelepiped formed by $\mathbf{u} = (3, -2, -5)$, $\mathbf{v} = (1, 4, -4)$, and $\mathbf{w} = (0, 3, 2)$. Are they coplanar?
+        problemStatement: String.raw`**Part A:** Find the area of the triangle with vertices $P_1(2, 2, 0)$, $P_2(-1, 0, 2)$, and $P_3(0, 4, 3)$.
+**Part B:** Compute the volume of the parallelepiped formed by $\mathbf{u} = (3, -2, -5)$, $\mathbf{v} = (1, 4, -4)$, and $\mathbf{w} = (0, 3, 2)$. Are they coplanar?
 **Part C:** A plane contains point $Q(3, 0, 2)$ and line $\mathbf{x}(t) = (-1, 2, 0) + t(0, 1, -2)$. Written as $x + by + cz = d$, find $d$.`,
         steps: [
           {
@@ -811,7 +792,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
               studentInitials: 'ET',
               avatarColor: 'amber',
               question: String.raw`Wait: can I factor out $5$ from $(-10, 5, -10) = 5(-2, 1, -2)$ before taking the square root?`,
-              answer: String.raw`YES—awesome mental-math trick. $\|5(-2, 1, -2)\| = 5\sqrt{4 + 1 + 4} = 5(3) = 15$ without ever squaring $10$.`,
+              answer: String.raw`Yes: factoring out $5$ gives $\|5(-2, 1, -2)\| = 5\sqrt{4 + 1 + 4} = 5(3) = 15$ without ever squaring $10$.`,
             },
           },
           {
@@ -825,7 +806,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
               studentInitials: 'PR',
               avatarColor: 'emerald',
               question: String.raw`Since the determinant is $49 \neq 0$, what two things does that tell us?`,
-              answer: String.raw`(1) The parallelepiped has volume $|49| = 49$ cubic units, and (2) by Theorem 3.5.5, the three vectors are **NOT coplanar** (they do not lie in a single flat plane).`,
+              answer: String.raw`(1) The parallelepiped has volume $|49| = 49$ cubic units, and (2) the three vectors are **NOT coplanar** because their scalar triple product is nonzero.`,
             },
           },
           {
@@ -854,9 +835,9 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
           },
           {
             id: 'ch-25-3',
-            title: 'Shear Without Changing Volume — Then Flatten to Coplanar',
+            title: 'Shear Without Changing Volume, Then Flatten to Coplanar',
             instruction: String.raw`In Mode 3 (**Scalar Triple Product**), drag **Horizontal Shear of u** first, then click **Flatten u into Base Plane**.`,
-            revealInsight: String.raw`Horizontal shear tilts the box yet NEVER changes volume (Cavalieri's principle—altitude perpendicular to $\mathbf{v}\times\mathbf{w}$ is unchanged). Flattening $z \to 0$ collapses volume to $0$ (coplanar).`,
+            revealInsight: String.raw`Horizontal shear tilts the box yet NEVER changes volume (Cavalieri's principle: altitude perpendicular to $\mathbf{v}\times\mathbf{w}$ is unchanged). Flattening $z \to 0$ collapses volume to $0$ (coplanar).`,
           },
         ],
       },
@@ -893,7 +874,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
           correct: 'C',
           tag: 'Cross Product Identities',
           hint: String.raw`Plug $\|\mathbf{u}\|=\|\mathbf{v}\|=1$ into Lagrange's identity (I), and distribute (II) using $\mathbf{v}\times\mathbf{v} = \mathbf{0}$ and $-\mathbf{w}\times\mathbf{v} = +\mathbf{v}\times\mathbf{w}$.`,
-          solution: String.raw`(I) is **TRUE** by Lagrange's identity (Theorem 3.5.1c) with $\|\mathbf{u}\|=\|\mathbf{v}\|=1$. (II) is **TRUE**: $(\mathbf{v}-\mathbf{w})\times(\mathbf{v}+\mathbf{w}) = \mathbf{v}\times\mathbf{v} + \mathbf{v}\times\mathbf{w} - \mathbf{w}\times\mathbf{v} - \mathbf{w}\times\mathbf{w} = \mathbf{0} + \mathbf{v}\times\mathbf{w} + \mathbf{v}\times\mathbf{w} - \mathbf{0} = 2\mathbf{v}\times\mathbf{w}$.`,
+          solution: String.raw`(I) is **TRUE** by Lagrange's identity with $\|\mathbf{u}\|=\|\mathbf{v}\|=1$. (II) is **TRUE**: $(\mathbf{v}-\mathbf{w})\times(\mathbf{v}+\mathbf{w}) = \mathbf{v}\times\mathbf{v} + \mathbf{v}\times\mathbf{w} - \mathbf{w}\times\mathbf{v} - \mathbf{w}\times\mathbf{w} = \mathbf{0} + \mathbf{v}\times\mathbf{w} + \mathbf{v}\times\mathbf{w} - \mathbf{0} = 2\mathbf{v}\times\mathbf{w}$.`,
         },
         {
           id: 'qr-25-3',
@@ -923,8 +904,10 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
             { label: 'E', text: String.raw`$0$ (coplanar)` },
           ],
           correct: 'B',
-          hint: String.raw`Compute $|\det[\mathbf{u};\; \mathbf{v};\; \mathbf{w}]|$—remember volume is always nonnegative.`,
-          solution: String.raw`$\det\begin{bmatrix} 2 & -6 & 2 \\ 0 & 4 & -2 \\ 2 & 2 & -4 \end{bmatrix} = 2(-16 - (-4)) + 6(0 - (-4)) + 2(0 - 8) = -24 + 24 - 16 = -16$. Taking absolute value gives Volume $= |-16| = 16$.`,
+          hint: String.raw`Compute $|\det[\mathbf{u};\; \mathbf{v};\; \mathbf{w}]|$ and remember volume is always nonnegative.`,
+          solution: String.raw`Compute the determinant of the $3 \times 3$ matrix with rows $\mathbf{u}, \mathbf{v}, \mathbf{w}$:
+$$\det\begin{bmatrix} 2 & -6 & 2 \\ 0 & 4 & -2 \\ 2 & 2 & -4 \end{bmatrix} = 2(-16 - (-4)) + 6(0 - (-4)) + 2(0 - 8) = -24 + 24 - 16 = -16$$
+Taking absolute value gives $\text{Volume} = |-16| = 16$.`,
         },
       ],
     },
@@ -932,10 +915,10 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
   summary: {
     unitId: 'unit-3',
     title: 'Unit 3 Summary: Euclidean n-Space, Projections, Lines, Planes & Cross Product',
-    subtitle: 'Connect Anton §3.1–§3.5: dot products, orthogonal projections, 3D distances, cross products, and volumes.',
+    subtitle: 'Dot products, orthogonal projections, 3D distances, cross products, and volumes.',
     cheatSheet: [
       {
-        heading: 'Norms, Angles & Dot Product (§3.1–3.2)',
+        heading: 'Norms, Angles & Dot Product (3.1)',
         formula: String.raw`\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta, \qquad |\mathbf{u}\cdot\mathbf{v}| \le \|\mathbf{u}\|\|\mathbf{v}\|`,
         points: [
           String.raw`$\mathbf{u}\cdot\mathbf{v} > 0$ acute, $= 0$ orthogonal, $< 0$ obtuse; $\|k\mathbf{v}\| = |k|\|\mathbf{v}\|$.`,
@@ -944,7 +927,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
         ],
       },
       {
-        heading: 'Projections, Lines & Planes (§3.3–3.4)',
+        heading: 'Projections, Lines & Planes (3.2)',
         formula: String.raw`\operatorname{proj}_{\mathbf{a}}\mathbf{u} = \frac{\mathbf{u}\cdot\mathbf{a}}{\|\mathbf{a}\|^2}\mathbf{a}, \qquad D_{\text{plane}} = \frac{|ax_0+by_0+cz_0+d|}{\sqrt{a^2+b^2+c^2}}`,
         points: [
           String.raw`Denominator in $\operatorname{proj}_{\mathbf{a}}\mathbf{u}$ is ALWAYS $\|\mathbf{a}\|^2$, never $\|\mathbf{a}\|$.`,
@@ -953,7 +936,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
         ],
       },
       {
-        heading: 'Cross Product & Triple Product (§3.5)',
+        heading: 'Cross Product & Triple Product (3.3)',
         formula: String.raw`\|\mathbf{u}\times\mathbf{v}\| = \|\mathbf{u}\|\|\mathbf{v}\|\sin\theta, \qquad \text{Vol} = |\mathbf{u}\cdot(\mathbf{v}\times\mathbf{w})|`,
         points: [
           String.raw`Right-Hand Rule normal; $\mathbf{v}\times\mathbf{u} = -(\mathbf{u}\times\mathbf{v})$; NOT associative.`,
@@ -976,7 +959,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
         ],
         correct: 'B',
         hint: String.raw`Use the Parallelogram Equation $\|\mathbf{u}+\mathbf{v}\|^2 + \|\mathbf{u}-\mathbf{v}\|^2 = 2(\|\mathbf{u}\|^2 + \|\mathbf{v}\|^2)$.`,
-        solution: String.raw`By Theorem 3.2.6, $25 + \|\mathbf{u}-\mathbf{v}\|^2 = 2(9 + 16) = 50 \implies \|\mathbf{u}-\mathbf{v}\|^2 = 25 \implies \|\mathbf{u}-\mathbf{v}\| = 5$.`,
+        solution: String.raw`By the parallelogram equation, $25 + \|\mathbf{u}-\mathbf{v}\|^2 = 2(9 + 16) = 50 \implies \|\mathbf{u}-\mathbf{v}\|^2 = 25 \implies \|\mathbf{u}-\mathbf{v}\| = 5$.`,
       },
       {
         id: 'u3-sum-2',
@@ -1021,7 +1004,7 @@ Substituting $\mathbf{u}\cdot\mathbf{v} = \|\mathbf{u}\|\|\mathbf{v}\|\cos\theta
         ],
         correct: 'A',
         hint: String.raw`Spot that $\mathbf{u} - \mathbf{v} = (1, -1, 0) = \mathbf{w}$ (or compute $\det[\mathbf{u}; \mathbf{v}; \mathbf{w}]$).`,
-        solution: String.raw`Notice $\mathbf{u} - \mathbf{v} = (5-4, -2-(-1), 1-1) = (1, -1, 0) = \mathbf{w}$, so row 1 minus row 2 equals row 3 $\implies \det = 0$. By Theorem 3.5.5, the vectors are coplanar.`,
+        solution: String.raw`Notice $\mathbf{u} - \mathbf{v} = (5-4, -2-(-1), 1-1) = (1, -1, 0) = \mathbf{w}$, so row 1 minus row 2 equals row 3, giving $\det = 0$. Therefore, the vectors are coplanar.`,
       },
       {
         id: 'u3-sum-5',

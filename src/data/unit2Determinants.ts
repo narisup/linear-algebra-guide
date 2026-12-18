@@ -24,7 +24,7 @@ export const UNIT_2_DETERMINANTS: UnitData = {
       referencePdf: 'ch2-determinants.pdf (Anton §2.1, pp. 105–112)',
       title: 'Cofactor Expansion',
       bigIdea:
-        'Expanding along any row or column multiplies entries by signed submatrix minors, turning an n × n determinant into smaller determinants and yielding the triangular diagonal-product shortcut.',
+        'Compute determinants of any size by expanding along a row or column of smaller submatrices, and use zeros to skip extra work.',
       flowType: 'rules-first',
       visualizerId: 'cofactor-expansion',
       quickFormulas: [
@@ -39,14 +39,14 @@ export const UNIT_2_DETERMINANTS: UnitData = {
           rule: String.raw`Signs $(-1)^{i+j}$ follow a checkerboard pattern starting with $+$ in position $(1, 1)$.`,
         },
         {
-          label: 'Cofactor Expansion Invariance (Thm 2.1.1)',
+          label: 'Cofactor Expansion Invariance',
           math: String.raw`\det(A) = \sum_{j=1}^n a_{ij} C_{ij} = \sum_{i=1}^n a_{ij} C_{ij}`,
           rule: 'Always expand along the row or column containing the greatest number of zeros.',
         },
         {
-          label: 'Triangular Matrix Determinant (Thm 2.1.2)',
+          label: 'Triangular Matrix Determinant',
           math: String.raw`A \text{ upper/lower triangular or diagonal} \implies \det(A) = a_{11} a_{22} \cdots a_{nn}`,
-          rule: 'The diagonal arrow rule works only for 2×2 and 3×3 matrices—never for 4×4 or larger.',
+          rule: 'The diagonal arrow rule works only for 2×2 and 3×3 matrices, never for 4×4 or larger.',
         },
       ],
       aiStarterPrompts: [
@@ -56,14 +56,14 @@ export const UNIT_2_DETERMINANTS: UnitData = {
       ],
       stage1Hook: {
         question:
-          'How do we extend the 2 × 2 quantity ad - bc to square matrices of any size n × n, and why do zeros dramatically reduce the work?',
-        narrative: String.raw`For a $2 \times 2$ matrix $\begin{bmatrix}a&b\\c&d\end{bmatrix}$, the number $ad - bc$ measures the signed area of the parallelogram formed by its columns and determines whether the matrix is invertible. To extend that measurement to $3 \times 3$, $4 \times 4$, and general $n \times n$ matrices, we break larger matrices down recursively into smaller ones.
+          'How do we extend the 2 × 2 quantity ad - bc to square matrices of any size, and why do zeros cut the work down dramatically?',
+        narrative: String.raw`For a $2 \times 2$ matrix, the number $ad - bc$ measures the signed area of the parallelogram formed by its columns and tests whether the matrix is invertible. To extend that number to $3 \times 3$, $4 \times 4$, and larger matrices, we break larger matrices down into smaller ones.
 
-Deleting row $i$ and column $j$ from an $n \times n$ matrix leaves an $(n-1) \times (n-1)$ submatrix whose determinant is the **minor** $M_{ij}$. Multiplying by an alternating checkerboard sign $(-1)^{i+j}$ turns that minor into the **cofactor** $C_{ij}$. Remarkable invariance holds: summing $a_{ij} C_{ij}$ across **any** single row or **any** single column always produces the exact same number $\det(A)$.
+Deleting row $i$ and column $j$ leaves a smaller submatrix whose determinant is the **minor** $M_{ij}$. Attaching a checkerboard sign $(-1)^{i+j}$ gives the **cofactor** $C_{ij}$, and summing $a_{ij} C_{ij}$ along **any** row or column gives the exact same determinant.
 
-Choosing a row or column rich in zeros eliminates most cofactor terms immediately, and for triangular matrices this collapses the entire calculation to multiplying the main diagonal.`,
+Hover or click any entry on the right to see its row and column crossed out, leaving the smaller minor behind.`,
         visualCaption:
-          'Hover or click any entry aᵢⱼ in the 3×3 matrix to cross out row i and column j, revealing the surviving 2×2 minor Mᵢⱼ and checkerboard sign (−1)ⁱ⁺ʲ for cofactor Cᵢⱼ.',
+          'Hover or click any entry in the 3×3 matrix to cross out its row and column, revealing the 2×2 minor and its checkerboard sign.',
         takeaway:
           'Cofactor expansion computes det(A) recursively along any row or column; picking rows or columns packed with zeros collapses higher-order determinants quickly.',
       },
@@ -71,24 +71,18 @@ Choosing a row or column rich in zeros eliminates most cofactor terms immediatel
         sourcePdf: 'Anton Ch. 2 (§2.1, pp. 105–112)',
         items: [
           {
-            badge: 'Minors, Cofactors & Expansion (Anton §2.1 Defs. 1–2, Thm 2.1.1)',
-            title: 'Minors Mᵢⱼ, Cofactors Cᵢⱼ & General Cofactor Expansion',
-            formalStatement: String.raw`Let $A = [a_{ij}]$ be an $n \times n$ square matrix ($n \ge 2$). The **minor** $M_{ij}$ is the determinant of the $(n-1) \times (n-1)$ submatrix obtained by deleting row $i$ and column $j$. The **cofactor** of $a_{ij}$ is the signed number
-$$C_{ij} = (-1)^{i+j} M_{ij}.$$
-**Theorem 2.1.1:** Regardless of which row $i$ or column $j$ is chosen, the cofactor expansion
-$$\det(A) = a_{i1}C_{i1} + a_{i2}C_{i2} + \cdots + a_{in}C_{in} = a_{1j}C_{1j} + a_{2j}C_{2j} + \cdots + a_{nj}C_{nj}$$
-always produces the exact same number $\det(A)$.`,
+            badge: 'Minors, Cofactors & Expansion',
+            title: 'Minors, Cofactors & General Cofactor Expansion',
+            formalStatement: String.raw`Let $A = [a_{ij}]$ be an $n \times n$ square matrix ($n \ge 2$). The **minor** $M_{ij}$ is the determinant of the $(n-1) \times (n-1)$ submatrix formed by deleting row $i$ and column $j$. The **cofactor** is $C_{ij} = (-1)^{i+j} M_{ij}$. Summing $a_{i1}C_{i1} + \cdots + a_{in}C_{in}$ along any row $i$ (or down any column $j$) always gives the exact same number $\det(A)$.`,
             math: String.raw`\text{Checkerboard signs: } \begin{bmatrix} + & - & + & - \\ - & + & - & + \\ + & - & + & - \\ - & + & - & + \end{bmatrix}`,
-            visualTranslation: String.raw`Each term weights an entry $a_{ij}$ by its signed complementary sub-determinant $C_{ij}$. Whenever $a_{ij} = 0$, that entire cofactor $M_{ij}$ never needs to be computed.`,
+            visualTranslation: String.raw`Failure case: forgetting the checkerboard minus sign on positions like $(1, 2)$ or $(2, 1)$ flips the sign of the entire cofactor term.`,
           },
           {
-            badge: 'Triangular Shortcut & Size Bounds (Anton Theorem 2.1.2)',
+            badge: 'Triangular Matrices & Arrow Limits',
             title: 'Determinant of a Triangular Matrix & Arrow Method Limits',
-            formalStatement: String.raw`**Theorem 2.1.2:** If $A$ is an $n \times n$ upper triangular, lower triangular, or diagonal matrix, then $\det(A)$ equals the **product** of its main diagonal entries:
-$$\det(A) = a_{11} a_{22} \cdots a_{nn}.$$
-For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products minus upward diagonal products matches cofactor expansion, yet this arrow shortcut **fails** for $4 \times 4$ and higher.`,
+            formalStatement: String.raw`If $A$ is an $n \times n$ upper triangular, lower triangular, or diagonal matrix, then $\det(A)$ equals the **product** of its main diagonal entries: $a_{11} a_{22} \cdots a_{nn}$. For $2 \times 2$ and $3 \times 3$ matrices, the diagonal arrow shortcut matches cofactor expansion, yet it **fails** for $4 \times 4$ and larger matrices.`,
             math: String.raw`\det(\text{Triangular } A) = \prod_{i=1}^n a_{ii}`,
-            visualTranslation: String.raw`In a lower or upper triangular matrix, expanding repeatedly along the corner with $n - 1$ zeros peels off one diagonal factor at a time.`,
+            visualTranslation: String.raw`Failure case: using the $3 \times 3$ diagonal arrow shortcut on a $4 \times 4$ matrix misses $16$ of the $24$ terms in the true determinant.`,
           },
         ],
         examRadar: [
@@ -110,8 +104,8 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
         title: 'Row vs. Column Expansion & Smart Zero Hunting in 4 × 4',
         sourceRef: 'Anton §2.1 Examples 3–5 (pp. 108–109)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`**Part A:** Evaluate $\det(A) = \begin{vmatrix} 3 & 1 & 0 \\ -2 & -4 & 3 \\ 5 & 4 & -2 \end{vmatrix}$ by expanding along Row 1.
-**Part B:** Evaluate $\det(B) = \begin{vmatrix} 1 & 0 & 0 & -1 \\ 3 & 1 & 2 & 2 \\ 1 & 0 & -2 & 1 \\ 2 & 0 & 0 & 1 \end{vmatrix}$ using the column with the most zeros.`,
+        problemStatement: String.raw`**Part A:** Evaluate $\det(A)$ by expanding along Row 1, and **Part B:** evaluate $\det(B)$ using the column with the most zeros:
+$$\det(A) = \begin{vmatrix} 3 & 1 & 0 \\ -2 & -4 & 3 \\ 5 & 4 & -2 \end{vmatrix}, \qquad \det(B) = \begin{vmatrix} 1 & 0 & 0 & -1 \\ 3 & 1 & 2 & 2 \\ 1 & 0 & -2 & 1 \\ 2 & 0 & 0 & 1 \end{vmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
@@ -149,8 +143,8 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
         title: 'Triangular Symmetry, Symbolic Cofactors & Zero-Minor Logic',
         sourceRef: 'Anton §2.1 Example 1 & TF (pp. 106–112)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A:** For $A = \begin{bmatrix} 3 & 1 & -4 \\ 2 & 5 & 6 \\ 1 & 4 & 8 \end{bmatrix}$, compute minor $M_{32}$ and cofactor $C_{32}$.
-**Part B:** Find all values of $x$ for which $T = \begin{bmatrix} 2 & x & 5 \\ 0 & x - 3 & 9 \\ 0 & 0 & x + 1 \end{bmatrix}$ has $\det(T) = 0$.`,
+        problemStatement: String.raw`**Part A:** Compute minor $M_{32}$ and cofactor $C_{32}$ for $A$, and **Part B:** find all values of $x$ for which $\det(T) = 0$:
+$$A = \begin{bmatrix} 3 & 1 & -4 \\ 2 & 5 & 6 \\ 1 & 4 & 8 \end{bmatrix}, \qquad T = \begin{bmatrix} 2 & x & 5 \\ 0 & x - 3 & 9 \\ 0 & 0 & x + 1 \end{bmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
@@ -168,7 +162,7 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
           },
           {
             stepNumber: 3,
-            title: 'Part B: Apply Theorem 2.1.2 to Upper Triangular T',
+            title: 'Part B: Multiply Main Diagonal of Upper Triangular T',
             narration: String.raw`Because all entries below the main diagonal are $0$, $\det(T)$ is the product of its diagonal entries regardless of $x$ in position $(1,2)$:`,
             algebra: String.raw`\det(T) = 2(x - 3)(x + 1) = 0 \iff x = 3 \text{ or } x = -1`,
             visualCue: 'Off-diagonal entries above the main diagonal never enter det(T).',
@@ -178,11 +172,11 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
               studentInitials: 'NH',
               avatarColor: 'amber',
               question: String.raw`Why did the $x$ in Row 1, Column 2 not enter the determinant at all?`,
-              answer: String.raw`Expanding along Column 1 leaves only the $(1,1)$ entry $2$ multiplied by $\begin{vmatrix}x-3 & 9 \\ 0 & x+1\end{vmatrix}$, deleting Column 2 and eliminating $(1,2)$ completely.`,
+              answer: String.raw`Expanding along Column 1 leaves only the $(1,1)$ entry $2$ multiplied by $(x-3)(x+1) - 0$, deleting Column 2 and eliminating $(1,2)$ completely.`,
             },
           },
         ],
-        finalSummary: String.raw`Watch the $(i+j)$ parity when converting minors to cofactors, and use Theorem 2.1.2 to read triangular determinants straight off the diagonal.`,
+        finalSummary: String.raw`Watch the $(i+j)$ parity when converting minors to cofactors, and read triangular determinants straight off the main diagonal.`,
       },
       stage5Lab: {
         intro: 'Use the Cofactor Expansion & Minor Workbench to cross out rows and columns, inspect (−1)ⁱ⁺ʲ checkerboard signs, and exploit zero-rich lines.',
@@ -206,7 +200,8 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
           id: 'qr-2-1-1',
           tag: 'Minors vs. Cofactors',
           sourceRef: 'Anton §2.1 Def. 1',
-          prompt: String.raw`For $A = \begin{bmatrix} 1 & 4 & -2 \\ 3 & 0 & 5 \\ -1 & 2 & 6 \end{bmatrix}$, what are the minor $M_{21}$ and cofactor $C_{21}$?`,
+          prompt: String.raw`What are the minor $M_{21}$ and cofactor $C_{21}$ of $A$?
+$$A = \begin{bmatrix} 1 & 4 & -2 \\ 3 & 0 & 5 \\ -1 & 2 & 6 \end{bmatrix}$$`,
           options: [
             { label: 'A', text: String.raw`$M_{21} = 28$ and $C_{21} = -28$` },
             { label: 'B', text: String.raw`$M_{21} = 28$ and $C_{21} = 28$` },
@@ -216,13 +211,14 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
           ],
           correct: 'A',
           hint: String.raw`Delete Row 2 and Column 1, compute the $2\times 2$ determinant, then apply $(-1)^{2+1} = -1$.`,
-          solution: String.raw`Deleting Row 2 and Column 1 leaves $\begin{bmatrix} 4 & -2 \\ 2 & 6 \end{bmatrix}$, giving $M_{21} = 4(6) - (-2)(2) = 28$. Because $2 + 1 = 3$ is odd, $C_{21} = (-1)^3(28) = -28$.`,
+          solution: String.raw`Deleting Row 2 and Column 1 leaves the $2 \times 2$ submatrix with rows $(4, -2)$ and $(2, 6)$, giving $M_{21} = 4(6) - (-2)(2) = 28$. Because $2 + 1 = 3$ is odd, $C_{21} = (-1)^3(28) = -28$.`,
         },
         {
           id: 'qr-2-1-2',
           tag: 'Lower Triangular Determinant',
           sourceRef: 'Anton §2.1 Thm 2.1.2',
-          prompt: String.raw`Evaluate the determinant of $A = \begin{bmatrix} 3 & 0 & 0 & 0 \\ 9 & -2 & 0 & 0 \\ -4 & 7 & 5 & 0 \\ 12 & 1 & 8 & -1 \end{bmatrix}$.`,
+          prompt: String.raw`Evaluate the determinant of the lower triangular matrix $A$:
+$$A = \begin{bmatrix} 3 & 0 & 0 & 0 \\ 9 & -2 & 0 & 0 \\ -4 & 7 & 5 & 0 \\ 12 & 1 & 8 & -1 \end{bmatrix}$$`,
           options: [
             { label: 'A', text: String.raw`$30$` },
             { label: 'B', text: String.raw`$-30$` },
@@ -232,7 +228,7 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
           ],
           correct: 'A',
           hint: String.raw`$A$ is lower triangular, so multiply its main diagonal entries.`,
-          solution: String.raw`By Theorem 2.1.2, the determinant of a lower triangular matrix is the product of its main diagonal entries: $\det(A) = (3)(-2)(5)(-1) = 30$.`,
+          solution: String.raw`The determinant of a lower triangular matrix is the product of its main diagonal entries: $\det(A) = (3)(-2)(5)(-1) = 30$.`,
         },
         {
           id: 'qr-2-1-3',
@@ -248,13 +244,14 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
           ],
           correct: 'A',
           hint: String.raw`Recall $C_{ij} = (-1)^{i+j} M_{ij}$.`,
-          solution: String.raw`When $i + j$ is even, $(-1)^{i+j} = +1$, so $C_{ij} = M_{ij}$. Expansion is row/column independent (Thm 2.1.1), arrows fail for $n \ge 4$, $I_2$ and $I_3$ share $\det = 1$, and triangular determinants multiply diagonal entries.`,
+          solution: String.raw`When $i + j$ is even, $(-1)^{i+j} = +1$, so $C_{ij} = M_{ij}$. Expansion is row/column independent, arrows fail for $n \ge 4$, $I_2$ and $I_3$ share $\det = 1$, and triangular determinants multiply diagonal entries.`,
         },
         {
           id: 'qr-pre4-4',
           tag: 'Symbolic Triangular Matrix',
           sourceRef: 'Anton §2.1–2.3',
-          prompt: String.raw`For what value(s) of $x$ is the matrix $A = \begin{bmatrix} 2 & x & 5 \\ 0 & x - 3 & 9 \\ 0 & 0 & x + 1 \end{bmatrix}$ **NOT invertible**?`,
+          prompt: String.raw`For what value(s) of $x$ is the matrix $A$ **NOT invertible**?
+$$A = \begin{bmatrix} 2 & x & 5 \\ 0 & x - 3 & 9 \\ 0 & 0 & x + 1 \end{bmatrix}$$`,
           options: [
             { label: 'A', text: String.raw`$x = 3$ or $x = -1$` },
             { label: 'B', text: String.raw`$x = 0$ only` },
@@ -281,22 +278,22 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
       referencePdf: 'ch2-determinants.pdf (Anton §2.2, pp. 113–118)',
       title: 'Determinants by Row Operations',
       bigIdea:
-        'Row reduction evaluates large determinants quickly once you track three multipliers: scaling a row multiplies det by k, swapping rows flips sign (-1), and adding row multiples leaves det unchanged.',
+        'Use row and column operations to turn large matrices triangular while tracking three simple multipliers for scaling, swapping, and shearing.',
       flowType: 'rules-first',
       visualizerId: 'determinant-scaling',
       quickFormulas: [
         {
-          label: 'Three Elementary Row/Column Operation Rules (Thm 2.2.3)',
+          label: 'Three Elementary Row/Column Operation Rules',
           math: String.raw`kR_i \implies k\det(A),\qquad R_i\leftrightarrow R_j \implies -\det(A),\qquad R_j + cR_i \implies \det(A) \text{ unchanged}`,
           rule: 'Because det(Aᵀ) = det(A), every row rule holds identically for columns as well.',
         },
         {
-          label: 'Determinants of Elementary Matrices (Thm 2.2.4)',
+          label: 'Determinants of Elementary Matrices',
           math: String.raw`\det(E_{kR_i}) = k \;(k\neq 0),\qquad \det(E_{\text{swap}}) = -1,\qquad \det(E_{R_j + cR_i}) = 1`,
           rule: 'No elementary matrix ever has determinant 0.',
         },
         {
-          label: 'Zero-Determinant Shortcuts (Thms 2.2.1, 2.2.5)',
+          label: 'Zero-Determinant Shortcuts',
           math: String.raw`\text{Zero row/column or proportional rows/columns} \implies \det(A) = 0`,
           rule: 'Transpose invariance: det(Aᵀ) = det(A) holds for every square matrix A.',
         },
@@ -308,42 +305,40 @@ For $2 \times 2$ and $3 \times 3$ matrices, summing downward diagonal products m
       ],
       stage1Hook: {
         question:
-          'Why does swapping two rows negate the determinant while shearing one row by a multiple of another leaves the determinant completely unchanged?',
-        narrative: String.raw`Cofactor expansion on a dense $4 \times 4$ matrix takes $24$ products, and on a $10 \times 10$ matrix takes more than three million. Row reduction collapses that complexity to a handful of steps—as long as you track how each elementary move affects signed area or volume.
+          'Why does swapping two rows flip the sign of the determinant while adding a multiple of one row to another leaves it unchanged?',
+        narrative: String.raw`Cofactor expansion on a $4 \times 4$ matrix takes $24$ products, and on a $10 \times 10$ matrix takes over three million. Row reduction shrinks that work to a few steps, provided we track how each row move changes signed area or volume.
 
-Look at the parallelogram formed by the columns or rows of a $2 \times 2$ matrix in the diagram:
-- **Adding $c R_2$ to $R_1$** shears the parallelogram sideways without altering its base or perpendicular height, so **area $|\det(A)|$ does not change**.
-- **Swapping $R_1 \leftrightarrow R_2$** flips the orientation inside out (turning clockwise into counterclockwise), multiplying $\det(A)$ by **$-1$**.
-- **Scaling one row by $k$** stretches that edge by $k$, multiplying $\det(A)$ by **$k$**.
-
-Combining row additions to manufacture zeros with a single cofactor expansion (or reducing all the way to upper triangular form) evaluates large determinants in seconds.`,
+Look at the parallelogram formed by the columns of a $2 \times 2$ matrix in the diagram:
+- **Adding $c R_2$ to $R_1$** shears the parallelogram sideways without changing its base or height, so the area stays fixed.
+- **Swapping $R_1 \leftrightarrow R_2$** flips the orientation inside out, multiplying $\det(A)$ by $-1$.
+- **Scaling one row by $k$** stretches that side by $k$, multiplying $\det(A)$ by $k$.`,
         visualCaption:
-          'Green marks positive orientation, rose marks flipped orientation (det < 0), and amber marks collapsed zero-area matrices (det = 0).',
+          'Track how scaling, swapping, and shearing change the parallelogram area and signed determinant det(A).',
         takeaway:
-          'Row additions leave det(A) unchanged, row swaps flip the sign (-1), and scaling one row scales det(A) by k; det(Aᵀ) = det(A) extends all three rules to columns.',
+          'Row additions leave det(A) unchanged, row swaps flip the sign (-1), and scaling one row scales det(A) by k; the same rules apply to columns.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 2 (§2.2, pp. 113–118)',
         items: [
           {
-            badge: 'Zero Rules & Transpose Invariance (Anton Thms 2.2.1–2.2.2, 2.2.5)',
+            badge: 'Zero Rules & Transpose Invariance',
             title: 'Zero Rows, Proportional Rows & Transpose Invariance',
             formalStatement: String.raw`For any square matrix $A$:
-- **Theorem 2.2.1:** If $A$ has a row of zeros or a column of zeros, then $\det(A) = 0$.
-- **Theorem 2.2.2:** $\det(A^T) = \det(A)$. Because transposing swaps rows and columns, every determinant theorem about rows also holds for columns.
-- **Theorem 2.2.5:** If $A$ has two proportional rows or two proportional columns, then $\det(A) = 0$.`,
+- If $A$ has a row of zeros or a column of zeros, then $\det(A) = 0$.
+- $\det(A^T) = \det(A)$, so every determinant rule for rows also holds for columns.
+- If $A$ has two proportional rows or two proportional columns, then $\det(A) = 0$.`,
             math: String.raw`\det(A^T) = \det(A),\qquad \text{Proportional rows or cols} \implies \det(A) = 0`,
-            visualTranslation: String.raw`Proportional rows or columns collapse at least one dimension onto an existing line or plane, crushing the $n$-dimensional volume to $0$.`,
+            visualTranslation: String.raw`Failure case: proportional rows like $(1, 2)$ and $(3, 6)$ collapse the parallelogram onto a single line, crushing its area to $0$.`,
           },
           {
-            badge: 'Row-Operation Multipliers (Anton Theorems 2.2.3–2.2.4)',
+            badge: 'Row & Column Operation Multipliers',
             title: 'Effect of Elementary Row and Column Operations',
-            formalStatement: String.raw`Let $A$ be an $n \times n$ matrix (**Theorem 2.2.3**):
-- **(a) Scaling one row/col by $k$:** Multiplying a single row or column of $A$ by $k$ multiplies $\det(A)$ by $k$ (equivalently, a common factor $k$ in one row or column factors outside the determinant bars).
-- **(b) Swapping two rows/cols:** Interchanging two rows or two columns multiplies $\det(A)$ by $-1$.
-- **(c) Adding a multiple of one row/col to another:** Leaves $\det(A)$ **unchanged** ($\times 1$).`,
+            formalStatement: String.raw`Let $A$ be an $n \times n$ matrix:
+- **Scaling one row/col by $k$:** Multiplies $\det(A)$ by $k$.
+- **Swapping two rows/cols:** Multiplies $\det(A)$ by $-1$.
+- **Adding a multiple of one row/col to another:** Leaves $\det(A)$ **unchanged**.`,
             math: String.raw`\begin{vmatrix} ka & kb \\ c & d \end{vmatrix} = k\begin{vmatrix} a & b \\ c & d \end{vmatrix},\qquad \begin{vmatrix} c & d \\ a & b \end{vmatrix} = -\begin{vmatrix} a & b \\ c & d \end{vmatrix},\qquad \begin{vmatrix} a+kc & b+kd \\ c & d \end{vmatrix} = \begin{vmatrix} a & b \\ c & d \end{vmatrix}`,
-            visualTranslation: String.raw`Factoring $k$ out of a determinant pulls $k$ from **one row only**; to factor $k$ out of all $n$ rows simultaneously requires $k^n$.`,
+            visualTranslation: String.raw`Failure case: adding $5R_1$ to $R_2$ leaves $\det(A)$ unchanged ($\times 1$); it does not multiply $\det(A)$ by $5$.`,
           },
         ],
         examRadar: [
@@ -365,8 +360,8 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
         title: 'Reducing a 3 × 3 Matrix & Using Column Ops on 4 × 4',
         sourceRef: 'Anton §2.2 Examples 3 & 4 (pp. 115–116)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`**Part A:** Evaluate $\det(A) = \begin{vmatrix} 0 & 1 & 5 \\ 3 & -6 & 9 \\ 2 & 6 & 1 \end{vmatrix}$ by row reduction.
-**Part B:** Evaluate $\det(B) = \begin{vmatrix} 1 & 0 & 0 & 3 \\ 2 & 7 & 0 & 6 \\ 0 & 6 & 3 & 0 \\ 7 & 3 & 1 & -5 \end{vmatrix}$ in one column operation.`,
+        problemStatement: String.raw`**Part A:** Evaluate $\det(A)$ by row reduction, and **Part B:** evaluate $\det(B)$ in one column operation:
+$$\det(A) = \begin{vmatrix} 0 & 1 & 5 \\ 3 & -6 & 9 \\ 2 & 6 & 1 \end{vmatrix}, \qquad \det(B) = \begin{vmatrix} 1 & 0 & 0 & 3 \\ 2 & 7 & 0 & 6 \\ 0 & 6 & 3 & 0 \\ 7 & 3 & 1 & -5 \end{vmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
@@ -394,7 +389,7 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
               studentInitials: 'EL',
               avatarColor: 'amber',
               question: String.raw`Can we mix row operations and column operations in the same determinant evaluation?`,
-              answer: String.raw`Yes. By Theorem 2.2.2 ($\det(A^T) = \det(A)$), both row operations and column operations follow identical multiplier rules when computing a determinant.`,
+              answer: String.raw`Yes. Because $\det(A^T) = \det(A)$, both row operations and column operations follow identical multiplier rules when computing a determinant.`,
             },
           },
         ],
@@ -404,8 +399,10 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
         title: 'Hybrid Reduction + Symbolic Determinant Rearrangement',
         sourceRef: 'Anton §2.2 Example 5 & Symbolic Practice (pp. 116–118)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A:** Evaluate $\det(A) = \begin{vmatrix} 3 & 5 & -2 & 6 \\ 1 & 2 & -1 & 1 \\ 2 & 4 & 1 & 5 \\ 3 & 7 & 5 & 3 \end{vmatrix}$.
-**Part B:** Given $\begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix} = 7$, find $\begin{vmatrix} 2d & 2e & 2f \\ a + 3g & b + 3h & c + 3i \\ -g & -h & -i \end{vmatrix}$.`,
+        problemStatement: String.raw`**Part A:** Evaluate $\det(A)$:
+$$\det(A) = \begin{vmatrix} 3 & 5 & -2 & 6 \\ 1 & 2 & -1 & 1 \\ 2 & 4 & 1 & 5 \\ 3 & 7 & 5 & 3 \end{vmatrix}$$
+**Part B:** Given the first determinant below equals $7$, find the second:
+$$\begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix} = 7 \implies \begin{vmatrix} 2d & 2e & 2f \\ a + 3g & b + 3h & c + 3i \\ -g & -h & -i \end{vmatrix} = \;?$$`,
         steps: [
           {
             stepNumber: 1,
@@ -446,7 +443,7 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
             id: 'c-2-2-a',
             title: 'Shear Without Area Change',
             instruction: 'Click "R₁ + R₂ (Same det)" (and reverse with "R₁ − R₂ (Same det)") to watch the parallelogram lean without changing area.',
-            revealInsight: 'Shearing keeps base × height invariant, demonstrating Theorem 2.2.3(c) visually.',
+            revealInsight: 'Shearing keeps base × height invariant, showing why row additions leave det(A) unchanged.',
           },
           {
             id: 'c-2-2-b',
@@ -477,7 +474,8 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
           id: 'qr-2-2-2',
           tag: 'Symbolic Row Operations',
           sourceRef: 'Anton §2.2 Exercises',
-          prompt: String.raw`Given $\begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix} = -3$, evaluate $\begin{vmatrix} a & b & c \\ g & h & i \\ 2d + a & 2e + b & 2f + c \end{vmatrix}$.`,
+          prompt: String.raw`Given the first determinant equals $-3$, evaluate the second:
+$$\begin{vmatrix} a & b & c \\ d & e & f \\ g & h & i \end{vmatrix} = -3 \implies \begin{vmatrix} a & b & c \\ g & h & i \\ 2d + a & 2e + b & 2f + c \end{vmatrix} = \;?$$`,
           options: [
             { label: 'A', text: String.raw`$-6$` },
             { label: 'B', text: String.raw`$6$` },
@@ -536,7 +534,7 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
       referencePdf: 'ch2-determinants.pdf (Anton §2.3, pp. 118–128)',
       title: 'Properties of Determinants',
       bigIdea:
-        'Determinants multiply cleanly across products and invert via reciprocals, scale as kⁿ on kA for n × n matrices, and provide the exact test det(A) ≠ 0 for invertibility.',
+        'Scale, multiply, and invert determinants cleanly, and use a nonzero determinant as an exact test for matrix invertibility.',
       flowType: 'rules-first',
       visualizerId: 'determinant-scaling',
       quickFormulas: [
@@ -551,12 +549,12 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
           rule: 'Similarity invariance: det(P⁻¹AP) = det(A) for any invertible P.',
         },
         {
-          label: 'Invertibility Equivalence (Thm 2.3.3 & 2.3.8)',
+          label: 'Invertibility Equivalence',
           math: String.raw`A \text{ is invertible} \iff \det(A) \neq 0`,
           rule: 'Links determinants directly to RREF = Iₙ, trivial Ax = 0, and consistency for all b.',
         },
         {
-          label: 'Adjoint Identity (Thm 2.3.6)',
+          label: 'Adjoint Identity',
           math: String.raw`\operatorname{adj}(A) = [C_{ij}]^T,\qquad A\,\operatorname{adj}(A) = \det(A) I_n,\qquad A^{-1} = \frac{1}{\det(A)}\operatorname{adj}(A)`,
           rule: 'Non-additivity warning: det(A + B) ≠ det(A) + det(B) in general.',
         },
@@ -568,14 +566,14 @@ Combining row additions to manufacture zeros with a single cofactor expansion (o
       ],
       stage1Hook: {
         question:
-          'Why does doubling an entire 3 × 3 matrix multiply its determinant by 8 rather than 2, and why can det(A + B) differ completely from det(A) + det(B)?',
-        narrative: String.raw`Think geometrically about what $\det(A)$ measures: the signed $n$-dimensional volume of the box formed by the $n$ rows (or columns) of $A$. When you double a $3 \times 3$ matrix to form $2A$, you double its width, its depth, **and** its height simultaneously—multiplying total volume by $2 \times 2 \times 2 = 2^3 = 8$. In general, scaling an $n \times n$ matrix by $k$ multiplies its determinant by $k^n$.
+          'Why does doubling a 3 × 3 matrix multiply its determinant by 8 rather than 2, and why does det(A + B) usually differ from det(A) + det(B)?',
+        narrative: String.raw`Think of $\det(A)$ as the signed $n$-dimensional volume of the box formed by the columns of $A$. When you double a $3 \times 3$ matrix to form $2A$, you double its width, depth, and height all at once, multiplying volume by $2^3 = 8$. In general, scaling an $n \times n$ matrix by $k$ multiplies its determinant by $k^n$.
 
-Because volume scaling composes by multiplication, applying $B$ and then $A$ multiplies their volume scaling factors: $\det(AB) = \det(A)\det(B)$. Reversing an invertible map $A$ via $A^{-1}$ scales volume back by the reciprocal $1 / \det(A)$, which is finite precisely when $\det(A) \neq 0$.
+Because volume scaling composes by multiplication, applying $B$ then $A$ multiplies their volume factors: $\det(AB) = \det(A)\det(B)$. Reversing an invertible map $A$ via $A^{-1}$ scales volume back by $1/\det(A)$, which is finite precisely when $\det(A) \neq 0$.
 
-By contrast, matrix addition does **not** preserve volume scaling: adding two invertible matrices $I_2 + (-I_2)$ gives $0$, collapsing area from $1 + 1 = 2$ down to $0$.`,
+By contrast, adding two matrices does not add their volumes: $I_2 + (-I_2) = 0$ collapses area from $1 + 1 = 2$ down to $0$.`,
         visualCaption:
-          'Switch between 2D Area and 3D Volume to watch det(A) track signed area or parallelepiped volume—including why 2A scales 3D volume by 2³ = 8, row swaps flip orientation, and singular matrices collapse to zero volume.',
+          'Switch between 2D Area and 3D Volume to watch det(A) track signed area or volume as columns scale, swap, or collapse.',
         takeaway:
           'det(AB) = det(A)det(B), det(A⁻¹) = 1/det(A), det(kA) = kⁿ det(A), and A is invertible if and only if det(A) ≠ 0.',
       },
@@ -583,23 +581,21 @@ By contrast, matrix addition does **not** preserve volume scaling: adding two in
         sourcePdf: 'Anton Ch. 2 (§2.3, pp. 118–128)',
         items: [
           {
-            badge: 'Scalar Scaling & Single-Row Additivity (Anton §2.3, Thm 2.3.1)',
+            badge: 'Scalar Scaling & Non-Additivity',
             title: 'det(kA) = kⁿ det(A) & Non-Additivity of Sums',
-            formalStatement: String.raw`For any $n \times n$ matrix $A$ and scalar $k$, $\det(kA) = k^n \det(A)$.
-In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-by-row (**Theorem 2.3.1**): if $n \times n$ matrices $A, B, C$ are identical in $n - 1$ rows and differ only in row $r$ where row $r$ of $C$ is the sum of row $r$ of $A$ and row $r$ of $B$, then $\det(C) = \det(A) + \det(B)$.`,
+            formalStatement: String.raw`For any $n \times n$ matrix $A$ and scalar $k$, $\det(kA) = k^n \det(A)$ because $k$ factors out of all $n$ rows. In general, $\det(A + B) \neq \det(A) + \det(B)$; additivity holds only when two matrices share $n - 1$ identical rows and differ in a single row.`,
             math: String.raw`\det(kA) = k^n \det(A),\qquad \det(A + B) \neq \det(A) + \det(B) \text{ generally}`,
-            visualTranslation: String.raw`Scaling $A$ by $k$ scales every row $1, 2, \dots, n$, pulling $k$ out $n$ times; adding two matrices alters every row simultaneously.`,
+            visualTranslation: String.raw`Failure case: for $A = I_2$ and $B = -I_2$, $\det(A) + \det(B) = 1 + 1 = 2$, whereas $\det(A + B) = \det(0) = 0$.`,
           },
           {
-            badge: 'Products, Inverses, Equivalence & Adjoint (Anton Thms 2.3.3–2.3.8)',
+            badge: 'Products, Inverses & Invertibility',
             title: 'Multiplicative Laws, Invertibility Test & Adjoint Formula',
             formalStatement: String.raw`For $n \times n$ matrices $A$ and $B$:
-- **Theorem 2.3.3 & 2.3.8:** $A$ is invertible **if and only if** $\det(A) \neq 0$ (extending the Square Equivalence Theorem to 7 equivalent statements).
-- **Theorem 2.3.4:** $\det(AB) = \det(A)\det(B)$.
-- **Theorem 2.3.5:** If $A$ is invertible, $\det(A^{-1}) = \frac{1}{\det(A)}$.
-- **Adjoint (Thm 2.3.6):** Letting $\operatorname{adj}(A) = [C_{ij}]^T$ denote the transpose of the cofactor matrix, $A\,\operatorname{adj}(A) = \det(A)I_n$; when $\det(A) \neq 0$, $A^{-1} = \frac{1}{\det(A)}\operatorname{adj}(A)$.`,
+- $A$ is invertible **if and only if** $\det(A) \neq 0$.
+- $\det(AB) = \det(A)\det(B)$, and when invertible, $\det(A^{-1}) = \frac{1}{\det(A)}$.
+- Letting $\operatorname{adj}(A) = [C_{ij}]^T$ be the transpose of the cofactor matrix, $A\,\operatorname{adj}(A) = \det(A)I_n$, so $A^{-1} = \frac{1}{\det(A)}\operatorname{adj}(A)$ when $\det(A) \neq 0$.`,
             math: String.raw`\det(AB) = \det(A)\det(B),\qquad \det(A^{-1}) = \frac{1}{\det(A)},\qquad A\,\operatorname{adj}(A) = \det(A) I_n`,
-            visualTranslation: String.raw`Because scalar numbers commute, $\det(P^{-1}AP) = \det(P^{-1})\det(A)\det(P) = \det(A)$ even though matrices $P^{-1}$ and $A$ do not commute.`,
+            visualTranslation: String.raw`Failure case: if $\det(A) = 0$, dividing by $\det(A)$ is impossible and $A$ has no inverse.`,
           },
         ],
         examRadar: [
@@ -613,7 +609,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
           },
           {
             trapTitle: 'Pitfall #3: Zero Row in A vs. Zero Column in adj(A)',
-            detail: String.raw`Because $\operatorname{adj}(A)$ is the **transpose** of $[C_{ij}]$, a row of zeros in $A$ produces a **column** of zeros in $\operatorname{adj}(A)$, not necessarily a row of zeros (test $A = \begin{bmatrix}0&0\\1&2\end{bmatrix} \implies \operatorname{adj}(A) = \begin{bmatrix}2&0\\-1&0\end{bmatrix}$).`,
+            detail: String.raw`Because $\operatorname{adj}(A)$ is the **transpose** of $[C_{ij}]$, a row of zeros in $A$ produces a **column** of zeros in $\operatorname{adj}(A)$, not necessarily a row of zeros: for $A$ with rows $(0, 0)$ and $(1, 2)$, $\operatorname{adj}(A)$ has rows $(2, 0)$ and $(-1, 0)$.`,
           },
         ],
       },
@@ -644,7 +640,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
               studentInitials: 'AS',
               avatarColor: 'amber',
               question: String.raw`Does $(3B)^{-1}$ simplify algebraically before taking $\det$?`,
-              answer: String.raw`Yes: by Theorem 1.4.7(c), $(3B)^{-1} = \frac{1}{3}B^{-1}$. Pulling $\frac{1}{3}$ outside a $3\times 3$ determinant gives $(\frac{1}{3})^3 \det(B^{-1}) = \frac{1}{27} \cdot (-\frac{1}{2}) = -\frac{1}{54}$, confirming the exact same value.`,
+              answer: String.raw`Yes: $(3B)^{-1} = \frac{1}{3}B^{-1}$. Pulling $\frac{1}{3}$ outside a $3\times 3$ determinant gives $(\frac{1}{3})^3 \det(B^{-1}) = \frac{1}{27} \cdot (-\frac{1}{2}) = -\frac{1}{54}$, confirming the exact same value.`,
             },
           },
         ],
@@ -654,7 +650,8 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
         title: 'Adjoint Verification, Similarity & Parameter Invertibility',
         sourceRef: 'Anton §2.3 Examples 6–7 & Thm 2.3.8 (pp. 122–126)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A:** Verify that $A = \begin{bmatrix} 1 & 2 & 3 \\ 1 & 0 & 1 \\ 2 & 4 & 6 \end{bmatrix}$ is singular using determinants.
+        problemStatement: String.raw`**Part A:** Verify that $A$ is singular using determinants:
+$$A = \begin{bmatrix} 1 & 2 & 3 \\ 1 & 0 & 1 \\ 2 & 4 & 6 \end{bmatrix}$$
 **Part B:** Given $P$ invertible $n \times n$ and $A, B$ any $n \times n$ matrices, simplify $\det(P^{-1} A P)$ and determine $\det(\operatorname{adj}(A))$ when $\det(A) = 5$ ($n = 4$).`,
         steps: [
           {
@@ -662,7 +659,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
             title: 'Part A: Inspect Proportional Rows',
             narration: String.raw`Notice Row 3 of $A$ is exactly $2$ times Row 1 ($[2, 4, 6] = 2[1, 2, 3]$). Subtracting $2R_1$ from $R_3$ leaves a zero row:`,
             algebra: String.raw`\det(A) = \begin{vmatrix} 1&2&3 \\ 1&0&1 \\ 0&0&0 \end{vmatrix} = 0 \implies A \text{ is singular}`,
-            visualCue: 'By Theorem 2.3.3, det(A) = 0 immediately proves A has no inverse.',
+            visualCue: 'det(A) = 0 immediately proves A has no inverse.',
           },
           {
             stepNumber: 2,
@@ -739,7 +736,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
           ],
           correct: 'C',
           hint: String.raw`Apply $\det(AB) = \det(A)\det(B)$ and $\det(A^T) = \det(A)$.`,
-          solution: String.raw`$\det(A^T A) = \det(A^T)\det(A) = (\det A)^2 \ge 0$ always holds. Addition does not distribute, $\begin{bmatrix}1&1\\1&1\end{bmatrix}$ has $\det=0$ without zero rows, triangular determinants multiply diagonal entries, and $I_2$ and $I_3$ share $\det=1$.`,
+          solution: String.raw`$\det(A^T A) = \det(A^T)\det(A) = (\det A)^2 \ge 0$ always holds. Addition does not distribute, a matrix with rows $(1, 1)$ and $(1, 1)$ has $\det=0$ without zero rows, triangular determinants multiply diagonal entries, and $I_2$ and $I_3$ share $\det=1$.`,
         },
         {
           id: 'qr-2-3-3',
@@ -770,8 +767,10 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
             { label: 'E', text: String.raw`If $A$ is invertible, $A^{-1} = \frac{1}{\det(A)}\operatorname{adj}(A)$` },
           ],
           correct: 'D',
-          hint: String.raw`Test $A = \begin{bmatrix} 0 & 0 \\ 1 & 2 \end{bmatrix}$ and compute its cofactor matrix and transpose.`,
-          solution: String.raw`A row of zeros in $A$ produces a **column** of zeros in $\operatorname{adj}(A)$ because $\operatorname{adj}(A) = [C_{ij}]^T$ transposes indices. For $A = \begin{bmatrix}0&0\\1&2\end{bmatrix}$, $\operatorname{adj}(A) = \begin{bmatrix}2&0\\-1&0\end{bmatrix}$ has no row of zeros.`,
+          hint: String.raw`Test $A$ with rows $(0, 0)$ and $(1, 2)$, and compute its cofactor matrix and transpose.`,
+          solution: String.raw`A row of zeros in $A$ produces a **column** of zeros in $\operatorname{adj}(A)$ because $\operatorname{adj}(A) = [C_{ij}]^T$ transposes indices:
+$$A = \begin{bmatrix}0&0\\1&2\end{bmatrix} \implies \operatorname{adj}(A) = \begin{bmatrix}2&0\\-1&0\end{bmatrix}$$
+Notice $\operatorname{adj}(A)$ has no row of zeros.`,
         },
       ],
     },
@@ -821,7 +820,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
           { label: 'E', text: String.raw`$\det(B) = -96$ and $\det(B^{-1}) = -\frac{1}{96}$` },
         ],
         correct: 'A',
-        hint: String.raw`Apply Theorem 2.2.4 and 2.3.4: $\det(E_1) = -1$, $\det(E_2) = -2$, and $\det(E_3) = 1$.`,
+        hint: String.raw`Compute the determinant of each elementary matrix: $\det(E_1) = -1$, $\det(E_2) = -2$, and $\det(E_3) = 1$.`,
         solution: String.raw`$\det(B) = \det(E_3)\det(E_2)\det(E_1)\det(A) = (1)(-2)(-1)(6) = +12$, so $\det(B^{-1}) = \frac{1}{12}$. Note that $-2$ scales a single row, not the entire $4\times 4$ matrix.`,
       },
       {
@@ -829,7 +828,8 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
         unitId: 'unit-2-determinants',
         tag: 'Determinant & Consistency',
         sourceRef: 'Anton §2.3 Thm 2.3.8',
-        prompt: String.raw`For what value(s) of $k$ does $A\mathbf{x} = \mathbf{b}$ fail to be consistent for ALL $\mathbf{b} \in \mathbb{R}^3$ when $A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 4 \\ 0 & 1 & k \end{bmatrix}$?`,
+        prompt: String.raw`For what value(s) of $k$ does $A\mathbf{x} = \mathbf{b}$ fail to be consistent for ALL $\mathbf{b} \in \mathbb{R}^3$?
+$$A = \begin{bmatrix} 1 & 2 & 1 \\ 2 & 5 & 4 \\ 0 & 1 & k \end{bmatrix}$$`,
         options: [
           { label: 'A', text: String.raw`$k = 2$ only` },
           { label: 'B', text: String.raw`$k = 2$ or $k = 1$` },
@@ -838,7 +838,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
           { label: 'E', text: String.raw`Consistent for all $k$` },
         ],
         correct: 'A',
-        hint: String.raw`By Theorem 2.3.8, $A\mathbf{x}=\mathbf{b}$ fails universal consistency iff $\det(A) = 0$. Expand along Column 1.`,
+        hint: String.raw`$A\mathbf{x}=\mathbf{b}$ fails universal consistency iff $\det(A) = 0$. Expand along Column 1.`,
         solution: String.raw`Expanding $\det(A)$ along Column 1 gives $\det(A) = 1(5k - 4) - 2(2k - 1) = k - 2$. Setting $\det(A) = 0$ yields $k = 2$, which is the sole value where $A$ fails to be invertible.`,
       },
       {
@@ -863,7 +863,8 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
         unitId: 'unit-2-determinants',
         tag: 'Symbolic 4×4 Cofactor Reduction',
         sourceRef: 'Anton §2.1 & §2.2',
-        prompt: String.raw`Evaluate $\det(M)$ for $M = \begin{bmatrix} 0 & 2 & 0 & 0 \\ 3 & 9 & -1 & 4 \\ 0 & 5 & 2 & 1 \\ 0 & -3 & 0 & 6 \end{bmatrix}$.`,
+        prompt: String.raw`Evaluate $\det(M)$ for:
+$$M = \begin{bmatrix} 0 & 2 & 0 & 0 \\ 3 & 9 & -1 & 4 \\ 0 & 5 & 2 & 1 \\ 0 & -3 & 0 & 6 \end{bmatrix}$$`,
         options: [
           { label: 'A', text: String.raw`$-72$` },
           { label: 'B', text: String.raw`$72$` },
@@ -873,7 +874,7 @@ In general, **$\det(A + B) \neq \det(A) + \det(B)$**. Additivity holds only row-
         ],
         correct: 'A',
         hint: String.raw`Expand along Row 1 first (watch sign $(-1)^{1+2} = -1$), then expand along Column 1 of the remaining $3 \times 3$.`,
-        solution: String.raw`Expanding along Row 1 gives $-2 \begin{vmatrix} 3 & -1 & 4 \\ 0 & 2 & 1 \\ 0 & 0 & 6 \end{vmatrix}$. Because the $3\times 3$ submatrix is upper triangular with diagonal $(3, 2, 6)$, its determinant is $36$, giving $\det(M) = -2(36) = -72$.`,
+        solution: String.raw`Expanding along Row 1 leaves $-2$ times the $3 \times 3$ upper triangular submatrix with main diagonal $(3, 2, 6)$, whose determinant is $36$, giving $\det(M) = -2(36) = -72$.`,
       },
     ],
   },

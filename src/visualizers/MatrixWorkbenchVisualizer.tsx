@@ -103,15 +103,36 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
 
   const interactiveCells = true;
 
+  const rowColor = mode === 'sandbox' ? palette.primary : palette.tertiary;
+  const colColor = mode === 'sandbox' ? palette.tertiary : palette.secondary;
+  const outColor = mode === 'sandbox' ? palette.secondary : palette.tertiary;
+  const rowFill = mode === 'sandbox' ? palette.primaryFill : palette.tertiaryFill;
+  const colFill = mode === 'sandbox' ? palette.tertiaryFill : palette.secondaryFill;
+  const outFill = mode === 'sandbox' ? palette.secondaryFill : palette.tertiaryFill;
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar title="Matrix Multiplication Workbench" items={telemetry} />
+      {mode === 'sandbox' ? (
+        <DockedTelemetryBar title="Matrix Multiplication Workbench" items={telemetry} />
+      ) : (
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Hover or tap any entry in AB to trace Row i × Col j
+          </span>
+          <span className="font-mono text-[11px]" style={{ color: palette.textMuted }}>
+            (2×3)(3×3) → 2×3
+          </span>
+        </div>
+      )}
 
       <div className="space-y-4 p-4">
         <div className="flex flex-wrap items-center justify-center gap-4">
           {/* Matrix A */}
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: palette.primary }}>
+            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: rowColor }}>
               A (Row {effectiveRow + 1})
             </span>
             <BracketedMatrixInput
@@ -119,7 +140,7 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
               cellWidthClass="w-11 sm:w-12"
               highlightCell={(i) =>
                 i === effectiveRow
-                  ? { bg: palette.primaryFill, border: palette.primary, color: palette.primary }
+                  ? { bg: rowFill, border: rowColor, color: rowColor }
                   : { bg: palette.surface, border: palette.border, color: palette.textMuted, muted: true }
               }
             />
@@ -131,7 +152,7 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
 
           {/* Matrix B */}
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: palette.tertiary }}>
+            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: colColor }}>
               B (Col {effectiveCol + 1})
             </span>
             <BracketedMatrixInput
@@ -139,7 +160,7 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
               cellWidthClass="w-11 sm:w-12"
               highlightCell={(_k, j) =>
                 j === effectiveCol
-                  ? { bg: palette.tertiaryFill, border: palette.tertiary, color: palette.tertiary }
+                  ? { bg: colFill, border: colColor, color: colColor }
                   : { bg: palette.surface, border: palette.border, color: palette.textMuted, muted: true }
               }
             />
@@ -151,7 +172,7 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
 
           {/* Product Matrix AB */}
           <div className="flex flex-col items-center gap-1.5">
-            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: palette.secondary }}>
+            <span className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: outColor }}>
               AB {interactiveCells ? '(Hover or Tap)' : ''}
             </span>
             <BracketedMatrixInput
@@ -165,7 +186,7 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
               }}
               highlightCell={(i, j) =>
                 i === effectiveRow && j === effectiveCol
-                  ? { bg: palette.secondaryFill, border: palette.secondary, color: palette.secondary }
+                  ? { bg: outFill, border: outColor, color: outColor }
                   : { bg: palette.surface, border: palette.border, color: palette.text }
               }
             />
@@ -174,8 +195,16 @@ export const MatrixArithmeticVisualizer: React.FC<VisualizerGuidedProps> = ({
 
         {/* Formula Readout */}
         <div
-          className="rounded-lg border px-3.5 py-2.5 text-xs"
-          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+          className={
+            mode === 'sandbox'
+              ? 'rounded-lg border px-3.5 py-2.5 text-xs'
+              : 'border-t pt-3 text-xs'
+          }
+          style={
+            mode === 'sandbox'
+              ? { backgroundColor: palette.badgeBg, borderColor: palette.border }
+              : { borderColor: palette.border }
+          }
         >
           {mode === 'discovery' && conceptTab === 'column' ? (
             <MathTex block tex={colComboTex} />
@@ -401,6 +430,107 @@ export const MatrixInverseVisualizer: React.FC<VisualizerGuidedProps> = ({
     { label: 'Order', value: commutes ? 'AB = BA' : 'AB ≠ BA', tone: commutes ? 'tertiary' : 'secondary' },
   ];
 
+  if (mode !== 'sandbox') {
+    const activePreset = INV_PRESETS[presetIdx] ?? INV_PRESETS[0];
+    const showOrderOnly = mode === 'discovery' && activePreset.id === 'noncommute';
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            {mode === 'hook'
+              ? '2 × 2 Matrix Inverse (ad − bc ≠ 0)'
+              : mode === 'discovery'
+              ? activePreset.label
+              : `Step ${walkthroughStep + 1} · ${invertible ? 'Invertible (ad − bc ≠ 0)' : 'Singular (ad − bc = 0)'}`}
+          </span>
+          <span className="font-mono text-[11px]" style={{ color: palette.textMuted }}>
+            ad − bc = {toFraction(detA)}
+          </span>
+        </div>
+
+        <div className="space-y-3.5 p-4 text-xs">
+          {mode === 'hook' ? (
+            <div className="overflow-x-auto py-1">
+              <MathTex
+                block
+                tex={String.raw`A = ${mat2Tex(activePair.A)} \implies A^{-1} = \frac{1}{${toLatexFraction(detA)}}\begin{bmatrix} ${toLatexFraction(activePair.A[1][1])} & ${toLatexFraction(-activePair.A[0][1])} \\ ${toLatexFraction(-activePair.A[1][0])} & ${toLatexFraction(activePair.A[0][0])} \end{bmatrix} = ${mat2Tex(invA!)}`}
+              />
+            </div>
+          ) : showOrderOnly ? (
+            <div className="space-y-2">
+              <div className="text-[11px] font-semibold" style={{ color: palette.tertiary }}>
+                Order Check: AB vs. BA
+              </div>
+              <div className="overflow-x-auto">
+                <MathTex block tex={String.raw`AB = ${mat2Tex(AB)}, \qquad BA = ${mat2Tex(BA)}`} />
+              </div>
+            </div>
+          ) : (
+            <div className={mode === 'discovery' ? 'space-y-2' : 'grid gap-4 sm:grid-cols-2'}>
+              <div className="overflow-x-auto">
+                <div className="mb-1 text-[11px] font-semibold" style={{ color: palette.tertiary }}>
+                  2 × 2 Inverse Formula
+                </div>
+                <MathTex
+                  block
+                  tex={
+                    invA
+                      ? String.raw`A = ${mat2Tex(activePair.A)} \implies A^{-1} = \frac{1}{${toLatexFraction(detA)}}\begin{bmatrix} ${toLatexFraction(activePair.A[1][1])} & ${toLatexFraction(-activePair.A[0][1])} \\ ${toLatexFraction(-activePair.A[1][0])} & ${toLatexFraction(activePair.A[0][0])} \end{bmatrix} = ${mat2Tex(invA)}`
+                      : String.raw`A = ${mat2Tex(activePair.A)}, \quad ad - bc = 0 \implies A^{-1}\text{ does not exist}`
+                  }
+                />
+              </div>
+              {mode !== 'discovery' && (
+                <div className="overflow-x-auto sm:border-l sm:pl-4" style={{ borderColor: palette.border }}>
+                  <div className="mb-1 text-[11px] font-semibold" style={{ color: palette.secondary }}>
+                    Order Check: AB vs. BA
+                  </div>
+                  <MathTex block tex={String.raw`AB = ${mat2Tex(AB)}, \qquad BA = ${mat2Tex(BA)}`} />
+                </div>
+              )}
+            </div>
+          )}
+
+          {mode === 'discovery' && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3" style={{ borderColor: palette.border }}>
+              <div className="flex flex-wrap gap-1.5">
+                {INV_PRESETS.map((p, idx) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => setPresetIdx(idx)}
+                    className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                    style={
+                      presetIdx === idx
+                        ? {
+                            backgroundColor: palette.primaryFill,
+                            borderColor: palette.primary,
+                            color: palette.primary,
+                          }
+                        : {
+                            backgroundColor: palette.badgeBg,
+                            borderColor: palette.border,
+                            color: palette.textMuted,
+                          }
+                    }
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+              <span className="text-[11px]" style={{ color: palette.textMuted }}>
+                {activePreset.note}
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar title="Inverses & Matrix Algebra Workbench" items={telemetry} />
@@ -443,39 +573,6 @@ export const MatrixInverseVisualizer: React.FC<VisualizerGuidedProps> = ({
             />
           </div>
         </div>
-
-        {mode === 'discovery' && (
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
-              {INV_PRESETS.map((p, idx) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setPresetIdx(idx)}
-                  className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
-                  style={
-                    presetIdx === idx
-                      ? {
-                          backgroundColor: palette.primaryFill,
-                          borderColor: palette.primary,
-                          color: palette.primary,
-                        }
-                      : {
-                          backgroundColor: palette.badgeBg,
-                          borderColor: palette.border,
-                          color: palette.textMuted,
-                        }
-                  }
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-            <span className="text-[11px]" style={{ color: palette.textMuted }}>
-              {INV_PRESETS[presetIdx]?.note}
-            </span>
-          </div>
-        )}
 
         {mode === 'sandbox' && (
           <div
@@ -654,73 +751,101 @@ export const ElementaryMatricesVisualizer: React.FC<VisualizerGuidedProps> = ({
           },
         ];
 
+  if (mode !== 'sandbox') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            {mode === 'discovery'
+              ? ELEM_CONCEPTS[conceptIdx].label
+              : `Step ${displayedIdx + 1} of ${ELEM_STEPS.length} · ${cur.title}`}
+          </span>
+          <span className="text-[11px]" style={{ color: palette.textMuted }}>
+            {mode === 'discovery' ? 'Every elementary matrix E is invertible' : '[A | I] → [I | A⁻¹]'}
+          </span>
+        </div>
+
+        <div className="space-y-3.5 p-4 text-xs">
+          {mode === 'discovery' ? (
+            <>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="overflow-x-auto">
+                  <div className="mb-1 text-[11px] font-semibold" style={{ color: palette.tertiary }}>
+                    Elementary Matrix E
+                  </div>
+                  <MathTex block tex={ELEM_CONCEPTS[conceptIdx].eTex} />
+                </div>
+                <div className="overflow-x-auto sm:border-l sm:pl-4" style={{ borderColor: palette.border }}>
+                  <div className="mb-1 text-[11px] font-semibold" style={{ color: palette.secondary }}>
+                    Inverse Operation E⁻¹
+                  </div>
+                  <MathTex block tex={ELEM_CONCEPTS[conceptIdx].invTex} />
+                </div>
+              </div>
+              <div
+                className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
+                style={{ borderColor: palette.border }}
+              >
+                <div className="flex flex-wrap gap-1.5">
+                  {ELEM_CONCEPTS.map((c, idx) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setConceptIdx(idx)}
+                      className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                      style={
+                        conceptIdx === idx
+                          ? {
+                              backgroundColor: palette.primaryFill,
+                              borderColor: palette.primary,
+                              color: palette.primary,
+                            }
+                          : {
+                              backgroundColor: palette.badgeBg,
+                              borderColor: palette.border,
+                              color: palette.textMuted,
+                            }
+                      }
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-[11px]" style={{ color: palette.textMuted }}>
+                  {ELEM_CONCEPTS[conceptIdx].note}
+                </span>
+              </div>
+            </>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="overflow-x-auto">
+                <div className="mb-1 text-[11px] font-semibold" style={{ color: palette.tertiary }}>
+                  Left Multiplier
+                </div>
+                <MathTex block tex={cur.elemTex} />
+              </div>
+              <div className="overflow-x-auto sm:border-l sm:pl-4" style={{ borderColor: palette.border }}>
+                <div className="mb-1 text-[11px] font-semibold" style={{ color: palette.secondary }}>
+                  Augmented Tableau
+                </div>
+                <MathTex block tex={cur.augTex} />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar title="Elementary Matrices & [A | I] Inversion" items={telemetry} />
 
       <div className="space-y-3.5 p-4 text-xs">
-        {mode === 'discovery' ? (
-          <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div
-                className="rounded-lg border p-3"
-                style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-              >
-                <div
-                  className="mb-1 text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ color: palette.primary }}
-                >
-                  Elementary Matrix E
-                </div>
-                <MathTex block tex={ELEM_CONCEPTS[conceptIdx].eTex} />
-              </div>
-              <div
-                className="rounded-lg border p-3"
-                style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-              >
-                <div
-                  className="mb-1 text-[10px] font-semibold uppercase tracking-wider"
-                  style={{ color: palette.ok }}
-                >
-                  Inverse Operation E⁻¹
-                </div>
-                <MathTex block tex={ELEM_CONCEPTS[conceptIdx].invTex} />
-              </div>
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1.5">
-                {ELEM_CONCEPTS.map((c, idx) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setConceptIdx(idx)}
-                    className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
-                    style={
-                      conceptIdx === idx
-                        ? {
-                            backgroundColor: palette.primaryFill,
-                            borderColor: palette.primary,
-                            color: palette.primary,
-                          }
-                        : {
-                            backgroundColor: palette.badgeBg,
-                            borderColor: palette.border,
-                            color: palette.textMuted,
-                          }
-                    }
-                  >
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-              <span className="text-[11px]" style={{ color: palette.textMuted }}>
-                {ELEM_CONCEPTS[conceptIdx].note}
-              </span>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className="font-semibold" style={{ color: palette.primary }}>
+        <div className="font-semibold" style={{ color: palette.primary }}>
               Step {displayedIdx + 1}: {cur.title}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -776,8 +901,6 @@ export const ElementaryMatricesVisualizer: React.FC<VisualizerGuidedProps> = ({
                 ))}
               </div>
             )}
-          </>
-        )}
       </div>
     </div>
   );
@@ -862,6 +985,95 @@ export const SpecialMatricesVisualizer: React.FC<VisualizerGuidedProps> = ({
     { label: 'Invertible', value: 'Yes (det ≠ 0)', tone: 'ok' },
   ];
 
+  if (mode !== 'sandbox') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            {info.label} Matrix Structure
+          </span>
+          <span className="font-mono text-[11px]" style={{ color: palette.textMuted }}>
+            det(A) = {info.det}
+          </span>
+        </div>
+
+        <div className="space-y-3.5 p-4 text-xs">
+          <div className="flex flex-wrap items-center gap-6">
+            <div className="inline-flex items-center gap-2 font-mono text-xs">
+              <span className="font-semibold" style={{ color: palette.textMuted }}>
+                A =
+              </span>
+              <div
+                className="inline-grid grid-cols-3 gap-1.5 border-x-2 px-2 py-1"
+                style={{ borderColor: palette.textMuted }}
+              >
+                {info.m.map((row, i) =>
+                  row.map((val, j) => {
+                    const isDiag = i === j;
+                    const isMirror = activeKind === 'symmetric' && !isDiag;
+                    const isUpperNonzero = activeKind === 'upper' && i < j;
+                    const highlight = isDiag
+                      ? { backgroundColor: palette.tertiaryFill, color: palette.tertiary }
+                      : isMirror || isUpperNonzero
+                      ? { backgroundColor: palette.secondaryFill, color: palette.secondary }
+                      : { color: palette.textMuted };
+                    return (
+                      <span
+                        key={`${i}-${j}`}
+                        className="flex h-7 w-9 items-center justify-center rounded font-semibold"
+                        style={highlight}
+                      >
+                        {val}
+                      </span>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
+            <div className="min-w-[240px] flex-1 space-y-2 border-t pt-3 sm:border-l sm:border-t-0 sm:pl-5 sm:pt-0" style={{ borderColor: palette.border }}>
+              <MathTex block tex={info.formula} />
+              <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                {info.rule}
+              </p>
+            </div>
+          </div>
+
+          {mode === 'discovery' && (
+            <div className="flex flex-wrap gap-1.5 border-t pt-3" style={{ borderColor: palette.border }}>
+              {(['diagonal', 'upper', 'symmetric'] as SpecialKind[]).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setKind(k)}
+                  className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  style={
+                    activeKind === k
+                      ? {
+                          backgroundColor: palette.primaryFill,
+                          borderColor: palette.primary,
+                          color: palette.primary,
+                        }
+                      : {
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.border,
+                          color: palette.textMuted,
+                        }
+                  }
+                >
+                  {SPECIAL_DATA[k].label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar title="Structured Matrix Inspector" items={telemetry} />
@@ -903,7 +1115,7 @@ export const SpecialMatricesVisualizer: React.FC<VisualizerGuidedProps> = ({
           </div>
         </div>
 
-        {(mode === 'discovery' || mode === 'sandbox') && (
+        {mode === 'sandbox' && (
           <div className="flex flex-wrap gap-1.5 pt-1">
             {(['diagonal', 'upper', 'symmetric'] as SpecialKind[]).map((k) => (
               <button
@@ -1030,6 +1242,152 @@ export const CofactorExpansionVisualizer: React.FC<VisualizerGuidedProps> = ({
     { label: 'det(A)', value: toFraction(fullDet), tone: 'ok' },
   ];
 
+  if (mode !== 'sandbox') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div
+          className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+          style={{ borderColor: palette.border }}
+        >
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            Hover or click any entry to cross out Row {activeR + 1} &amp; Col {activeC + 1}
+          </span>
+          <span className="font-mono text-[11px]" style={{ color: palette.textMuted }}>
+            det(A) = {toFraction(fullDet)}
+          </span>
+        </div>
+
+        <div className="space-y-4 p-4 text-xs">
+          <div className="flex flex-wrap items-start justify-around gap-6">
+            <div className="flex flex-col items-center gap-2">
+              <span
+                className="text-[10px] font-semibold uppercase tracking-wider"
+                style={{ color: palette.secondary }}
+              >
+                Pivot a₍{activeR + 1},{activeC + 1}₎ &amp; Minor M₍{activeR + 1},{activeC + 1}₎
+              </span>
+              <BracketedMatrixInput
+                label="A ="
+                values={activeMat}
+                cellWidthClass="w-12 sm:w-14"
+                onCellHover={(i, j) => setHoverCell([i, j])}
+                onCellLeave={() => setHoverCell(null)}
+                onCellClick={(i, j) => {
+                  setSelR(i);
+                  setSelC(j);
+                }}
+                highlightCell={(i, j) => {
+                  const isPivot = i === activeR && j === activeC;
+                  const isCrossed = (i === activeR || j === activeC) && !isPivot;
+                  if (isPivot) {
+                    return { bg: palette.secondaryFill, border: palette.secondary, color: palette.secondary };
+                  }
+                  if (isCrossed) {
+                    return {
+                      bg: palette.surface,
+                      border: palette.border,
+                      color: palette.textMuted,
+                      dimmed: true,
+                      strikethrough: true,
+                    };
+                  }
+                  return { bg: palette.tertiaryFill, border: palette.tertiary, color: palette.tertiary };
+                }}
+              />
+            </div>
+
+            <div className="flex flex-col items-center gap-2">
+              <span
+                className="text-[10px] font-semibold uppercase tracking-wider"
+                style={{ color: palette.textMuted }}
+              >
+                Checkerboard Signs (−1)ⁱ⁺ʲ
+              </span>
+              <BracketedMatrixInput
+                values={[
+                  ['+', '−', '+'],
+                  ['−', '+', '−'],
+                  ['+', '−', '+'],
+                ]}
+                cellWidthClass="w-10"
+                onCellHover={(i, j) => setHoverCell([i, j])}
+                onCellLeave={() => setHoverCell(null)}
+                onCellClick={(i, j) => {
+                  setSelR(i);
+                  setSelC(j);
+                }}
+                highlightCell={(i, j) => {
+                  const isSel = i === activeR && j === activeC;
+                  return isSel
+                    ? {
+                        bg: palette.secondaryFill,
+                        border: palette.secondary,
+                        color: palette.secondary,
+                      }
+                    : {
+                        bg: palette.surface,
+                        border: palette.border,
+                        color: palette.textMuted,
+                      };
+                }}
+              />
+            </div>
+          </div>
+
+          <div className="border-t pt-3" style={{ borderColor: palette.border }}>
+            <MathTex
+              block
+              tex={String.raw`M_{${activeR + 1}${activeC + 1}} = \begin{vmatrix} ${toLatexFraction(sub[0][0])} & ${toLatexFraction(sub[0][1])} \\ ${toLatexFraction(sub[1][0])} & ${toLatexFraction(sub[1][1])} \end{vmatrix} = ${toLatexFraction(minorVal)}, \qquad C_{${activeR + 1}${activeC + 1}} = (${sign > 0 ? '+1' : '-1'})(${toLatexFraction(minorVal)}) = ${toLatexFraction(cofactor)}`}
+            />
+          </div>
+
+          {mode === 'discovery' && (
+            <div className="flex flex-wrap gap-1.5 border-t pt-3" style={{ borderColor: palette.border }}>
+              {(
+                [
+                  { id: 'row1', label: 'Row 1 Expansion' },
+                  { id: 'col2zero', label: 'Col 2 Zero Shortcut' },
+                  { id: 'triangular', label: 'Triangular Diagonal' },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => {
+                    setConceptPreset(p.id);
+                    if (p.id === 'col2zero') {
+                      setSelR(1);
+                      setSelC(1);
+                    } else {
+                      setSelR(0);
+                      setSelC(0);
+                    }
+                  }}
+                  className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
+                  style={
+                    conceptPreset === p.id
+                      ? {
+                          backgroundColor: palette.primaryFill,
+                          borderColor: palette.primary,
+                          color: palette.primary,
+                        }
+                      : {
+                          backgroundColor: palette.badgeBg,
+                          borderColor: palette.border,
+                          color: palette.textMuted,
+                        }
+                  }
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
       <DockedTelemetryBar title="Cofactor Expansion & Minor Workbench" items={telemetry} />
@@ -1132,50 +1490,6 @@ export const CofactorExpansionVisualizer: React.FC<VisualizerGuidedProps> = ({
             tex={String.raw`M_{${activeR + 1}${activeC + 1}} = \begin{vmatrix} ${toLatexFraction(sub[0][0])} & ${toLatexFraction(sub[0][1])} \\ ${toLatexFraction(sub[1][0])} & ${toLatexFraction(sub[1][1])} \end{vmatrix} = ${toLatexFraction(minorVal)}, \qquad C_{${activeR + 1}${activeC + 1}} = (${sign > 0 ? '+1' : '-1'})(${toLatexFraction(minorVal)}) = ${toLatexFraction(cofactor)}`}
           />
         </div>
-
-        {/* Stage 2 Concepts Presets */}
-        {mode === 'discovery' && (
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                { id: 'row1', label: 'Row 1 Expansion' },
-                { id: 'col2zero', label: 'Col 2 Zero Shortcut' },
-                { id: 'triangular', label: 'Triangular Diagonal' },
-              ] as const
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => {
-                  setConceptPreset(p.id);
-                  if (p.id === 'col2zero') {
-                    setSelR(1);
-                    setSelC(1);
-                  } else {
-                    setSelR(0);
-                    setSelC(0);
-                  }
-                }}
-                className="rounded-md border px-2.5 py-1 text-[11px] font-semibold transition"
-                style={
-                  conceptPreset === p.id
-                    ? {
-                        backgroundColor: palette.primaryFill,
-                        borderColor: palette.primary,
-                        color: palette.primary,
-                      }
-                    : {
-                        backgroundColor: palette.badgeBg,
-                        borderColor: palette.border,
-                        color: palette.textMuted,
-                      }
-                }
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        )}
 
         {/* Stage 5 Lab: Presets & Reset */}
         {mode === 'sandbox' && (

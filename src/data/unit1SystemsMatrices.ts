@@ -24,7 +24,7 @@ export const UNIT_1_MATRICES: UnitData = {
       referencePdf: 'ch1-systems-matrices.pdf (Anton §1.1, pp. 2–10)',
       title: 'Linear Equations, Systems & Matrices',
       bigIdea:
-        'A linear equation contains only first-power unknowns; encoding a system inside an augmented matrix lets you study its 0, 1, or ∞ solution geometry systematically.',
+        'Recognize when an equation is linear, see why linear systems have 0, 1, or infinitely many solutions, and pack any system into an augmented matrix.',
       flowType: 'rules-first',
       visualizerId: 'linear-systems',
       quickFormulas: [
@@ -56,37 +56,35 @@ export const UNIT_1_MATRICES: UnitData = {
       ],
       stage1Hook: {
         question:
-          'What makes an equation linear rather than curved, and how do we translate a system of equations into a rectangular table of numbers?',
-        narrative: String.raw`A single linear equation in two variables traces a straight line in $\mathbb{R}^2$, and a single linear equation in three variables defines a flat plane in $\mathbb{R}^3$. Because lines and planes do not bend, any collection of them can intersect in only three possible ways: they miss one another completely (zero solutions), cross at one single point (one unique solution), or share an entire line or plane in common (infinitely many solutions).
+          'What makes an equation linear rather than curved, and how do we pack a system of equations into a clean table of numbers?',
+        narrative: String.raw`A single linear equation like $2x - y = 1$ traces a straight line in 2D, and $x + y + z = 3$ traces a flat plane in 3D. Because flat lines and planes never bend, two or more of them can meet in only three ways: no intersection at all, one single point, or an entire shared line or plane.
 
-Keeping track of variable names $x_1, x_2, \dots, x_n$ and plus signs across four or five equations creates unnecessary clutter. A **matrix** removes that repetition by placing each coefficient $a_{ij}$ in row $i$ and column $j$ of a rectangular array.
+Writing variable names $x_1, x_2, \dots, x_n$ over and over creates clutter. A **matrix** removes that repetition by storing each coefficient in a rectangular grid of rows and columns, with a vertical bar separating the right-hand constants.
 
-The accompanying diagram pairs two lines in $\mathbb{R}^2$ with their linear equations and augmented matrix $[A \mid \mathbf{b}]$, illustrating how algebraic coefficients, matrix layout, and geometric intersections correspond.`,
+In the diagram, two straight lines in 2D are paired with their equations and their compact matrix form so you can see how algebra, grid layout, and geometry match.`,
         visualCaption:
-          'Switch between 2D Lines and 3D Planes to see linear systems produce a unique intersection point, infinitely many solutions along a line, or no common solution.',
+          'Switch between 2D Lines and 3D Planes to see linear systems produce one intersection point, infinitely many shared points, or no common solution.',
         takeaway:
-          'Linear equations represent flat lines or hyperplanes, so every linear system has 0, 1, or infinitely many solutions and packs cleanly into an augmented matrix.',
+          'Linear equations represent flat lines or planes, so every system has 0, 1, or infinitely many solutions and packs cleanly into an augmented matrix.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 1 (§1.1, pp. 2–10)',
         items: [
           {
-            badge: 'Definition: Linear Equation & Solution Set (§1.1)',
+            badge: 'Linear Equations & Consistency',
             title: 'Linear Equations, Solutions & Consistency',
-            formalStatement: String.raw`A **linear equation** in unknowns $x_1, x_2, \dots, x_n$ is an equation expressible in the form
+            formalStatement: String.raw`A **linear equation** in unknowns $x_1, x_2, \dots, x_n$ has the form
 $$a_1 x_1 + a_2 x_2 + \cdots + a_n x_n = b,$$
-where $a_1, \dots, a_n$ and $b$ are real constants and not all $a_i$ equal zero. When $b = 0$, the equation is called **homogeneous**. A **solution** of a system of $m$ linear equations is an ordered $n$-tuple $(s_1, \dots, s_n)$ satisfying every equation simultaneously.`,
+where $a_1, \dots, a_n$ and $b$ are fixed real numbers and not all $a_i$ are zero. When $b = 0$, the equation is **homogeneous**. A **solution** is a tuple $(s_1, \dots, s_n)$ that makes every equation true at once.`,
             math: String.raw`\text{Consistent } (\ge 1 \text{ solution}) \quad\text{vs.}\quad \text{Inconsistent } (0 \text{ solutions})`,
-            visualTranslation: String.raw`Geometrically, a solution $(s_1, \dots, s_n)$ is a point lying on every line or hyperplane in the system at once. Infinitely many solutions are described by assigning free **parameters** ($r, s, t$) in parametric equations.`,
+            visualTranslation: String.raw`Failure case: equations like $xy + 2z = 3$ or $x^2 + y = 1$ are nonlinear because variables multiply each other or carry powers other than $1$.`,
           },
           {
-            badge: 'Matrix Notation & Size (§1.1, §1.3)',
-            title: 'Matrices, Dimensions m × n, Entries & Augmented Form',
-            formalStatement: String.raw`A **matrix** is a rectangular array of numbers called **entries**. A matrix with $m$ horizontal **rows** and $n$ vertical **columns** has **size $m \times n$**. The entry in row $i$ and column $j$ is written $a_{ij}$ (or $(A)_{ij}$). When $m = n$, $A$ is a **square matrix of order $n$**, and $a_{11}, a_{22}, \dots, a_{nn}$ form its **main diagonal**.
-
-Given a linear system, the **$m \times n$ coefficient matrix** $A$ holds the variable coefficients, while the **$m \times (n+1)$ augmented matrix** $[A \mid \mathbf{b}]$ appends the right-hand constants as a final column.`,
+            badge: 'Matrix Notation & Augmented Form',
+            title: 'Matrix Size, Entries & Augmented Matrices',
+            formalStatement: String.raw`A **matrix** with $m$ rows and $n$ columns has **size $m \times n$**, and $a_{ij}$ denotes the entry in row $i$ and column $j$. When $m = n$, the matrix is **square** with main diagonal $a_{11}, a_{22}, \dots, a_{nn}$. The **coefficient matrix** $A$ holds the variable coefficients, and the **augmented matrix** $[A \mid \mathbf{b}]$ appends the right-hand constants as a final column.`,
             math: String.raw`\begin{cases} x_1 + 3x_3 = 5 \\ -2x_1 + x_2 - x_3 = 0 \end{cases} \quad\longleftrightarrow\quad [A \mid \mathbf{b}] = \begin{bmatrix} 1 & 0 & 3 & \big| & 5 \\ -2 & 1 & -1 & \big| & 0 \end{bmatrix}`,
-            visualTranslation: String.raw`Think of rows as equations and columns as unknowns. Missing variables must receive a $0$ so every column stays aligned to its variable.`,
+            visualTranslation: String.raw`Failure case: leaving out the $0$ for a missing variable in $x - 2z = 4$ shifts $-2$ into the $y$ column; you must write $[1 \;\; 0 \;\; -2 \mid 4]$.`,
           },
         ],
         examRadar: [
@@ -283,7 +281,7 @@ $$\begin{cases} x + 2z = 9 \\ 2x + 4y - 3z = 1 \\ -y + 5z = 0 \end{cases}$$`,
       referencePdf: 'ch1-systems-matrices.pdf (Anton §1.1–1.2, pp. 7–25)',
       title: 'Gaussian Elimination & RREF',
       bigIdea:
-        'Three reversible elementary row operations reduce any augmented matrix to its unique RREF, exposing leading variables, free parameters, or inconsistencies immediately.',
+        'Use three reversible row operations to reduce any linear system to a unique staircase form that reveals all solutions.',
       flowType: 'rules-first',
       visualizerId: 'row-reduction',
       quickFormulas: [
@@ -310,53 +308,53 @@ $$\begin{cases} x + 2z = 9 \\ 2x + 4y - 3z = 1 \\ -y + 5z = 0 \end{cases}$$`,
       ],
       stage1Hook: {
         question:
-          'When a linear system has four or five equations, how do we simplify it step by step without ever accidentally gaining or losing solutions?',
-        narrative: String.raw`Guessing substitutions by hand breaks down as soon as a system grows beyond two or three variables. Instead, we operate directly on the rows of the augmented matrix $[A \mid \mathbf{b}]$ using three reversible operations: scaling a row by a nonzero constant $k$, swapping two rows, or adding a multiple of one row to another. Because each move is reversible, the solution set remains identical at every step.
+          'When a linear system has four or five equations, how do we simplify it step by step without ever gaining or losing solutions?',
+        narrative: String.raw`Guessing substitutions by hand breaks down as soon as a system grows beyond two or three variables. Instead, we work directly on the rows of the augmented matrix using three reversible moves: scaling a row by a nonzero number, swapping two rows, or adding a multiple of one row to another.
 
-Pushing the reduction forward creates a clean staircase of leading $1$s called **row echelon form (REF)**. Clearing upward above every leading $1$ produces **reduced row echelon form (RREF)**, which is completely unique for any matrix and reads off every variable or parameter directly.
+Because every move can be undone, the solution set never changes. Repeating these moves clears out entries below and above each leading $1$ until every variable or free parameter is easy to read.
 
-The diagram on the right pairs two lines in $\mathbb{R}^2$ with their step-by-step row reduction sequence, showing how pivots, free parameters, and contradictions appear in both representations.`,
+The diagram pairs two lines in 2D with their step-by-step row reduction, showing how the intersection point stays fixed while the equations simplify.`,
         visualCaption:
           'Row operations simplify the augmented matrix step by step while preserving the exact intersection geometry of the system.',
         takeaway:
-          'Reversible row operations drive any augmented matrix to its unique RREF, where leading 1s count pinned variables, missing pivots yield free parameters, and [0…0 | c ≠ 0] indicates inconsistency.',
+          'Reversible row operations drive any augmented matrix to its unique reduced row echelon form, exposing leading variables, free parameters, or contradictions.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 1 (§1.2, pp. 11–25)',
         items: [
           {
-            badge: 'REF vs. RREF Rules (Anton §1.2)',
+            badge: 'REF vs. RREF Rules',
             title: 'Row Echelon Form (REF) vs. Reduced Row Echelon Form (RREF)',
             formalStatement: String.raw`A matrix is in **row echelon form (REF)** if:
-1. The first nonzero entry in any nonzero row is $1$ (called a **leading $1$** or **pivot**);
-2. Any all-zero rows are grouped at the bottom;
-3. In any two successive nonzero rows, the lower row's leading $1$ sits strictly farther right than the upper row's leading $1$.
-Adding condition **(4)**—every column containing a leading $1$ has **zeros everywhere else**—makes it **RREF**. Every matrix has a **unique RREF**, whereas REF is **not** unique.`,
+1. The first nonzero entry in any nonzero row is $1$ (a **leading $1$** or **pivot**);
+2. Any all-zero rows sit at the bottom;
+3. Each lower row's leading $1$ sits strictly farther right than the one above it.
+Adding condition **(4)**, that every column with a leading $1$ has **zeros everywhere else**, makes it **RREF**. Every matrix has a **unique RREF**, whereas REF is not unique.`,
             math: String.raw`\text{Pivot Columns} = \text{Leading Variables},\qquad \text{Non-Pivot Coefficient Columns} = \text{Free Variables}`,
-            visualTranslation: String.raw`Gaussian elimination stops at REF and solves upward via back-substitution; Gauss–Jordan elimination continues clearing upward until RREF isolates every leading variable completely.`,
+            visualTranslation: String.raw`Failure case: scaling a row by $0$ destroys information and is illegal, and stopping at REF leaves multiple valid forms instead of one unique answer.`,
           },
           {
-            badge: 'Homogeneous Systems (Anton Theorems 1.2.1–1.2.2)',
+            badge: 'Homogeneous Systems & Free Variables',
             title: 'Homogeneous Systems Ax = 0 & Free Variable Counting',
-            formalStatement: String.raw`Every homogeneous system $A\mathbf{x} = \mathbf{0}$ is consistent because $\mathbf{x} = \mathbf{0}$ (**the trivial solution**) always satisfies it.
-- **Free Variable Theorem (Thm 1.2.1):** If the RREF of a consistent system in $n$ unknowns has $r$ nonzero rows, there are $r$ leading variables and **$n - r$ free variables**.
-- **More Unknowns Than Equations (Thm 1.2.2):** Any homogeneous system $A\mathbf{x} = \mathbf{0}$ with **$n > m$** has infinitely many nontrivial solutions.`,
+            formalStatement: String.raw`Every homogeneous system $A\mathbf{x} = \mathbf{0}$ is consistent because $\mathbf{x} = \mathbf{0}$ (the **trivial solution**) always satisfies it.
+- **Free Variable Theorem:** If the RREF of a consistent system in $n$ unknowns has $r$ nonzero rows, there are $r$ leading variables and **$n - r$ free variables**.
+- **More Unknowns Than Equations:** Any homogeneous system $A\mathbf{x} = \mathbf{0}$ with **$n > m$** has infinitely many nontrivial solutions.`,
             math: String.raw`\text{Homogeneous } (n > m) \implies r \le m < n \implies n - r \ge 1 \text{ free variable} \implies \infty\text{ solutions}`,
-            visualTranslation: String.raw`Think of $r$ pivots as $r$ equations pinning down $r$ coordinates; the remaining $n - r$ coordinates stay free to vary as parameters.`,
+            visualTranslation: String.raw`Failure case: a nonhomogeneous system with $n > m$, such as $x_1 + x_2 = 1$ and $x_1 + x_2 = 2$, can still have zero solutions ($0 = 1$).`,
           },
         ],
         examRadar: [
           {
             trapTitle: 'Pitfall #1: Applying n > m to Nonhomogeneous Systems',
-            detail: String.raw`A nonhomogeneous system $A\mathbf{x} = \mathbf{b}$ with $2$ equations and $5$ unknowns such as $x_1 + \dots + x_5 = 1$ and $x_1 + \dots + x_5 = 2$ has **zero solutions** ($0 = 1$). Theorem 1.2.2 applies only when $\mathbf{b} = \mathbf{0}$.`,
+            detail: String.raw`A nonhomogeneous system $A\mathbf{x} = \mathbf{b}$ with $2$ equations and $5$ unknowns such as $x_1 + \dots + x_5 = 1$ and $x_1 + \dots + x_5 = 2$ has **zero solutions** ($0 = 1$). The $n > m$ guarantee applies only when $\mathbf{b} = \mathbf{0}$.`,
           },
           {
             trapTitle: 'Pitfall #2: Assuming a Zero Row Implies Infinitely Many Solutions',
-            detail: String.raw`A $3 \times 3$ augmented matrix $\begin{bmatrix}1&0&\mid&3\\0&1&\mid&2\\0&0&\mid&0\end{bmatrix}$ has a zero row yet has a **unique** solution $(3,2)$ because both variables have pivots ($r = n = 2$). Infinitely many solutions require consistency **and** $r < n$.`,
+            detail: String.raw`A $3 \times 3$ augmented matrix with rows $(1, 0 \mid 3)$, $(0, 1 \mid 2)$, and $(0, 0 \mid 0)$ has a zero row yet still has a **unique** solution $(3, 2)$ because both variables have pivots ($r = n = 2$). Infinitely many solutions require consistency **and** $r < n$.`,
           },
           {
             trapTitle: 'Pitfall #3: Scaling a Row by Zero & Non-Uniqueness of REF',
-            detail: String.raw`Multiplying a row by $0$ destroys information and is illegal. Also, performing a row operation on an REF matrix can break REF, and two valid reductions can give different REFs—only RREF is unique.`,
+            detail: String.raw`Multiplying a row by $0$ destroys information and is illegal. Performing a row operation on an REF matrix can also break REF, and two valid reductions can give different REFs: only RREF is unique.`,
           },
         ],
       },
@@ -480,8 +478,8 @@ k \neq \pm 2:&\quad k^2 - 4 \neq 0 \implies 3 \text{ pivots (Unique solution)}
             { label: 'E', text: String.raw`Multiplying a row by $0$ is a valid elementary row operation` },
           ],
           correct: 'C',
-          hint: String.raw`Check Theorem 1.2.2: $n > m$ guarantees infinitely many solutions specifically when the system is homogeneous.`,
-          solution: String.raw`In a homogeneous system $A\mathbf{x}=\mathbf{0}$ with $m=4$ equations and $n=6$ unknowns ($n > m$), Theorem 1.2.2 guarantees at least $n-m = 2$ free variables, hence infinitely many nontrivial solutions. The other statements fail for nonhomogeneous inconsistency, unique solutions with extra zero rows, REF non-uniqueness, and scaling by $0$.`,
+          hint: String.raw`When $A\mathbf{x} = \mathbf{0}$ has $n > m$, there are at least $n - m$ free variables.`,
+          solution: String.raw`In a homogeneous system $A\mathbf{x}=\mathbf{0}$ with $m=4$ equations and $n=6$ unknowns ($n > m$), there are at least $n-m = 2$ free variables, hence infinitely many nontrivial solutions. The other statements fail for nonhomogeneous inconsistency, unique solutions with extra zero rows, REF non-uniqueness, and scaling by $0$.`,
         },
         {
           id: 'qr-pre1-2',
@@ -503,7 +501,9 @@ k \neq \pm 2:&\quad k^2 - 4 \neq 0 \implies 3 \text{ pivots (Unique solution)}
           id: 'qr-pre1-3',
           tag: 'Homogeneous RREF Counting',
           sourceRef: 'Anton §1.2 Ex. 5–6',
-          prompt: String.raw`A $3 \times 5$ matrix $A$ has $\operatorname{rref}(A) = \begin{bmatrix} 1 & -2 & 0 & 3 & 0 \\ 0 & 0 & 1 & -4 & 0 \\ 0 & 0 & 0 & 0 & 1 \end{bmatrix}$. How many free variables does $A\mathbf{x} = \mathbf{0}$ have?`,
+          prompt: String.raw`A $3 \times 5$ matrix $A$ has:
+$$\operatorname{rref}(A) = \begin{bmatrix} 1 & -2 & 0 & 3 & 0 \\ 0 & 0 & 1 & -4 & 0 \\ 0 & 0 & 0 & 0 & 1 \end{bmatrix}$$
+How many free variables does $A\mathbf{x} = \mathbf{0}$ have?`,
           options: [
             { label: 'A', text: String.raw`$0$` },
             { label: 'B', text: String.raw`$1$` },
@@ -519,7 +519,9 @@ k \neq \pm 2:&\quad k^2 - 4 \neq 0 \implies 3 \text{ pivots (Unique solution)}
           id: 'qr-pre1-4',
           tag: 'Inconsistency Recognition',
           sourceRef: 'Anton §1.1 TF(h)',
-          prompt: String.raw`After Gauss–Jordan elimination on an augmented matrix $[A \mid \mathbf{b}]$ for $3$ unknowns, you obtain $\begin{bmatrix} 1 & 0 & 2 & \big| & 0 \\ 0 & 1 & -1 & \big| & 0 \\ 0 & 0 & 0 & \big| & 1 \end{bmatrix}$. What is the solution set?`,
+          prompt: String.raw`After Gauss–Jordan elimination on an augmented matrix $[A \mid \mathbf{b}]$ for $3$ unknowns, you obtain:
+$$\begin{bmatrix} 1 & 0 & 2 & \big| & 0 \\ 0 & 1 & -1 & \big| & 0 \\ 0 & 0 & 0 & \big| & 1 \end{bmatrix}$$
+What is the solution set?`,
           options: [
             { label: 'A', text: String.raw`Infinitely many solutions with parameter $z = 1$` },
             { label: 'B', text: String.raw`Unique solution $(0, 0, 1)$` },
@@ -546,7 +548,7 @@ k \neq \pm 2:&\quad k^2 - 4 \neq 0 \implies 3 \text{ pivots (Unique solution)}
       referencePdf: 'ch1-systems-matrices.pdf (Anton §1.3, pp. 25–39)',
       title: 'Matrix Arithmetic & Block Views',
       bigIdea:
-        'Matrix multiplication can be viewed entrywise as dot products, column-by-column as linear combinations A·bⱼ, or via partitioned blocks—giving structure alongside transpose and trace.',
+        'Multiply matrices by pairing rows with columns, viewing products column by column, or splitting large matrices into matching blocks.',
       flowType: 'rules-first',
       visualizerId: 'matrix-arithmetic',
       quickFormulas: [
@@ -578,38 +580,38 @@ k \neq \pm 2:&\quad k^2 - 4 \neq 0 \implies 3 \text{ pivots (Unique solution)}
       ],
       stage1Hook: {
         question:
-          'Why is matrix multiplication defined by pairing rows with columns rather than multiplying entry by entry, and how does viewing columns as arrows explain it?',
-        narrative: String.raw`Adding two matrices or scaling a matrix by a number works entry by entry because both simply combine matching coordinates. Matrix multiplication is different: multiplying $A$ by $\mathbf{x}$ represents applying a linear transformation to space, and multiplying $A$ by $B$ represents composing two transformations one after the other.
+          'Why is matrix multiplication defined by pairing rows with columns rather than multiplying entry by entry?',
+        narrative: String.raw`Adding two matrices works entry by entry because it simply combines matching coordinates. Multiplication is different: multiplying a matrix $A$ by a vector $\mathbf{x} = (x_1, x_2)^T$ mixes the columns of $A$ using the weights $x_1$ and $x_2$.
 
-When $A$ multiplies a vector $\mathbf{x} = (x_1, \dots, x_n)^T$, the output $A\mathbf{x}$ mixes all columns of $A$ using the weights $x_1, \dots, x_n$. Extending this column by column means that column $j$ of $AB$ is simply $A$ acting on column $j$ of $B$. Similarly, partitioning matrices into matching sub-blocks allows large structured calculations to run block by block.
+For example, if $A$ has columns $\mathbf{a}_1$ and $\mathbf{a}_2$, then $A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2$. Extending this idea column by column means each column of $AB$ is $A$ acting on the matching column of $B$.
 
-The diagram on the right illustrates how the columns of a $2 \times 2$ matrix determine where the standard unit vectors land, shaping the transformed plane.`,
+Hover or tap any entry in $AB$ on the right to see how Row $i$ of $A$ pairs with Column $j$ of $B$.`,
         visualCaption:
-          'Hover or tap any entry in AB to trace its Row i × Col j dot product—or switch to the column-combination view A·bⱼ and transpose reversal (AB)ᵀ = BᵀAᵀ.',
+          'Hover or tap any entry in AB to trace its Row i × Col j dot product, or switch to the column-combination and transpose views.',
         takeaway:
-          'Viewing AB column-by-column (A·bⱼ) and block-by-block links raw row-column dot products directly to linear combinations and geometric transformations.',
+          'Viewing AB column by column and block by block links row-column dot products directly to linear combinations.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 1 (§1.3, pp. 25–39)',
         items: [
           {
-            badge: 'Matrix Addition, Scalar Multiple & Product (§1.3)',
+            badge: 'Matrix Products & Column View',
             title: 'Matrix Operations & Multiple Views of AB',
-            formalStatement: String.raw`Matrices of identical size add and scale entrywise. If $A$ is $m \times r$ and $B$ is $r \times n$, the product $AB$ is $m \times n$ with entry $(AB)_{ij} = \sum_{k=1}^r a_{ik} b_{kj}$. Equivalently:
-- **Column Method (Thm 1.3.1):** $A\mathbf{x} = x_1\mathbf{a}_1 + \dots + x_r\mathbf{a}_r$ is a linear combination of columns of $A$, and the $j$-th column of $AB$ is $A\mathbf{b}_j$.
-- **Row Method:** The $i$-th row of $AB$ is $(\text{row } i \text{ of } A) B$.
+            formalStatement: String.raw`Matrices of identical size add and scale entrywise. If $A$ is $m \times r$ and $B$ is $r \times n$, the product $AB$ is $m \times n$ with entry $(AB)_{ij} = \sum_{k=1}^r a_{ik} b_{kj}$.
+- **Column Method:** $A\mathbf{x} = x_1\mathbf{a}_1 + \dots + x_r\mathbf{a}_r$ is a linear combination of columns of $A$, and column $j$ of $AB$ is $A\mathbf{b}_j$.
+- **Row Method:** Row $i$ of $AB$ is $(\text{row } i \text{ of } A) B$.
 - **Column-Row Expansion:** $AB = \mathbf{c}_1 \mathbf{r}_1 + \mathbf{c}_2 \mathbf{r}_2 + \dots + \mathbf{c}_r \mathbf{r}_r$.`,
             math: String.raw`AB = \begin{bmatrix} A\mathbf{b}_1 & A\mathbf{b}_2 & \cdots & A\mathbf{b}_n \end{bmatrix},\qquad A\mathbf{x} = x_1\mathbf{a}_1 + \cdots + x_r\mathbf{a}_r`,
-            visualTranslation: String.raw`Every column of $AB$ is built out of the columns of $A$, and every row of $AB$ is built out of the rows of $B$.`,
+            visualTranslation: String.raw`Failure case: if $A$ is $2 \times 3$ and $B$ is $4 \times 2$, the inner dimensions $3 \neq 4$ do not match, so $AB$ is undefined.`,
           },
           {
-            badge: 'Block Multiplication, Transpose & Trace (§1.3)',
+            badge: 'Block Multiplication, Transpose & Trace',
             title: 'Partitioned Matrices, Transposes & Trace',
             formalStatement: String.raw`Subdividing $A$ and $B$ with matching inner partitions allows **block multiplication** using the usual row-column rule on submatrices.
 - **Transpose:** $(A^T)_{ij} = A_{ji}$, turning an $m \times n$ matrix into $n \times m$, with $(AB)^T = B^T A^T$.
 - **Trace:** Defined only for square $n \times n$ matrices as $\operatorname{tr}(A) = a_{11} + \dots + a_{nn}$, satisfying $\operatorname{tr}(A^T) = \operatorname{tr}(A)$, $\operatorname{tr}(cA + B) = c\operatorname{tr}(A) + \operatorname{tr}(B)$, and $\operatorname{tr}(AB) = \operatorname{tr}(BA)$.`,
             math: String.raw`(A^T)^T = A,\qquad (AB)^T = B^T A^T,\qquad \operatorname{tr}(AB) = \operatorname{tr}(BA)`,
-            visualTranslation: String.raw`Transposing flips rows into columns across the main diagonal, reversing multiplication order on products just like undoing nested steps.`,
+            visualTranslation: String.raw`Failure case: $\operatorname{tr}(AB) \neq \operatorname{tr}(A)\operatorname{tr}(B)$ in general; for $A = B = I_2$, $\operatorname{tr}(I_2) = 2$ while $\operatorname{tr}(I_2)\operatorname{tr}(I_2) = 4$.`,
           },
         ],
         examRadar: [
@@ -623,7 +625,7 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
           },
           {
             trapTitle: 'Pitfall #3: Zero Column Asymmetry Between AB and BA',
-            detail: String.raw`If $B$ has a column of zeros, then $AB$ always has a zero column ($A\mathbf{0} = \mathbf{0}$), yet $BA$ need not have a zero column (for example, $B = \begin{bmatrix}1&0\\0&0\end{bmatrix}, A = \begin{bmatrix}1&1\\0&0\end{bmatrix}$ gives $BA = \begin{bmatrix}1&1\\0&0\end{bmatrix}$).`,
+            detail: String.raw`If $B$ has a column of zeros, then $AB$ always has a zero column ($A\mathbf{0} = \mathbf{0}$), yet $BA$ need not have a zero column: try $B$ with top row $(1, 0)$ and bottom row $(0, 0)$, and $A$ with top row $(1, 1)$ and bottom row $(0, 0)$, which gives $BA = A \neq 0$.`,
           },
         ],
       },
@@ -631,7 +633,8 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
         title: 'Computing Columns & Rows of AB Directly',
         sourceRef: 'Anton §1.3 Examples 7–9 (pp. 31–33)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`Given $A = \begin{bmatrix} 1 & 2 & 4 \\ 2 & 6 & 0 \end{bmatrix}$ and $B = \begin{bmatrix} 4 & 1 & 4 & 3 \\ 0 & -1 & 3 & 1 \\ 2 & 7 & 5 & 2 \end{bmatrix}$:
+        problemStatement: String.raw`Given:
+$$A = \begin{bmatrix} 1 & 2 & 4 \\ 2 & 6 & 0 \end{bmatrix}, \qquad B = \begin{bmatrix} 4 & 1 & 4 & 3 \\ 0 & -1 & 3 & 1 \\ 2 & 7 & 5 & 2 \end{bmatrix}$$
 **(a)** Find the 2nd column of $AB$ as a linear combination of the columns of $A$.
 **(b)** Find the 1st row of $AB$ directly using the row method.`,
         steps: [
@@ -671,8 +674,10 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
         title: 'Block Multiplication & Column-Row Expansion',
         sourceRef: 'Anton §1.3 Example 10 & Block Partitioning (pp. 33–34)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A:** Compute the column-row outer-product expansion of $AB$ for $A = \begin{bmatrix} 1 & 3 \\ 2 & -1 \end{bmatrix}$ and $B = \begin{bmatrix} 2 & 0 & 4 \\ -3 & 5 & 1 \end{bmatrix}$.
-**Part B:** Given partitioned block matrices $M = \begin{bmatrix} I_2 & X \\ 0 & I_2 \end{bmatrix}$ and $N = \begin{bmatrix} I_2 & Y \\ 0 & I_2 \end{bmatrix}$ (where $X, Y$ are $2 \times 2$), simplify $MN$.`,
+        problemStatement: String.raw`**Part A:** Compute the column-row outer-product expansion of $AB$ for:
+$$A = \begin{bmatrix} 1 & 3 \\ 2 & -1 \end{bmatrix}, \qquad B = \begin{bmatrix} 2 & 0 & 4 \\ -3 & 5 & 1 \end{bmatrix}$$
+**Part B:** Simplify $MN$ for the partitioned block matrices (where $X, Y$ are $2 \times 2$):
+$$M = \begin{bmatrix} I_2 & X \\ 0 & I_2 \end{bmatrix}, \qquad N = \begin{bmatrix} I_2 & Y \\ 0 & I_2 \end{bmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
@@ -713,7 +718,7 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
             id: 'c-1-3-a',
             title: 'Trace Row i × Column j Dot Products',
             instruction: 'Click several entries in the product matrix AB and inspect the highlighted row of A and column of B.',
-            revealInsight: 'Entry (AB)ᵢⱼ depends solely on Row i of A and Column j of B—every other row of A and column of B is ignored.',
+            revealInsight: 'Entry (AB)ᵢⱼ depends solely on Row i of A and Column j of B; every other row of A and column of B is ignored.',
           },
           {
             id: 'c-1-3-b',
@@ -786,7 +791,7 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
           ],
           correct: 'C',
           hint: String.raw`Write the weights $(3, -1, 2)$ as a $3 \times 1$ column vector on the right of $A$.`,
-          solution: String.raw`By Theorem 1.3.1, $A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + x_3\mathbf{a}_3$, so $\mathbf{x} = [3, -1, 2]^T$ on the right gives $A\mathbf{x} = \mathbf{b}$.`,
+          solution: String.raw`By the column method, $A\mathbf{x} = x_1\mathbf{a}_1 + x_2\mathbf{a}_2 + x_3\mathbf{a}_3$, so $\mathbf{x} = (3, -1, 2)^T$ on the right gives $A\mathbf{x} = \mathbf{b}$.`,
         },
       ],
     },
@@ -803,7 +808,7 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
       referencePdf: 'ch1-systems-matrices.pdf (Anton §1.4, pp. 39–52)',
       title: 'Matrix Properties & Inverses',
       bigIdea:
-        'Matrix arithmetic obeys associativity and distributivity while breaking commutativity and cancellation; invertible square matrices have a unique inverse A⁻¹ obeying the reversal law (AB)⁻¹ = B⁻¹A⁻¹.',
+        'See which algebra laws break for matrices, test when a 2 × 2 matrix has an inverse, and undo matrix products in reverse order.',
       flowType: 'rules-first',
       visualizerId: 'matrix-inverses',
       quickFormulas: [
@@ -835,39 +840,39 @@ The diagram on the right illustrates how the columns of a $2 \times 2$ matrix de
       ],
       stage1Hook: {
         question:
-          'Why do familiar scalar shortcuts like (a + b)² = a² + 2ab + b² fail for matrices, and why does undoing a matrix product AB reverse the order to B⁻¹A⁻¹?',
-        narrative: String.raw`Think of matrix multiplication as applying sequential actions: putting on your socks ($B$) and then putting on your shoes ($A$) gives the combined action $AB$ (first $B$, then $A$). To undo that sequence, you cannot remove your socks first; you must remove your shoes ($A^{-1}$) and *then* remove your socks ($B^{-1}$), yielding $(AB)^{-1} = B^{-1}A^{-1}$.
+          'Why do familiar rules like (a + b)² = a² + 2ab + b² fail for matrices, and why does undoing a product AB reverse the order to B⁻¹A⁻¹?',
+        narrative: String.raw`Think of matrix multiplication as applying actions in order: putting on socks ($B$) and then shoes ($A$) gives the combined action $AB$. To undo that sequence, you remove shoes ($A^{-1}$) first and socks ($B^{-1}$) second, giving $(AB)^{-1} = B^{-1}A^{-1}$.
 
-Order matters everywhere in matrix algebra. Two matrices $A$ and $B$ typically satisfy $AB \neq BA$, nonzero matrices can multiply to the zero matrix $0$, and canceling $A$ from $AB = AC$ is illegal unless $A$ has an inverse $A^{-1}$.
+Order matters throughout matrix algebra. Usually $AB \neq BA$, two nonzero matrices can multiply to $0$, and canceling $A$ from $AB = AC$ is invalid unless $A$ has an inverse.
 
-In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a parallelogram of signed area $ad - bc$. When $ad - bc \neq 0$, the mapping can be reversed uniquely back to the unit square via $A^{-1}$; when $ad - bc = 0$, space collapses flat and no inverse exists.`,
+The focal example on the right shows a $2 \times 2$ matrix $A$ whose cross-difference $ad - bc = 1 \neq 0$, allowing an exact inverse $A^{-1}$.`,
         visualCaption:
-          'Compare the 2×2 inverse formula alongside live AB vs. BA products: A⁻¹ exists precisely when ad − bc ≠ 0, while matrix multiplication generally fails to commute.',
+          'A 2×2 matrix A has an inverse A⁻¹ precisely when ad − bc ≠ 0.',
         takeaway:
-          'Matrix algebra breaks commutativity, zero-product rules, and blind cancellation; whenever AB = BA = I, the inverse A⁻¹ is unique and reverses products via (AB)⁻¹ = B⁻¹A⁻¹.',
+          'Matrix algebra breaks commutativity, zero-product rules, and blind cancellation; when an inverse exists, it is unique and reverses products.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 1 (§1.4, pp. 39–52)',
         items: [
           {
-            badge: 'Algebraic Laws & Failure Cases (Anton Theorems 1.4.1–1.4.2)',
+            badge: 'Algebraic Laws & Failure Cases',
             title: 'Associativity, Distributivity & Non-Commutative Traps',
             formalStatement: String.raw`Matrix addition and multiplication satisfy $A + B = B + A$, $(AB)C = A(BC)$, and $A(B+C) = AB + AC$, with $AI_n = A = I_m A$. However, three real-number laws fail:
-1. $AB \neq BA$ in general (so $(A+B)^2 = A^2 + AB + BA + B^2$ and $(A-B)(A+B) = A^2 + AB - BA - B^2$).
-2. $AB = 0$ does not imply $A = 0$ or $B = 0$.
+1. $AB \neq BA$ in general (so $(A+B)^2 = A^2 + AB + BA + B^2$);
+2. $AB = 0$ does not imply $A = 0$ or $B = 0$;
 3. $AB = AC$ (with $A \neq 0$) does not imply $B = C$ unless $A$ is invertible.`,
             math: String.raw`p(A) = a_0 I_n + a_1 A + \cdots + a_m A^m,\qquad p_1(A)p_2(A) = p_2(A)p_1(A)`,
-            visualTranslation: String.raw`Always preserve left-to-right multiplication order unless you are explicitly told $A$ and $B$ commute ($AB = BA$), and attach $I_n$ to any constant term in $p(A)$.`,
+            visualTranslation: String.raw`Failure case: expanding $(A+B)^2$ as $A^2 + 2AB + B^2$ gives the wrong answer whenever $AB \neq BA$.`,
           },
           {
-            badge: 'Invertibility & Uniqueness (Anton Theorems 1.4.4–1.4.9)',
+            badge: 'Invertibility & Product Reversal',
             title: 'Matrix Inverses, 2 × 2 Formula & Product Reversal',
-            formalStatement: String.raw`A square $n \times n$ matrix $A$ is **invertible (nonsingular)** if there exists an $n \times n$ matrix $B$ such that $AB = BA = I_n$; otherwise $A$ is **singular**. By Theorem 1.4.4, an inverse is unique and denoted $A^{-1}$.
-- **Theorem 1.4.5:** $A = \begin{bmatrix}a&b\\c&d\end{bmatrix}$ is invertible iff $ad - bc \neq 0$, with $A^{-1} = \frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix}$.
-- **Theorem 1.4.6:** If $A$ and $B$ are invertible of the same size, $AB$ is invertible and $(AB)^{-1} = B^{-1}A^{-1}$.
-- **Theorems 1.4.7 & 1.4.9:** $(A^{-1})^{-1} = A$, $(A^k)^{-1} = (A^{-1})^k$, $(cA)^{-1} = \frac{1}{c}A^{-1}$ ($c \neq 0$), and $(A^T)^{-1} = (A^{-1})^T$.`,
+            formalStatement: String.raw`A square $n \times n$ matrix $A$ is **invertible (nonsingular)** if there exists a unique matrix $A^{-1}$ with $AA^{-1} = A^{-1}A = I_n$; otherwise $A$ is **singular**.
+- **2 × 2 Formula:** $A$ is invertible if and only if $ad - bc \neq 0$.
+- **Product Reversal:** If $A$ and $B$ are invertible of the same size, $(AB)^{-1} = B^{-1}A^{-1}$.
+- **Powers & Transposes:** $(A^{-1})^{-1} = A$, $(A^k)^{-1} = (A^{-1})^k$, $(cA)^{-1} = \frac{1}{c}A^{-1}$ ($c \neq 0$), and $(A^T)^{-1} = (A^{-1})^T$.`,
             math: String.raw`\begin{bmatrix}a&b\\c&d\end{bmatrix}^{-1} = \frac{1}{ad-bc}\begin{bmatrix}d&-b\\-c&a\end{bmatrix},\qquad (AB)^{-1} = B^{-1}A^{-1}`,
-            visualTranslation: String.raw`Test $B = A^{-1}$ directly by verifying $AB = I_n$. Any square matrix with a row or column of zeros is automatically singular.`,
+            visualTranslation: String.raw`Failure case: when $ad - bc = 0$, such as rows $(2, 4)$ and $(1, 2)$, dividing by $0$ is impossible and $A^{-1}$ does not exist.`,
           },
         ],
         examRadar: [
@@ -889,12 +894,14 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
         title: '2 × 2 Inverse, Reversal Law & Zero-Divisor Counterexample',
         sourceRef: 'Anton §1.4 Examples 4, 7 & 9 (pp. 42–46)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`**Part A:** Find $A^{-1}$ and $B^{-1}$ for $A = \begin{bmatrix} 1 & 2 \\ 1 & 3 \end{bmatrix}$ and $B = \begin{bmatrix} 3 & 2 \\ 2 & 2 \end{bmatrix}$, then compute $(AB)^{-1}$ using Theorem 1.4.6.
-**Part B:** Verify that $C = \begin{bmatrix} 0 & 1 \\ 0 & 2 \end{bmatrix}$ and $D = \begin{bmatrix} 3 & 7 \\ 0 & 0 \end{bmatrix}$ satisfy $CD = 0$ even though $C \neq 0$ and $D \neq 0$.`,
+        problemStatement: String.raw`**Part A:** Compute $(AB)^{-1}$ using $(AB)^{-1} = B^{-1}A^{-1}$ for:
+$$A = \begin{bmatrix} 1 & 2 \\ 1 & 3 \end{bmatrix}, \qquad B = \begin{bmatrix} 3 & 2 \\ 2 & 2 \end{bmatrix}$$
+**Part B:** Verify that $CD = 0$ even though $C \neq 0$ and $D \neq 0$ for:
+$$C = \begin{bmatrix} 0 & 1 \\ 0 & 2 \end{bmatrix}, \qquad D = \begin{bmatrix} 3 & 7 \\ 0 & 0 \end{bmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
-            title: 'Apply Theorem 1.4.5 to Invert A and B',
+            title: 'Use the 2 × 2 Formula to Invert A and B',
             narration: String.raw`Compute $ad - bc$ for each $2 \times 2$ matrix: $1(3) - 2(1) = 1$ for $A$ and $3(2) - 2(2) = 2$ for $B$.`,
             algebra: String.raw`A^{-1} = \begin{bmatrix} 3 & -2 \\ -1 & 1 \end{bmatrix},\qquad B^{-1} = \frac{1}{2}\begin{bmatrix} 2 & -2 \\ -2 & 3 \end{bmatrix} = \begin{bmatrix} 1 & -1 \\ -1 & 3/2 \end{bmatrix}`,
             visualCue: 'Both denominators are nonzero, so both inverses exist.',
@@ -911,7 +918,9 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
               studentInitials: 'MC',
               avatarColor: 'amber',
               question: String.raw`Does $A^{-1} B^{-1}$ give the same answer?`,
-              answer: String.raw`No: $A^{-1}B^{-1} = \begin{bmatrix}5&-6\\-2&5/2\end{bmatrix}$, which does not satisfy $(AB)(A^{-1}B^{-1}) = I_2$. Only $B^{-1}A^{-1}$ cancels $B B^{-1}$ in the middle of $(AB)(B^{-1}A^{-1})$.`,
+              answer: String.raw`No: $A^{-1}B^{-1}$ does not satisfy $(AB)(A^{-1}B^{-1}) = I_2$:
+$$A^{-1}B^{-1} = \begin{bmatrix}5&-6\\-2&5/2\end{bmatrix}$$
+Only $B^{-1}A^{-1}$ cancels $B B^{-1}$ in the middle of $(AB)(B^{-1}A^{-1})$.`,
             },
           },
           {
@@ -970,7 +979,7 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
             id: 'c-1-4-a',
             title: 'Singular Collapse & Zero-Product Trap',
             instruction: 'Select "Singular (ad − bc = 0)" and inspect A⁻¹ alongside the product AB.',
-            revealInsight: 'When ad − bc = 0, A⁻¹ does not exist—and two nonzero matrices A and B can multiply to the zero matrix AB = 0.',
+            revealInsight: 'When ad − bc = 0, A⁻¹ does not exist, and two nonzero matrices A and B can multiply to the zero matrix AB = 0.',
           },
           {
             id: 'c-1-4-b',
@@ -1017,7 +1026,8 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
           id: 'qr-1-4-3',
           tag: '2×2 Inverse Formula',
           sourceRef: 'Anton §1.4 Thm 1.4.5',
-          prompt: String.raw`What is the inverse of $A = \begin{bmatrix} 6 & 7 \\ 2 & 3 \end{bmatrix}$?`,
+          prompt: String.raw`What is the inverse of $A$?
+$$A = \begin{bmatrix} 6 & 7 \\ 2 & 3 \end{bmatrix}$$`,
           options: [
             { label: 'A', text: String.raw`$\frac{1}{4}\begin{bmatrix} 3 & -7 \\ -2 & 6 \end{bmatrix}$` },
             { label: 'B', text: String.raw`$\frac{1}{4}\begin{bmatrix} 3 & 7 \\ 2 & 6 \end{bmatrix}$` },
@@ -1027,7 +1037,8 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
           ],
           correct: 'A',
           hint: String.raw`Compute $ad - bc = 6(3) - 7(2) = 4$, swap the diagonal entries, and negate the off-diagonal entries.`,
-          solution: String.raw`Since $ad - bc = 18 - 14 = 4$, Theorem 1.4.5 gives $A^{-1} = \frac{1}{4}\begin{bmatrix} 3 & -7 \\ -2 & 6 \end{bmatrix}$.`,
+          solution: String.raw`Since $ad - bc = 18 - 14 = 4$, the $2 \times 2$ inverse formula gives:
+$$A^{-1} = \frac{1}{4}\begin{bmatrix} 3 & -7 \\ -2 & 6 \end{bmatrix}$$`,
         },
         {
           id: 'qr-1-4-4',
@@ -1060,7 +1071,7 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
       referencePdf: 'ch1-systems-matrices.pdf (Anton §1.5, pp. 52–60)',
       title: 'Elementary Matrices & Finding A⁻¹',
       bigIdea:
-        'Every row operation equals left-multiplication by an invertible elementary matrix E, so row-reducing [A | I] to [I | A⁻¹] constructs A⁻¹ and factors A into elementary matrices.',
+        'Turn each row operation into left-multiplication by a simple matrix, and invert any square matrix by reducing it side by side with the identity.',
       flowType: 'rules-first',
       visualizerId: 'elementary-matrices',
       quickFormulas: [
@@ -1092,39 +1103,35 @@ In the $2 \times 2$ transformation diagram, $A$ maps the dashed unit square to a
       ],
       stage1Hook: {
         question:
-          'How do we compute A⁻¹ for matrices larger than 2 × 2, and why does row-reducing [A | I] automatically produce the exact inverse?',
-        narrative: String.raw`The $2 \times 2$ inverse formula works quickly in two dimensions, yet it does not scale directly to $3 \times 3$, $4 \times 4$, or larger matrices. Instead, every elementary row operation—scaling a row, swapping two rows, or adding a multiple of one row to another—can be recorded by multiplying $A$ on the **left** by a simple matrix $E$ called an **elementary matrix**.
+          'How do we compute the inverse of a 3 × 3 or larger matrix, and why does row-reducing [A | I] automatically produce it?',
+        narrative: String.raw`The $2 \times 2$ inverse formula does not extend directly to $3 \times 3$ or larger matrices. Instead, every elementary row operation (scaling a row, swapping two rows, or adding a multiple of one row to another) equals multiplying $A$ on the **left** by a simple **elementary matrix** $E$.
 
-Because every elementary row operation can be undone, every elementary matrix $E$ is invertible. If a sequence of row moves $E_1, \dots, E_k$ simplifies $A$ all the way to the identity matrix $I_n$, then applying those exact same row moves to $I_n$ computes $E_k \cdots E_1 I_n = A^{-1}$.
+Because every row operation can be undone, every elementary matrix $E$ has an inverse $E^{-1}$. If a sequence of row moves turns $A$ into the identity matrix $I_n$, applying those same moves to $I_n$ builds $A^{-1}$.
 
-Adjoining $I_n$ beside $A$ in $[A \mid I_n]$ lets both matrices undergo every row step simultaneously until $[I_n \mid A^{-1}]$ appears.`,
+Placing $I_n$ beside $A$ in $[A \mid I_n]$ lets both blocks undergo the exact same row moves until $[I_n \mid A^{-1}]$ appears.`,
         visualCaption:
           'Row operations act via left-multiplication by elementary matrices; tracking the same steps on I produces A⁻¹.',
         takeaway:
-          'Elementary row moves correspond to invertible elementary matrices E acting on the left, turning [A | I] → [I | A⁻¹] into both an inversion algorithm and a factorization tool.',
+          'Elementary row moves correspond to invertible elementary matrices acting on the left, turning [A | I] → [I | A⁻¹] into an inversion algorithm.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 1 (§1.5, pp. 52–60)',
         items: [
           {
-            badge: 'Definitions 1–2 & Theorems 1.5.1–1.5.2 (§1.5)',
+            badge: 'Elementary Matrices & Row Equivalence',
             title: 'Elementary Matrices & Row Equivalence',
-            formalStatement: String.raw`Two matrices $A$ and $B$ are **row equivalent** if one is obtained from the other by a finite sequence of elementary row operations. An $m \times m$ matrix $E$ is an **elementary matrix** if it is obtained from $I_m$ by performing a **single** elementary row operation.
-- **Theorem 1.5.1:** Multiplying $A$ on the left by $E$ ($EA$) performs that exact row operation on $A$.
-- **Theorem 1.5.2:** Every elementary matrix $E$ is invertible, and its inverse $E^{-1}$ is the elementary matrix corresponding to the inverse row operation.`,
+            formalStatement: String.raw`Two matrices $A$ and $B$ are **row equivalent** if one comes from the other by a finite sequence of elementary row operations. An $m \times m$ matrix $E$ is an **elementary matrix** if it is obtained from $I_m$ by a **single** elementary row operation. Multiplying $A$ on the left by $E$ ($EA$) performs that row operation on $A$, and $E^{-1}$ performs the undo operation.`,
             math: String.raw`E_1(R_2 + cR_1) = \begin{bmatrix} 1 & 0 \\ c & 1 \end{bmatrix},\qquad E_1^{-1} = \begin{bmatrix} 1 & 0 \\ -c & 1 \end{bmatrix}`,
-            visualTranslation: String.raw`An elementary matrix $E$ acts as a stored row operation. To reverse $E$, simply undo that single row move on $I_m$.`,
+            visualTranslation: String.raw`Failure case: a matrix like $\operatorname{diag}(2, 3)$ changes two rows of $I_2$ at once, so it is a product of two elementary matrices rather than a single elementary matrix.`,
           },
           {
-            badge: 'Inversion & Factorization (Anton Thm 1.5.3, Eqs. 3–4)',
+            badge: 'Inversion & Factorization',
             title: 'Inversion Algorithm [A | I] → [I | A⁻¹] & Factoring A',
-            formalStatement: String.raw`If $n \times n$ matrix $A$ can be row-reduced to $I_n$ via elementary operations $E_1, E_2, \dots, E_k$ (applied in that order), then
-$$E_k \cdots E_2 E_1 A = I_n.$$
-Multiplying on the right by $A^{-1}$ gives $A^{-1} = E_k \cdots E_2 E_1$, and inverting both sides gives the factorization into elementary matrices:
+            formalStatement: String.raw`If $n \times n$ matrix $A$ reduces to $I_n$ via elementary operations $E_1, E_2, \dots, E_k$, then $E_k \cdots E_1 A = I_n$, so $A^{-1} = E_k \cdots E_1$ and
 $$A = E_1^{-1} E_2^{-1} \cdots E_k^{-1}.$$
-Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I_n$, the right block equals $A^{-1}$; if a zero row appears on the left, $A$ is singular.`,
+In practice, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I_n$, the right block is $A^{-1}$.`,
             math: String.raw`[A \mid I_n] \sim [I_n \mid E_k \cdots E_1 I_n] = [I_n \mid A^{-1}]`,
-            visualTranslation: String.raw`Since $E_1$ hits $A$ first, $E_1^{-1}$ must act last when rebuilding $A$ from $I_n$—meaning $E_1^{-1}$ sits on the far left of the product.`,
+            visualTranslation: String.raw`Failure case: if a row of zeros appears on the left block during reduction, $I_n$ can never be reached and $A$ is singular (no inverse exists).`,
           },
         ],
         examRadar: [
@@ -1146,7 +1153,8 @@ Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I
         title: 'Inverting a 3 × 3 Matrix via [A | I₃] → [I₃ | A⁻¹]',
         sourceRef: 'Anton §1.5 Example 4 (pp. 56–57)',
         difficulty: 'Foundational',
-        problemStatement: String.raw`Find the inverse of $A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 5 & 3 \\ 1 & 0 & 8 \end{bmatrix}$ using row reduction.`,
+        problemStatement: String.raw`Find the inverse of $A$ using row reduction:
+$$A = \begin{bmatrix} 1 & 2 & 3 \\ 2 & 5 & 3 \\ 1 & 0 & 8 \end{bmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
@@ -1178,14 +1186,15 @@ Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I
             },
           },
         ],
-        finalSummary: String.raw`Row-reducing $[A \mid I_3] \to [I_3 \mid A^{-1}]$ yields $A^{-1} = \begin{bmatrix}-40&16&9\\13&-5&-3\\5&-2&-1\end{bmatrix}$.`,
+        finalSummary: String.raw`Row-reducing $[A \mid I_3] \to [I_3 \mid A^{-1}]$ yields:
+$$A^{-1} = \begin{bmatrix}-40&16&9\\13&-5&-3\\5&-2&-1\end{bmatrix}$$`,
       },
       stage4Walkthrough2: {
         title: 'Factoring A Into Elementary Matrices & Detecting Singularity',
         sourceRef: 'Anton §1.5 Example 5 & Factorization (pp. 55–58)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A:** Express $A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$ as a product of elementary matrices $A = E_1^{-1} E_2^{-1} E_3^{-1}$.
-**Part B:** Determine whether $B = \begin{bmatrix} 1 & 6 & 4 \\ 2 & 4 & -1 \\ -1 & 2 & 5 \end{bmatrix}$ is invertible by reducing $[B \mid I_3]$.`,
+        problemStatement: String.raw`**Part A:** Express $A$ as a product of elementary matrices $A = E_1^{-1} E_2^{-1} E_3^{-1}$, and **Part B:** determine whether $B$ is invertible by reducing $[B \mid I_3]$:
+$$A = \begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}, \qquad B = \begin{bmatrix} 1 & 6 & 4 \\ 2 & 4 & -1 \\ -1 & 2 & 5 \end{bmatrix}$$`,
         steps: [
           {
             stepNumber: 1,
@@ -1252,13 +1261,16 @@ Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I
           ],
           correct: 'A',
           hint: String.raw`Since $E_2 E_1 A = I$, we have $A = E_1^{-1} E_2^{-1}$, where a row swap is its own inverse and $(R_2+4R_1)^{-1} = R_2 - 4R_1$.`,
-          solution: String.raw`From $E_2 E_1 A = I$, inverting gives $A = E_1^{-1} E_2^{-1}$. Here $E_1^{-1} = \begin{bmatrix}0&1\\1&0\end{bmatrix}$ and $E_2^{-1} = \begin{bmatrix}1&0\\-4&1\end{bmatrix}$, placing $E_1^{-1}$ leftmost (Choice A).`,
+          solution: String.raw`From $E_2 E_1 A = I$, inverting gives $A = E_1^{-1} E_2^{-1}$:
+$$E_1^{-1} = \begin{bmatrix}0&1\\1&0\end{bmatrix}, \qquad E_2^{-1} = \begin{bmatrix}1&0\\-4&1\end{bmatrix}$$
+Placing $E_1^{-1}$ leftmost gives Choice A.`,
         },
         {
           id: 'qr-1-5-2',
           tag: 'Inverse of an Elementary Matrix',
           sourceRef: 'Anton §1.5 Table 1',
-          prompt: String.raw`Let $E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -5 & 1 \end{bmatrix}$. What row operation does $EA$ perform, and what is $E^{-1}$?`,
+          prompt: String.raw`What row operation does $EA$ perform, and what is $E^{-1}$ for:
+$$E = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & -5 & 1 \end{bmatrix}$$`,
           options: [
             { label: 'A', text: String.raw`Adds $-5R_2$ to $R_3$; $E^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 5 & 1 \end{bmatrix}$` },
             { label: 'B', text: String.raw`Adds $-5R_3$ to $R_2$; $E^{-1} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 5 \\ 0 & 0 & 1 \end{bmatrix}$` },
@@ -1317,12 +1329,12 @@ Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I
       referencePdf: 'ch1-systems-matrices.pdf (Anton §1.6–1.7, pp. 61–74)',
       title: 'Invertibility & Special Matrices',
       bigIdea:
-        'For a square n × n matrix A, invertibility, trivial Ax = 0, RREF = Iₙ, and universal consistency are logically equivalent—while diagonal, triangular, and symmetric matrices preserve structure under inversion.',
+        'Connect invertibility, unique solutions, and RREF for square matrices, and exploit shortcuts for diagonal, triangular, and symmetric matrices.',
       flowType: 'rules-first',
       visualizerId: 'special-matrices',
       quickFormulas: [
         {
-          label: 'Equivalence Theorem for Square Matrices (Thm 1.6.4)',
+          label: 'Equivalence Theorem for Square Matrices',
           math: String.raw`A \text{ invertible} \iff A\mathbf{x}=\mathbf{0} \text{ trivial only} \iff \operatorname{rref}(A)=I_n \iff A = E_1\cdots E_k \iff A\mathbf{x}=\mathbf{b} \text{ consistent }\forall\mathbf{b}`,
           rule: 'For square matrices of the same size: AB = Iₙ automatically implies BA = Iₙ, and AB invertible implies both A and B are invertible.',
         },
@@ -1332,12 +1344,12 @@ Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I
           rule: 'Left-multiplying DA scales rows of A by dᵢ; right-multiplying AD scales columns of A by dᵢ.',
         },
         {
-          label: 'Triangular Matrix Laws (Thm 1.7.1)',
+          label: 'Triangular Matrix Laws',
           math: String.raw`U^T \text{ is } L,\qquad U_1 U_2 \text{ is } U,\qquad U \text{ invertible} \iff \text{all } u_{ii} \neq 0,\qquad U^{-1} \text{ is } U`,
           rule: 'Inverting a triangular matrix preserves its triangle of zeros on the exact same side.',
         },
         {
-          label: 'Symmetric Matrix Laws (Thms 1.7.2–1.7.5)',
+          label: 'Symmetric Matrix Laws',
           math: String.raw`A = A^T,\qquad AB \text{ symmetric} \iff AB = BA,\qquad (A^{-1})^T = A^{-1},\qquad (A^TA)^T = A^TA`,
           rule: 'Products of two symmetric matrices are symmetric if and only if they commute (AB = BA).',
         },
@@ -1349,48 +1361,47 @@ Practically, row-reduce $[A \mid I_n]$ toward RREF: if the left block reaches $I
       ],
       stage1Hook: {
         question:
-          'How can one single property connect six different questions about a square matrix, and why do diagonal, triangular, and symmetric matrices simplify computation?',
-        narrative: String.raw`For a square $n \times n$ matrix $A$, six seemingly distinct questions—invertibility, trivial solutions to $A\mathbf{x} = \mathbf{0}$, whether $\operatorname{rref}(A) = I_n$, factoring into elementary matrices, existence of solutions for every $\mathbf{b}$, and uniqueness—are logically locked together. Establishing any one immediately settles all six.
+          'How can one property settle six different questions about a square matrix, and why do diagonal, triangular, and symmetric matrices simplify work?',
+        narrative: String.raw`For a square $n \times n$ matrix $A$, six key facts stand or fall together: whether $A$ is invertible, whether $A\mathbf{x} = \mathbf{0}$ has only the zero solution, whether $\operatorname{rref}(A) = I_n$, whether $A$ factors into elementary matrices, whether $A\mathbf{x} = \mathbf{b}$ is always consistent, and whether every solution is unique.
 
-Alongside that equivalence theorem, three structured matrix families govern much of linear algebra: **diagonal** matrices (which act by scaling rows from the left or columns from the right), **upper and lower triangular** matrices (whose zero triangle stays intact under products and inverses), and **symmetric** matrices ($A^T = A$).
+Alongside this equivalence, three structured families appear constantly: **diagonal** matrices (nonzero entries only on the main diagonal), **triangular** matrices (all zeros above or below the diagonal), and **symmetric** matrices ($A^T = A$).
 
-Notice one subtle rule for symmetric matrices: sums and scalar multiples stay symmetric, yet the product $AB$ of two symmetric matrices is symmetric **if and only if** $AB = BA$.`,
+Notice one catch with symmetric matrices: sums stay symmetric, yet the product $AB$ of two symmetric matrices is symmetric **if and only if** $AB = BA$.`,
         visualCaption:
-          'Inspect diagonal, upper triangular, and symmetric (Aᵀ = A) matrices to see how zero zones and mirrored off-diagonal entries simplify powers, inverses, and determinants.',
+          'Inspect diagonal, upper triangular, and symmetric (Aᵀ = A) matrices to see how zero zones and mirrored entries simplify powers and inverses.',
         takeaway:
-          'Square invertibility unites existence, uniqueness, trivial null space, and RREF = Iₙ, while triangular and symmetric structures preserve key properties under operations.',
+          'Square invertibility unites existence, uniqueness, trivial null space, and RREF = Iₙ, while diagonal, triangular, and symmetric matrices preserve structure.',
       },
       stage2Theory: {
         sourcePdf: 'Anton Ch. 1 (§1.6–1.7, pp. 61–74)',
         items: [
           {
-            badge: 'Equivalence Theorem (Anton Theorems 1.6.1–1.6.5)',
+            badge: 'Equivalence Theorem',
             title: 'One-Sided Inverses & Equivalent Invertibility Conditions',
-            formalStatement: String.raw`For any **$n\times n$ square matrix $A$**, the following statements are equivalent (**Theorem 1.6.4**):
+            formalStatement: String.raw`For any **$n\times n$ square matrix $A$**, these statements are equivalent:
 (a) $A$ is invertible; (b) $A\mathbf{x}=\mathbf{0}$ has only the trivial solution; (c) $\operatorname{rref}(A) = I_n$; (d) $A$ is a product of elementary matrices; (e) $A\mathbf{x}=\mathbf{b}$ is consistent for every $\mathbf{b}\in\mathbb{R}^n$; (f) $A\mathbf{x}=\mathbf{b}$ has a unique solution for every $\mathbf{b}\in\mathbb{R}^n$.
-- **Theorem 1.6.3:** For square $A, B$ of the same size, $AB = I_n \iff BA = I_n \iff B = A^{-1}$.
-- **Theorem 1.6.5:** For square $A, B$ of the same size, $AB$ is invertible iff both $A$ and $B$ are invertible.`,
+For square $A, B$ of the same size, $AB = I_n \iff BA = I_n \iff B = A^{-1}$, and $AB$ is invertible iff both $A$ and $B$ are invertible.`,
             math: String.raw`\text{Square } A, B:\;\; AB = I_n \implies BA = I_n,\qquad AB \text{ invertible} \iff A, B \text{ both invertible}`,
-            visualTranslation: String.raw`On a square grid, losing no dimension ($r = n$) forces both one-to-one uniqueness and onto coverage of the entire space $\mathbb{R}^n$.`,
+            visualTranslation: String.raw`Failure case: for rectangular matrices ($2 \times 3$ and $3 \times 2$), $AB = I_2$ can hold even though neither $A$ nor $B$ is invertible and $BA \neq I_3$.`,
           },
           {
-            badge: 'Special Matrices (Anton Theorems 1.7.1–1.7.5)',
+            badge: 'Special Matrices',
             title: 'Diagonal, Triangular & Symmetric Matrices',
-            formalStatement: String.raw`- **Triangular (Thm 1.7.1):** Transpose swaps upper $\leftrightarrow$ lower; products stay upper (resp. lower); a triangular matrix is invertible **iff** every main diagonal entry is nonzero; the inverse of an upper (resp. lower) triangular matrix remains upper (resp. lower) triangular.
-- **Symmetric ($A^T = A$):** Sums $A \pm B$, scalar multiples $kA$, and inverses $A^{-1}$ remain symmetric. By **Theorem 1.7.3**, the product $AB$ of symmetric matrices is symmetric **iff $AB = BA$**.
-- **Normal Products:** For any $m \times n$ matrix $A$, $A^T A$ ($n \times n$) and $AA^T$ ($m \times m$) are always symmetric.`,
+            formalStatement: String.raw`- **Triangular:** Transpose swaps upper and lower; products and inverses stay on the same side; a triangular matrix is invertible **iff** every main diagonal entry is nonzero.
+- **Symmetric ($A^T = A$):** Sums $A \pm B$, scalar multiples $kA$, and inverses $A^{-1}$ stay symmetric. The product $AB$ of symmetric matrices is symmetric **iff $AB = BA$**.
+- **Normal Products:** For any $m \times n$ matrix $A$, $A^T A$ and $AA^T$ are always symmetric.`,
             math: String.raw`(AB)^T = B^T A^T = BA \qquad (\text{when } A=A^T,\; B=B^T)`,
-            visualTranslation: String.raw`Transposing $AB$ flips the order of symmetric factors to $BA$, matching $AB$ precisely when the matrices commute.`,
+            visualTranslation: String.raw`Failure case: a triangular matrix with a $0$ on its main diagonal is never invertible, and two symmetric matrices that do not commute have a non-symmetric product $AB$.`,
           },
         ],
         examRadar: [
           {
             trapTitle: 'Pitfall #1: Applying Square Theorems to Rectangular Matrices',
-            detail: String.raw`If $A$ is $2 \times 3$ and $B$ is $3 \times 2$, $AB = I_2$ can hold even though neither $A$ nor $B$ is invertible (and $BA \neq I_3$). Theorems 1.6.3 and 1.6.5 strictly require square matrices.`,
+            detail: String.raw`If $A$ is $2 \times 3$ and $B$ is $3 \times 2$, $AB = I_2$ can hold even though neither $A$ nor $B$ is invertible (and $BA \neq I_3$). One-sided inverse equivalence strictly requires square matrices.`,
           },
           {
             trapTitle: 'Pitfall #2: Symmetric + Upper Triangular Forces Diagonal',
-            detail: String.raw`If $A$ is both symmetric and upper triangular, all entries below and above the diagonal must equal $0$, forcing $A$ to be diagonal. Conversely, $A^2$ symmetric does not imply $A$ symmetric (consider $A = \begin{bmatrix}0&1\\0&0\end{bmatrix}$).`,
+            detail: String.raw`If $A$ is both symmetric and upper triangular, all entries below and above the diagonal must equal $0$, forcing $A$ to be diagonal. Conversely, $A^2$ symmetric does not imply $A$ symmetric: a $2 \times 2$ matrix with top row $(0, 1)$ and bottom row $(0, 0)$ has $A^2 = 0$ (symmetric) even though $A \neq A^T$.`,
           },
           {
             trapTitle: 'Pitfall #3: Negative Diagonal Entries Are Invertible',
@@ -1430,8 +1441,8 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
               studentName: 'Liam',
               studentInitials: 'LM',
               avatarColor: 'amber',
-              question: String.raw`How does Theorem 1.6.4 link this result to invertibility?`,
-              answer: String.raw`Because $A\mathbf{x} = \mathbf{b}$ fails consistency for vectors like $\mathbf{b} = (1, 1, 5)^T$, condition (e) of Theorem 1.6.4 fails, proving $A$ is singular and $A\mathbf{x} = \mathbf{0}$ has nontrivial solutions.`,
+              question: String.raw`How does the Equivalence Theorem link this result to invertibility?`,
+              answer: String.raw`Because $A\mathbf{x} = \mathbf{b}$ fails consistency for vectors like $\mathbf{b} = (1, 1, 5)^T$, $A$ cannot be invertible and $A\mathbf{x} = \mathbf{0}$ must have nontrivial solutions.`,
             },
           },
         ],
@@ -1441,7 +1452,8 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
         title: 'Simultaneous Systems [A | b₁ | b₂] & Symmetric Transpose Proofs',
         sourceRef: 'Anton §1.6 Ex. 2 & §1.7 TF/Proofs (pp. 62, 71–74)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A:** Solve $A\mathbf{x} = \mathbf{b}_1$ and $A\mathbf{x} = \mathbf{b}_2$ simultaneously for $A = \begin{bmatrix} 1 & 2 \\ 3 & 7 \end{bmatrix}$, $\mathbf{b}_1 = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$, and $\mathbf{b}_2 = \begin{bmatrix} 3 \\ -1 \end{bmatrix}$.
+        problemStatement: String.raw`**Part A:** Solve $A\mathbf{x} = \mathbf{b}_1$ and $A\mathbf{x} = \mathbf{b}_2$ simultaneously for:
+$$A = \begin{bmatrix} 1 & 2 \\ 3 & 7 \end{bmatrix}, \qquad \mathbf{b}_1 = \begin{bmatrix} 1 \\ 2 \end{bmatrix}, \qquad \mathbf{b}_2 = \begin{bmatrix} 3 \\ -1 \end{bmatrix}$$
 **Part B:** Let $A, B$ be symmetric $n \times n$ matrices ($A^T = A$, $B^T = B$). Determine whether $M = A^3 B - B A^3$ is always symmetric, skew-symmetric ($M^T = -M$), or neither.`,
         steps: [
           {
@@ -1515,13 +1527,14 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
           ],
           correct: 'C',
           hint: String.raw`Statement (1) holds only when $AB = BA$. Check (2), (3), and (4).`,
-          solution: String.raw`Exactly $3$ statements are always true: (2) symmetric and upper triangular forces off-diagonal zeros on both sides; (3) $(A^T A)^T = A^T A$; (4) Theorem 1.7.1(d) preserves lower triangularity under inversion.`,
+          solution: String.raw`Exactly $3$ statements are always true: (2) symmetric and upper triangular forces off-diagonal zeros on both sides; (3) $(A^T A)^T = A^T A$; (4) inverting a lower triangular matrix preserves lower triangularity.`,
         },
         {
           id: 'qr-pre3-3',
           tag: 'Diagonal Matrix Scaling',
           sourceRef: 'Anton §1.7',
-          prompt: String.raw`Let $D = \operatorname{diag}(2, -3)$ and $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$. What are $DA$ and $AD$?`,
+          prompt: String.raw`Let $D = \operatorname{diag}(2, -3)$ and $A$ be the $2 \times 2$ matrix below. What are $DA$ and $AD$?
+$$A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$$`,
           options: [
             { label: 'A', text: String.raw`$DA = \begin{bmatrix}2a&2b\\-3c&-3d\end{bmatrix}$ and $AD = \begin{bmatrix}2a&-3b\\2c&-3d\end{bmatrix}$` },
             { label: 'B', text: String.raw`$DA = \begin{bmatrix}2a&-3b\\2c&-3d\end{bmatrix}$ and $AD = \begin{bmatrix}2a&2b\\-3c&-3d\end{bmatrix}$` },
@@ -1546,7 +1559,7 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
             { label: 'E', text: String.raw`$A$ is singular` },
           ],
           correct: 'B',
-          hint: String.raw`Rewrite $A\mathbf{x} = 4\mathbf{x}$ as $(A - 4I)\mathbf{x} = \mathbf{0}$ and apply Theorem 1.6.4.`,
+          hint: String.raw`Rewrite $A\mathbf{x} = 4\mathbf{x}$ as $(A - 4I)\mathbf{x} = \mathbf{0}$ and apply the Equivalence Theorem.`,
           solution: String.raw`Since $A\mathbf{x} = 4\mathbf{x} \iff (A - 4I)\mathbf{x} = \mathbf{0}$, a nontrivial solution exists iff $(A - 4I)\mathbf{x} = \mathbf{0}$ does not have only the trivial solution, which holds iff $A - 4I$ is not invertible.`,
         },
       ],
@@ -1608,8 +1621,8 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
           { label: 'E', text: String.raw`$A^T$ is invertible` },
         ],
         correct: 'A',
-        hint: String.raw`If $A$ were invertible, Theorem 1.6.4(f) would force $A\mathbf{x} = \mathbf{b}_0$ to have a unique solution.`,
-        solution: String.raw`By Theorem 1.6.4, since $A\mathbf{x} = \mathbf{b}_0$ does not have a unique solution, $A$ cannot be invertible. Hence $\det(A) = 0$, $\operatorname{rref}(A) \neq I_5$, and $A\mathbf{x}=\mathbf{0}$ has nontrivial solutions.`,
+        hint: String.raw`If $A$ were invertible, $A\mathbf{x} = \mathbf{b}_0$ would have a unique solution.`,
+        solution: String.raw`By the Equivalence Theorem, since $A\mathbf{x} = \mathbf{b}_0$ does not have a unique solution, $A$ cannot be invertible. Hence $\det(A) = 0$, $\operatorname{rref}(A) \neq I_5$, and $A\mathbf{x}=\mathbf{0}$ has nontrivial solutions.`,
       },
       {
         id: 'sum-pre-3',
@@ -1625,8 +1638,8 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
           { label: 'E', text: String.raw`$U$ is not invertible because $-1 < 0$` },
         ],
         correct: 'B',
-        hint: String.raw`Theorem 1.7.1(d) states that $U^{-1}$ stays upper triangular, and diagonal entries invert directly.`,
-        solution: String.raw`By Theorem 1.7.1(d), $U^{-1}$ remains upper triangular, and its diagonal entries are the reciprocals $(1/2, -1, 1/5)$ of the diagonal entries of $U$.`,
+        hint: String.raw`$U^{-1}$ stays upper triangular, and diagonal entries invert directly.`,
+        solution: String.raw`The inverse $U^{-1}$ remains upper triangular, and its diagonal entries are the reciprocals $(1/2, -1, 1/5)$ of the diagonal entries of $U$.`,
       },
       {
         id: 'sum-pre-4',
@@ -1642,8 +1655,8 @@ $$\begin{cases} x_1 + x_2 + 2x_3 = b_1 \\ x_1 \phantom{+ x_2} + x_3 = b_2 \\ 2x_
           { label: 'E', text: String.raw`If and only if $A$ and $B$ are upper triangular` },
         ],
         correct: 'B',
-        hint: String.raw`Theorem 1.7.4 says $M^{-1}$ is symmetric iff $M$ is symmetric, and Theorem 1.7.3 governs symmetric products.`,
-        solution: String.raw`Because $AB$ is invertible, $(AB)^{-1}$ is symmetric iff $AB$ itself is symmetric (since $((AB)^{-1})^T = ((AB)^T)^{-1}$). By Theorem 1.7.3, symmetric $A$ and $B$ yield a symmetric product $AB$ if and only if $AB = BA$.`,
+        hint: String.raw`$M^{-1}$ is symmetric iff $M$ is symmetric, and $AB$ is symmetric iff $AB = BA$.`,
+        solution: String.raw`Because $AB$ is invertible, $(AB)^{-1}$ is symmetric iff $AB$ itself is symmetric (since $((AB)^{-1})^T = ((AB)^T)^{-1}$). Symmetric $A$ and $B$ yield a symmetric product $AB$ if and only if $AB = BA$.`,
       },
       {
         id: 'sum-pre-5',

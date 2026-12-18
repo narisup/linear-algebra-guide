@@ -21,14 +21,14 @@ export const UNIT_POST_1: UnitData = {
       referencePdf: 'ch4-post-midterm.pdf (Anton §4.2, pp. 195–202)',
       title: 'Spanning Sets',
       bigIdea:
-        'Using scalar weights k₁v₁ + ··· + kᵣvᵣ, the span of a set S sweeps out the smallest subspace containing S, always passing through the zero vector.',
+        'Find every point you can reach by scaling and adding a chosen set of vectors, and test whether those vectors cover an entire space.',
       flowType: 'rules-first',
       visualizerId: 'span-independence-3d',
       quickFormulas: [
         {
           label: 'Linear Combination & Span Definition',
           math: String.raw`\operatorname{span}(S) = \left\{\, k_1\mathbf{v}_1 + \dots + k_r\mathbf{v}_r \;:\; k_1, \dots, k_r \in \mathbb{R} \,\right\}`,
-          rule: 'Theorem 4.2.3: span(S) is ALWAYS a subspace of V, and it is the smallest subspace containing every vector of S.',
+          rule: 'span(S) is ALWAYS a subspace of V, and it is the smallest subspace containing every vector of S.',
         },
         {
           label: 'Membership Test w ∈ span(S)',
@@ -36,14 +36,14 @@ export const UNIT_POST_1: UnitData = {
           rule: 'Put the candidate generators as COLUMNS of A and augment with w. No solution -> w is NOT in span(S).',
         },
         {
-          label: 'Equal-Span Theorem (Anton Thm 4.2.6)',
+          label: 'Equal-Span Theorem',
           math: String.raw`\operatorname{span}(S) = \operatorname{span}(S') \iff S \subseteq \operatorname{span}(S') \text{ and } S' \subseteq \operatorname{span}(S)`,
           rule: 'Distinct sets can generate the exact same subspace. Never confuse equal spans with equal sets.',
         },
         {
           label: 'Square Determinant Shortcut for Spanning ℝⁿ',
           math: String.raw`\{\mathbf{v}_1, \dots, \mathbf{v}_n\} \text{ spans } \mathbb{R}^n \iff \det([\mathbf{v}_1 \;\cdots\; \mathbf{v}_n]) \neq 0`,
-          rule: 'Theorem 2.3.8(e),(g): For n vectors in ℝⁿ, Ax = b is consistent for ALL b iff det(A) ≠ 0.',
+          rule: 'For n vectors in ℝⁿ, Ax = b is consistent for ALL b iff det(A) ≠ 0.',
         },
       ],
       aiStarterPrompts: [
@@ -53,16 +53,16 @@ export const UNIT_POST_1: UnitData = {
       ],
       stage1Hook: {
         question:
-          'How much of 3D space can you actually reach if you are only allowed to take scaled walks along two or three given arrows?',
-        narrative: String.raw`Starting at the origin $\mathbf{0}$, scaling and adding fixed direction vectors $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ traces out every point reachable as a linear combination $k_1\mathbf{v}_1 + k_2\mathbf{v}_2 + k_3\mathbf{v}_3$.
+          'How much of a space can you reach when you are only allowed to scale and add a small set of given arrows?',
+        narrative: String.raw`In $\mathbb{R}^2$, scaling and adding $(1, 0)$ and $(0, 1)$ reaches any target, such as $3(1, 0) - 2(0, 1) = (3, -2)$. By contrast, $(1, 2)$ and $(2, 4)$ point along the same line, so every combination stays trapped on $y = 2x$.
 
-The 3D diagram on the right shows three such vectors. When $\mathbf{v}_3$ points out of the plane formed by $\mathbf{v}_1$ and $\mathbf{v}_2$, combinations reach every point of $\mathbb{R}^3$. When $\mathbf{v}_3$ lies flat in that plane, the reachable region collapses to a 2D plane.
+A sum of scaled vectors $k_1\mathbf{v}_1 + k_2\mathbf{v}_2 + \dots + k_r\mathbf{v}_r$ is called a **linear combination**, and the set of all reachable results is **$\operatorname{span}(S)$**.
 
-That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes two vectors span a plane through $\mathbf{0}$, sometimes three vectors span all of $\mathbb{R}^3$, and sometimes a redundant third vector adds no new directions.`,
+In the 3D scene on the right, when $\mathbf{v}_3$ points out of the plane formed by $\mathbf{v}_1$ and $\mathbf{v}_2$, their span fills all of $\mathbb{R}^3$. When $\mathbf{v}_3$ collapses into that plane, the span flattens to a 2D sheet through $\mathbf{0}$.`,
         visualCaption:
-          'Three vectors in ℝ³: if v₃ lies in the plane of v₁ and v₂, their span collapses from all of ℝ³ to a 2D plane.',
+          'Three vectors in ℝ³: when v₃ lifts out of the plane of v₁ and v₂, their span fills ℝ³; when v₃ lies in the plane, the span collapses to 2D.',
         takeaway:
-          'span(S) is the set of all linear combinations k₁v₁ + ··· + kᵣvᵣ—geometrically, a line, plane, or full space passing straight through 0.',
+          'span(S) is the set of all linear combinations k₁v₁ + ··· + kᵣvᵣ: geometrically a line, plane, or full space passing through 0.',
       },
       stage2Theory: {
         sourcePdf: 'Anton 11th ed. §4.2 (pp. 195–202)',
@@ -70,20 +70,27 @@ That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes t
           {
             badge: '4.2 Def. 2, Def. 3 & Theorem 4.2.3 (pp. 195–196)',
             title: 'Linear Combinations & span(S) as the Smallest Subspace',
-            formalStatement: String.raw`A vector $\mathbf{w} \in V$ is a **linear combination** of $\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ if $\mathbf{w} = k_1\mathbf{v}_1 + \dots + k_r\mathbf{v}_r$ for scalars $k_i \in \mathbb{R}$. The set of all such combinations is denoted $\operatorname{span}(S) = \operatorname{span}\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$.
-**Theorem 4.2.3:** For any nonempty $S \subseteq V$, $\operatorname{span}(S)$ is a **subspace** of $V$, and it is the **smallest** subspace containing $S$ (any subspace containing $S$ must contain $\operatorname{span}(S)$). By convention, $\operatorname{span}(\emptyset) = \{\mathbf{0}\}$.`,
+            formalStatement: String.raw`A vector $\mathbf{w} \in V$ is a **linear combination** of $\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ if $\mathbf{w} = k_1\mathbf{v}_1 + \dots + k_r\mathbf{v}_r$ for real scalars $k_1,\dots,k_r$. The set of all such combinations is written $\operatorname{span}(S)$.
+
+For any nonempty set $S \subseteq V$, $\operatorname{span}(S)$ is always a **subspace** of $V$, and it is the smallest subspace containing every vector of $S$. By convention, $\operatorname{span}(\emptyset) = \{\mathbf{0}\}$.`,
             math: String.raw`\operatorname{span}(S) = \left\{\sum_{i=1}^r k_i\mathbf{v}_i : k_i \in \mathbb{R}\right\} \subseteq V`,
-            visualTranslation: String.raw`Setting every weight $k_i = 0$ guarantees $\mathbf{0} \in \operatorname{span}(S)$, while adding combinations keeps you inside the flat sheet or line through the origin.`,
+            visualTranslation: String.raw`Setting every weight $k_i = 0$ puts $\mathbf{0}$ inside $\operatorname{span}(S)$ automatically. A shifted plane like $z = 5$ misses $(0, 0, 0)$, so no set of vectors can ever span it.`,
           },
           {
-            badge: '4.2 Theorems 2.3.8(e),(g) & 4.2.6 (pp. 198–200)',
-            title: 'Testing Spanning Power & Equivalent Spanning Sets',
-            formalStatement: String.raw`A set $S = \{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ **spans $V$** if every $\mathbf{b} \in V$ can be written as $k_1\mathbf{v}_1 + \dots + k_r\mathbf{v}_r = \mathbf{b}$.
-- **In $\mathbb{R}^n$ with $r = n$ vectors:** Forming the $n\times n$ column matrix $A = [\mathbf{v}_1 \;\cdots\; \mathbf{v}_n]$, $S$ spans $\mathbb{R}^n$ **if and only if** $A\mathbf{k} = \mathbf{b}$ is consistent for ALL $\mathbf{b} \in \mathbb{R}^n$, which holds **iff** $\det(A) \neq 0$ (Theorem 2.3.8).
-- **In $P_n$:** Match coefficients of $1, x, x^2, \dots, x^n$ to convert polynomial combinations into a matrix system in $\mathbb{R}^{n+1}$.
-- **Theorem 4.2.6 (Equal Spans):** $\operatorname{span}(S) = \operatorname{span}(S')$ iff every vector in $S$ lies in $\operatorname{span}(S')$ AND every vector in $S'$ lies in $\operatorname{span}(S)$.`,
-            math: String.raw`S \text{ spans } \mathbb{R}^n \;(\text{when } |S|=n) \iff \operatorname{rref}(A) = I_n \iff \det(A) \neq 0`,
-            visualTranslation: String.raw`Putting $\mathbf{v}_1,\dots,\mathbf{v}_n$ as columns of $A$, nonzero determinant ensures the transformed box has nonzero volume—no direction is crushed flat, so every target $\mathbf{b}$ is reachable.`,
+            badge: '4.2 Theorems 2.3.8(e),(g) (pp. 198–200)',
+            title: 'Testing Membership vs. Spanning a Full Space',
+            formalStatement: String.raw`To test whether one vector $\mathbf{w}$ lies in $\operatorname{span}(S)$, place the generators as columns of $A$ and solve $[A \mid \mathbf{w}]$ for weights $k_i$. To test whether $S$ **spans all of $V$**, every arbitrary target $\mathbf{b} \in V$ must be reachable:
+- **Square test in $\mathbb{R}^n$:** For $n$ vectors in $\mathbb{R}^n$, $S$ spans $\mathbb{R}^n$ **if and only if** $\det([\mathbf{v}_1 \;\cdots\; \mathbf{v}_n]) \neq 0$.
+- **Polynomials in $P_n$:** Match coefficients of $1, x, \dots, x^n$ to turn polynomial combinations into a system in $\mathbb{R}^{n+1}$.`,
+            math: String.raw`\mathbf{w} \in \operatorname{span}(S) \iff [A \mid \mathbf{w}] \text{ consistent} \qquad\big|\qquad |S|=n \text{ spans } \mathbb{R}^n \iff \det(A) \neq 0`,
+            visualTranslation: String.raw`Failure case: $\{(1,1,2), (1,0,1), (2,1,3)\}$ gives $\det(A) = 0$ because $(2,1,3) = (1,1,2) + (1,0,1)$. All three vectors stay trapped in one 2D plane and cannot reach targets outside it.`,
+          },
+          {
+            badge: '4.2 Theorem 4.2.6 (pp. 199–201)',
+            title: 'Equivalent Spanning Sets & Polynomial Failures',
+            formalStatement: String.raw`Completely different sets of vectors can generate the exact same subspace: $\operatorname{span}(S) = \operatorname{span}(S')$ **if and only if** every vector in $S$ lies in $\operatorname{span}(S')$ and every vector in $S'$ lies in $\operatorname{span}(S)$.`,
+            math: String.raw`\operatorname{span}\{(1,0),(0,1)\} = \operatorname{span}\{(1,1),(1,-1)\} = \mathbb{R}^2`,
+            visualTranslation: String.raw`Never judge spanning by counting distinct elements alone. For example, $\{x - 1,\; (x - 1)^2,\; (x - 1)^3,\; x^3 - x\}$ has 4 distinct polynomials, yet every combination evaluates to $0$ at $x = 1$, so it can never produce the constant polynomial $1$ in $P_3$.`,
           },
         ],
         examRadar: [
@@ -147,7 +154,7 @@ That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes t
         title: 'When 3 Vectors Fail to Span ℝ³ & Spanning P₂',
         sourceRef: 'Anton 11th ed. §4.2 Example 15 & Exercise 4.2 (pp. 198–201)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A (Ex. 15):** Do $\mathbf{v}_1 = (1, 1, 2)$, $\mathbf{v}_2 = (1, 0, 1)$, and $\mathbf{v}_3 = (2, 1, 3)$ span $\mathbb{R}^3$? **Part B:** For what value(s) of $c$ do $S = \{1 + x,\; x + x^2,\; 2 + cx + x^2\}$ FAIL to span $P_2$?`,
+        problemStatement: String.raw`**Part A:** Do $\mathbf{v}_1 = (1, 1, 2)$, $\mathbf{v}_2 = (1, 0, 1)$, and $\mathbf{v}_3 = (2, 1, 3)$ span $\mathbb{R}^3$? **Part B:** For what value(s) of $c$ do $S = \{1 + x,\; x + x^2,\; 2 + cx + x^2\}$ FAIL to span $P_2$?`,
         steps: [
           {
             stepNumber: 1,
@@ -161,7 +168,7 @@ That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes t
             title: 'Compute det(A) (Notice Col 1 + Col 2 = Col 3)',
             narration: String.raw`Notice $(1,1,2) + (1,0,1) = (2,1,3)$, so $\mathbf{v}_3 = \mathbf{v}_1 + \mathbf{v}_2$. Computing $\det(A)$ confirms it immediately:`,
             algebra: String.raw`\det(A) = 1(0 - 1) - 1(3 - 2) + 2(1 - 0) = -1 - 1 + 2 = 0`,
-            visualCue: 'Collapsed. All three vectors lie in one 2D plane—they FAIL to span ℝ³.',
+            visualCue: 'Collapsed: all three vectors lie in one 2D plane and FAIL to span ℝ³.',
           },
           {
             stepNumber: 3,
@@ -175,7 +182,7 @@ That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes t
               studentInitials: 'MY',
               avatarColor: 'amber',
               question: String.raw`When $\det(M) = 0$, why is $c = 3$ the exact failure value? Check directly.`,
-              answer: String.raw`Plug $c = 3$ back in: $2(1 + x) + 1(x + x^2) = 2 + 3x + x^2$. So the third polynomial is literally a linear combination of the first two—leaving only a 2D plane inside 3D $P_2$.`,
+              answer: String.raw`Plug $c = 3$ back in: $2(1 + x) + 1(x + x^2) = 2 + 3x + x^2$. So the third polynomial is literally a linear combination of the first two, leaving only a 2D plane inside 3D $P_2$.`,
             },
           },
           {
@@ -290,24 +297,24 @@ That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes t
       referencePdf: 'ch4-post-midterm.pdf (Anton §4.3, pp. 202–212)',
       title: 'Linear Independence',
       bigIdea:
-        'A set of vectors is linearly independent iff no vector is redundant—equivalently, the only way to combine them to 0 is setting every weight to zero.',
+        'Detect when a group of vectors contains a redundant copycat that adds no new direction, and learn fast ways to test independence.',
       flowType: 'rules-first',
       visualizerId: 'span-independence-3d',
       quickFormulas: [
         {
-          label: 'Homogeneous Equation Test (Theorem 4.3.1)',
+          label: 'Homogeneous Equation Test',
           math: String.raw`k_1\mathbf{v}_1 + k_2\mathbf{v}_2 + \dots + k_r\mathbf{v}_r = \mathbf{0} \implies \text{ONLY trivial } k_1 = \dots = k_r = 0`,
           rule: 'Any nontrivial solution (free parameter) gives a linear dependence relation proving linear dependence.',
         },
         {
-          label: 'Instant Shortcuts (Theorem 4.3.2)',
+          label: 'Instant Shortcuts',
           math: String.raw`\mathbf{0} \in S \implies \text{LD}, \qquad \{\mathbf{v}\} \text{ LI} \iff \mathbf{v} \neq \mathbf{0}, \qquad \{\mathbf{u},\mathbf{v}\} \text{ LI} \iff \mathbf{u} \neq c\mathbf{v}`,
           rule: 'Two vectors are linearly dependent iff one is a scalar multiple of the other (collinear).',
         },
         {
-          label: 'Too-Many-Vectors Rule (Theorem 4.3.3)',
+          label: 'Too-Many-Vectors Rule',
           math: String.raw`S = \{\mathbf{v}_1, \dots, \mathbf{v}_r\} \subset \mathbb{R}^n \text{ with } r > n \implies S \text{ is ALWAYS linearly dependent.}`,
-          rule: 'Proof: homogeneous system has n equations in r > n unknowns, forcing free variables (Thm 1.2.2).',
+          rule: 'Proof: homogeneous system has n equations in r > n unknowns, forcing free variables.',
         },
         {
           label: 'Square Determinant Test for n Vectors in ℝⁿ',
@@ -322,43 +329,47 @@ That set of all linear combinations is **$\operatorname{span}(S)$**. Sometimes t
       ],
       stage1Hook: {
         question:
-          'When you pack vectors into a team, how can you tell whether every vector adds a genuinely new direction versus hiding a copycat inside the group?',
-        narrative: String.raw`Look at three arrows: $\mathbf{v}_1 = (1, 0, 0)$, $\mathbf{v}_2 = (0, 1, 0)$, and $\mathbf{v}_3 = (2, 3, 0)$. Notice that **no single pair** is parallel—$\mathbf{v}_3$ is not a scalar multiple of $\mathbf{v}_1$ or $\mathbf{v}_2$ alone. Yet $\mathbf{v}_3$ is still completely redundant because $\mathbf{v}_3 = 2\mathbf{v}_1 + 3\mathbf{v}_2$.
+          'When you group vectors together, how can you tell if every arrow adds a genuinely new direction or if one is secretly built from the others?',
+        narrative: String.raw`Consider three vectors in $\mathbb{R}^3$: $\mathbf{v}_1 = (1, 0, 0)$, $\mathbf{v}_2 = (0, 1, 0)$, and $\mathbf{v}_3 = (2, 3, 0)$. No single pair is parallel, yet $\mathbf{v}_3$ adds no new direction because $\mathbf{v}_3 = 2\mathbf{v}_1 + 3\mathbf{v}_2$.
 
-Rewrite redundancy as a zero-sum loop: $2\mathbf{v}_1 + 3\mathbf{v}_2 - 1\mathbf{v}_3 = \mathbf{0}$. That closed loop back to the origin with nonzero weights is the **signature of linear dependence**.
+Moving $\mathbf{v}_3$ to the left turns that copycat rule into a zero-sum loop: $2\mathbf{v}_1 + 3\mathbf{v}_2 - 1\mathbf{v}_3 = \mathbf{0}$. When nonzero weights can cancel back to $\mathbf{0}$, the set is **linearly dependent**; when only all-zero weights work, it is **linearly independent**.
 
-In the diagram on the right, $\mathbf{v}_3$ lies inside the span of $\mathbf{v}_1$ and $\mathbf{v}_2$, so the box they form is flat ($\det A = 0$). Whenever you can walk out along $\mathbf{v}_1, \mathbf{v}_2$ and cancel $\mathbf{v}_3$ back to $\mathbf{0}$, the set is **linearly dependent**.`,
+In the 3D scene on the right, collapsing $\mathbf{v}_3$ into the plane of $\mathbf{v}_1$ and $\mathbf{v}_2$ flattens the 3D box and creates one of those redundant loops.`,
         visualCaption:
-          'Three vectors in ℝ³ are linearly independent iff det(A) ≠ 0 (3D box opens). Flattening v₃ into span{v₁, v₂} creates a nonzero null loop and det(A) = 0.',
+          'Three vectors in ℝ³: when v₃ lifts out of the plane of v₁ and v₂, no redundant loop exists; flattening v₃ into the plane makes the set dependent.',
         takeaway:
-          'Linearly independent means no nonzero combination sums to 0—no vector can be forged out of the others.',
+          'A set is linearly independent when no nonzero combination sums to 0, meaning no vector can be built from the others.',
       },
       stage2Theory: {
         sourcePdf: 'Anton 11th ed. §4.3 (pp. 202–212)',
         items: [
           {
             badge: '4.3 Definition 1 & Theorem 4.3.1 (p. 203)',
-            title: 'The Homogeneous Equation Definition of Linear Independence',
-            formalStatement: String.raw`A nonempty set $S = \{\mathbf{v}_1, \dots, \mathbf{v}_r\}$ in a vector space $V$ is **linearly independent (LI)** if the vector equation
+            title: 'The Zero-Sum Equation Test for Linear Independence',
+            formalStatement: String.raw`A nonempty set $S = \{\mathbf{v}_1, \dots, \mathbf{v}_r\}$ in a vector space $V$ is **linearly independent** if the homogeneous equation
 $$k_1\mathbf{v}_1 + k_2\mathbf{v}_2 + \dots + k_r\mathbf{v}_r = \mathbf{0}$$
-has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivial solution exists (at least one $k_i \neq 0$), $S$ is **linearly dependent (LD)**.`,
+has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If any solution has at least one $k_i \neq 0$, the set is **linearly dependent**.`,
             math: String.raw`A\mathbf{k} = \mathbf{0} \text{ has only } \mathbf{k} = \mathbf{0} \iff S \text{ is linearly independent}`,
-            visualTranslation: String.raw`Solving $k_i \neq 0$ means you can move one vector to the left side ($k_i\mathbf{v}_i = -\sum_{j\neq i}k_j\mathbf{v}_j$) and divide by $k_i$ to write it as a copycat combination of the rest.`,
+            visualTranslation: String.raw`Checking only pairs is never enough for $3$ or more vectors. In $\{(1,0,0), (0,1,0), (1,1,0)\}$, no two vectors are multiples of each other, yet $1(1,0,0) + 1(0,1,0) - 1(1,1,0) = \mathbf{0}$ proves dependence.`,
           },
           {
             badge: '4.3 Theorems 4.3.2 & 4.3.3 (pp. 206–207)',
-            title: 'Instant Geometric & Dimension Shortcuts (Zero Vector, Pairs, r > n)',
-            formalStatement: String.raw`**Theorem 4.3.2:**
-(a) Every finite set containing the **zero vector $\mathbf{0}$** is linearly dependent ($1\cdot\mathbf{0} + 0\mathbf{v}_2 + \dots = \mathbf{0}$).
-(b) A single-vector set $\{\mathbf{v}\}$ is LI iff $\mathbf{v} \neq \mathbf{0}$.
-(c) A two-vector set $\{\mathbf{u}, \mathbf{v}\}$ is LI iff neither is a scalar multiple of the other.
-**Theorem 4.3.3 ($r > n$ Pigeonhole Trap):** If $S = \{\mathbf{v}_1, \dots, \mathbf{v}_r\} \subset \mathbb{R}^n$ has **more vectors than entries** ($r > n$), then $S$ is **guaranteed linearly dependent**.`,
-            math: String.raw`r > n \text{ vectors in }\mathbb{R}^n \implies n \text{ eqs, } r \text{ unknowns} \implies \ge (r - n) \text{ free variables} \implies \text{LD.}`,
-            visualTranslation: String.raw`You cannot fit $4$ mutually independent directions inside $3$-dimensional space $\mathbb{R}^3$—the $4$th arrow has nowhere outside $\mathbb{R}^3$ to escape.`,
+            title: 'Fast Visual & Counting Shortcuts (Zero Vector, Pairs, r > n)',
+            formalStatement: String.raw`Three quick rules resolve many sets without solving a system:`,
+            math: String.raw`r > n \text{ vectors in } \mathbb{R}^n \implies \text{at least } (r - n) \text{ free variables} \implies \text{linearly dependent}`,
             bullets: [
-              String.raw`**Square Determinant Rule:** For **exactly $n$ vectors in $\mathbb{R}^n$** (or $n+1$ polynomials in $P_n$), stack them as columns of square matrix $A$: they are LI iff $\det(A) \neq 0$.`,
-              String.raw`**Subsets vs. Supersets:** Any subset of an LI set is still LI; any superset containing an LD subset is still LD.`,
+              String.raw`**Zero vector rule:** Any set containing $\mathbf{0}$ is dependent because $1\cdot\mathbf{0} + 0\mathbf{v}_2 + \dots = \mathbf{0}$ has $k_1 = 1 \neq 0$.`,
+              String.raw`**Two-vector rule:** A pair $\{\mathbf{u}, \mathbf{v}\}$ is linearly independent **if and only if** neither is a scalar multiple of the other.`,
+              String.raw`**Too-many-vectors rule:** Any set of $r > n$ vectors in $\mathbb{R}^n$ is guaranteed linearly dependent, because $A\mathbf{k} = \mathbf{0}$ has more unknowns than equations.`,
             ],
+            visualTranslation: String.raw`You cannot fit $4$ independent directions inside $3$-dimensional $\mathbb{R}^3$, or $5$ independent polynomials inside $4$-dimensional $P_3$: the extra vector is forced to depend on the rest.`,
+          },
+          {
+            badge: '4.3 Determinant & Polynomial Rules (pp. 204–206)',
+            title: 'Square Determinant Test & Polynomial Independence',
+            formalStatement: String.raw`For **exactly $n$ vectors in $\mathbb{R}^n$** (or $n+1$ polynomials in $P_n$), stack them as columns of a square matrix $A$: the set is linearly independent **if and only if** $\det(A) \neq 0$. For polynomials, collect like powers of $1, x, \dots, x^n$ and set every coefficient to $0$.`,
+            math: String.raw`n \text{ vectors in } \mathbb{R}^n \text{ are linearly independent} \iff \det(A) \neq 0`,
+            visualTranslation: String.raw`Failure case: for $\{1 - x,\; 5 + 3x - 2x^2,\; 1 + 3x - x^2\}$ in $P_2$, the coefficient matrix has $\det(A) = 0$ because $3(1 - x) + 2(1 + 3x - x^2) = 5 + 3x - 2x^2$, exposing the hidden dependence.`,
           },
         ],
         examRadar: [
@@ -389,9 +400,9 @@ has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivi
           {
             stepNumber: 1,
             title: 'Write k₁v₁ + k₂v₂ + k₃v₃ = 0 as Matrix System Ak = 0',
-            narration: String.raw`Apply Theorem 4.3.1: place $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ as the columns of coefficient matrix $A$ and solve $A\mathbf{k} = \mathbf{0}$:`,
+            narration: String.raw`Place $\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3$ as the columns of coefficient matrix $A$ and solve $A\mathbf{k} = \mathbf{0}$:`,
             algebra: String.raw`A\mathbf{k} = \begin{bmatrix} 1 & 5 & 3 \\ -2 & 6 & 2 \\ 3 & -1 & 1 \end{bmatrix}\begin{bmatrix} k_1 \\ k_2 \\ k_3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \\ 0 \end{bmatrix}`,
-            visualCue: 'Three vectors in ℝ³ form a square 3×3 matrix—det(A) will tell us immediately if they flatten',
+            visualCue: 'Three vectors in ℝ³ form a square 3×3 matrix: det(A) will tell us immediately if they flatten',
           },
           {
             stepNumber: 2,
@@ -422,7 +433,7 @@ has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivi
         title: 'Linear Independence in P₂ & Counting Tricks',
         sourceRef: 'Anton 11th ed. §4.3 Example 5 & TF Review (pp. 206, 212)',
         difficulty: 'Advanced',
-        problemStatement: String.raw`**Part A (Ex. 5):** Test whether $\mathbf{p}_1(x) = 1 - x$, $\mathbf{p}_2(x) = 5 + 3x - 2x^2$, and $\mathbf{p}_3(x) = 1 + 3x - x^2$ are linearly independent in $P_2$. **Part B:** Can a subset of $6$ symmetric $2\times 2$ matrices with two $1$s and two $0$s EVER be linearly independent?`,
+        problemStatement: String.raw`**Part A:** Test whether $\mathbf{p}_1(x) = 1 - x$, $\mathbf{p}_2(x) = 5 + 3x - 2x^2$, and $\mathbf{p}_3(x) = 1 + 3x - x^2$ are linearly independent in $P_2$. **Part B:** Can a subset of $6$ symmetric $2\times 2$ matrices with two $1$s and two $0$s EVER be linearly independent?`,
         steps: [
           {
             stepNumber: 1,
@@ -440,16 +451,16 @@ has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivi
           },
           {
             stepNumber: 3,
-            title: 'Part B: Use Space Size M₂₂ = 4D to Trap the 6 Matrices (TF f)',
-            narration: String.raw`Each $2\times 2$ matrix corresponds to a $4$-tuple $(a,b,c,d) \in \mathbb{R}^4$. Having **6** matrices inside a $4$-dimensional space triggers Theorem 4.3.3 ($r = 6 > 4$) **instantly—no row reduction needed.**`,
+            title: 'Part B: Use Space Size M₂₂ = 4D to Trap the 6 Matrices',
+            narration: String.raw`Each $2\times 2$ matrix corresponds to a $4$-tuple $(a,b,c,d) \in \mathbb{R}^4$. Having **6** matrices inside a $4$-dimensional space ($r = 6 > 4$) forces linear dependence **instantly, with no row reduction needed.**`,
             algebra: String.raw`r = 6 > n = 4 \text{ entries per } 2\times 2 \text{ matrix} \implies \text{AUTOMATICALLY Linearly Dependent.}`,
-            visualCue: 'Compare Anton TF(f): even explicitly, E₁₁+E₂₂+E₁₂+E₂₁ relations force dependence.',
+            visualCue: 'Even explicitly, E₁₁+E₂₂+E₁₂+E₂₁ relations force dependence.',
             qa: {
               id: 'qa-post2-p4',
               studentName: 'Sofia',
               studentInitials: 'SF',
               avatarColor: 'amber',
-              question: String.raw`Wait—does the $r > n$ shortcut also work for $5$ polynomials in $P_3$?`,
+              question: String.raw`Does the $r > n$ shortcut also work for $5$ polynomials in $P_3$?`,
               answer: String.raw`YES. A polynomial in $P_3$ has $3+1 = 4$ coefficients ($1, x, x^2, x^3$), so it maps identically to $\mathbb{R}^4$. Therefore **$5 > 4$ polynomials in $P_3$ are ALWAYS linearly dependent.**`,
             },
           },
@@ -552,12 +563,12 @@ has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivi
       referencePdf: 'ch4-post-midterm.pdf (Anton §4.4, pp. 212–220)',
       title: 'Coordinates & Basis',
       bigIdea:
-        'A basis is a minimal, zero-redundancy coordinate grid that spans all of V: every vector gets one unique coordinate representation (v)_S.',
+        'Build a minimal, non-redundant coordinate grid for any vector space so every vector, polynomial, or matrix gets one unique address.',
       flowType: 'rules-first',
       visualizerId: 'basis-coordinates',
       quickFormulas: [
         {
-          label: 'Basis Definition (Anton §4.4 Def. 1)',
+          label: 'Basis Definition',
           math: String.raw`S = \{\mathbf{v}_1, \dots, \mathbf{v}_n\} \text{ is a basis for } V \iff (1)\; S \text{ spans } V \quad\text{and}\quad (2)\; S \text{ is linearly independent}`,
           rule: 'Both conditions must hold. Basis of V = {0} is the empty set ∅.',
         },
@@ -567,7 +578,7 @@ has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivi
           rule: 'Watch Pₙ: its standard basis has n + 1 polynomials, not n.',
         },
         {
-          label: 'Unique Representation & Coordinate Vector (Thm 4.4.1)',
+          label: 'Unique Representation & Coordinate Vector',
           math: String.raw`\mathbf{v} = c_1\mathbf{v}_1 + \dots + c_n\mathbf{v}_n \iff (\mathbf{v})_S = (c_1, \dots, c_n) \in \mathbb{R}^n`,
           rule: 'Ordering of S matters: swapping v₁ and v₂ swaps c₁ and c₂ inside (v)_S.',
         },
@@ -584,40 +595,48 @@ has **only the trivial solution** $k_1 = k_2 = \dots = k_r = 0$. If ANY nontrivi
       ],
       stage1Hook: {
         question:
-          'How do GPS grids, skewed crystal lattices, and polynomial coefficients all share the exact same mathematical concept of "coordinates"?',
-        narrative: String.raw`When we write $(3, 2)$ in $\mathbb{R}^2$, we silently assume we walked $3$ steps along $\mathbf{e}_1 = (1,0)$ and $2$ steps along $\mathbf{e}_2 = (0,1)$. What if instead you build a **custom skewed grid** out of two tilted vectors $\mathbf{v}_1 = (2, 1)$ and $\mathbf{v}_2 = (-1, 1)$?
+          'How do skewed coordinate grids, polynomial coefficients, and matrix entries all share the exact same idea of coordinates?',
+        narrative: String.raw`When we write $(3, 3)$ in $\mathbb{R}^2$, we silently assume $3$ steps along $(1, 0)$ and $3$ steps along $(0, 1)$. What if instead we build a tilted grid from $\mathbf{v}_1 = (2, 1)$ and $\mathbf{v}_2 = (-1, 1)$?
 
-Look at the custom rose grid overlay on the right. As long as $\mathbf{v}_1$ and $\mathbf{v}_2$ cover the plane (**span**) without collapsing onto one line (**linearly independent**), EVERY target $\mathbf{x}$ lands on a unique grid intersection $(c_1, c_2)$ meaning $\mathbf{x} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2$.
+In the diagram on the right, $(3, 3) = 2(2, 1) + 1(-1, 1)$, so $(3, 3)$ has the unique tilted address $(2, 1)$ on the new grid. Because $\mathbf{v}_1$ and $\mathbf{v}_2$ cover the plane without any duplicate paths, they form a **basis** $S$.
 
-That tilted address $(c_1, c_2)$ is the **coordinate vector $(\mathbf{x})_S$**. Even abstract objects like degree-$2$ polynomials $a_0 + a_1 x + a_2 x^2$ and matrices $\begin{bmatrix}a&b\\c&d\end{bmatrix}$ turn into clean coordinate tuples in $\mathbb{R}^n$.`,
+Every vector $\mathbf{v}$ gets one unique coordinate vector $(\mathbf{v})_S$, and the same idea turns a polynomial $a_0 + a_1 x + a_2 x^2$ or the four entries of a $2\times 2$ matrix into a simple tuple in $\mathbb{R}^n$.`,
         visualCaption:
-          'The rose grid lines show integer steps along skewed basis vectors v₁ (cyan) and v₂ (amber), giving x its unique basis address (x)_B.',
+          'Tilted grid lines follow integer steps along basis vectors v₁ and v₂, giving x = (3, 3) the unique basis address (2, 1).',
         takeaway:
-          'A basis S is a non-redundant spanning grid; once its order is locked, every v ∈ V has a unique coordinate address (v)_S.',
+          'A basis S is a non-redundant spanning grid; once its order is fixed, every vector has one unique coordinate address (v)_S.',
       },
       stage2Theory: {
         sourcePdf: 'Anton 11th ed. §4.4 (pp. 212–220)',
         items: [
           {
-            badge: '4.4 Def. 1 & Standard Bases (pp. 214–216)',
-            title: 'Definition of a Basis & Standard Bases for ℝⁿ, Pₙ, Mₘₙ',
-            formalStatement: String.raw`A finite set $S = \{\mathbf{v}_1, \dots, \mathbf{v}_n\}$ in a vector space $V$ is a **basis for $V$** if:
-1. $S$ **spans $V$**, AND
-2. $S$ is **linearly independent**.
-- **Standard Basis for $\mathbb{R}^n$:** $\{\mathbf{e}_1, \dots, \mathbf{e}_n\}$ ($n$ vectors).
-- **Standard Basis for $P_n$:** $\{1, x, x^2, \dots, x^n\}$ (**$n + 1$** polynomials).
-- **Standard Basis for $M_{mn}$:** $\{E_{ij}\}$ with $1$ in entry $(i,j)$ and $0$ elsewhere (**$mn$** matrices).
-- **Zero Space Edge Case:** By convention, the basis of $V = \{\mathbf{0}\}$ is $\emptyset$ (because $\{\mathbf{0}\}$ is linearly dependent).`,
-            math: String.raw`\text{Square Matrix } A = [\mathbf{v}_1 \;\cdots\; \mathbf{v}_n] \text{ has columns forming a basis of }\mathbb{R}^n \iff \det(A) \neq 0`,
-            visualTranslation: String.raw`Spanning means you have **enough** vectors to reach everywhere; independence means you have **no extra** redundant vectors causing duplicate paths.`,
+            badge: '4.4 Def. 1 (pp. 214–215)',
+            title: 'What Makes a Set a Basis',
+            formalStatement: String.raw`A finite set $S = \{\mathbf{v}_1, \dots, \mathbf{v}_n\}$ in a vector space $V$ is a **basis** for $V$ if it satisfies both requirements:
+1. $S$ **spans $V$** (enough vectors to reach every point in $V$).
+2. $S$ is **linearly independent** (no redundant vectors causing duplicate paths).
+
+For $n$ vectors in $\mathbb{R}^n$, stacking them as columns of $A = [\mathbf{v}_1 \;\cdots\; \mathbf{v}_n]$ gives a basis **if and only if** $\det(A) \neq 0$.`,
+            math: String.raw`S \text{ is a basis for } V \iff S \text{ spans } V \;\text{ and }\; S \text{ is linearly independent}`,
+            visualTranslation: String.raw`Failure cases: $\{(1, 0)\}$ is independent yet fails to span $\mathbb{R}^2$; $\{(1, 0), (0, 1), (1, 1)\}$ spans $\mathbb{R}^2$ yet fails independence with duplicate paths; and $\{\mathbf{0}\}$ is dependent, so the zero space $\{\mathbf{0}\}$ has basis $\emptyset$.`,
+          },
+          {
+            badge: '4.4 Standard Bases (pp. 214–216)',
+            title: 'Standard Bases for ℝⁿ, Pₙ, and Mₘₙ',
+            formalStatement: String.raw`Each standard vector space has a natural default basis:`,
+            bullets: [
+              String.raw`**$\mathbb{R}^n$:** $\{\mathbf{e}_1, \dots, \mathbf{e}_n\}$ ($n$ unit coordinate vectors).`,
+              String.raw`**$P_n$:** $\{1, x, x^2, \dots, x^n\}$ ($n + 1$ polynomials, counting the constant term $1 = x^0$).`,
+              String.raw`**$M_{mn}$:** $\{E_{ij}\}$ with $1$ in entry $(i, j)$ and $0$ elsewhere ($mn$ matrices).`,
+            ],
+            visualTranslation: String.raw`Watch the constant term in $P_n$: $\{x, x^2\}$ has $2$ polynomials, yet it cannot generate $1$, so it is not a basis for $P_2$. Always include all $n + 1$ powers from $1$ up to $x^n$.`,
           },
           {
             badge: '4.4 Theorem 4.4.1 & Def. 2 (pp. 216–217)',
-            title: 'Uniqueness of Basis Representation & Ordered Coordinates (v)_S',
-            formalStatement: String.raw`**Theorem 4.4.1:** If $S = \{\mathbf{v}_1, \dots, \mathbf{v}_n\}$ is a basis for $V$, then EVERY vector $\mathbf{v} \in V$ can be expressed in **one and only one way** as $\mathbf{v} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + \dots + c_n\mathbf{v}_n$.
-**Definition 2:** Treating $S$ as an **ordered basis**, the tuple of unique weights is the **coordinate vector** $(\mathbf{v})_S = (c_1, c_2, \dots, c_n)$ (or column matrix $[\mathbf{v}]_S = [c_1 \;\cdots\; c_n]^T$).`,
+            title: 'Unique Ordered Coordinates (v)_S',
+            formalStatement: String.raw`Once $S = \{\mathbf{v}_1, \dots, \mathbf{v}_n\}$ is fixed as an **ordered basis** of $V$, every vector $\mathbf{v} \in V$ can be written in **one and only one way** as $\mathbf{v} = c_1\mathbf{v}_1 + \dots + c_n\mathbf{v}_n$. Those unique weights form the **coordinate vector** $(\mathbf{v})_S = (c_1, c_2, \dots, c_n)$.`,
             math: String.raw`\mathbf{v} = c_1\mathbf{v}_1 + \dots + c_n\mathbf{v}_n \iff (\mathbf{v})_S = (c_1, \dots, c_n)`,
-            visualTranslation: String.raw`Think of $[\mathbf{v}_1 \;\cdots\; \mathbf{v}_n]$ as an encoder matrix: **forward** ($A[\mathbf{v}]_S$) turns basis coordinates back into standard $\mathbf{v}$; **backward** (solve $A\mathbf{c} = \mathbf{v}$) extracts $(\mathbf{v})_S$.`,
+            visualTranslation: String.raw`Order matters: relative to $S = \{(2, 1), (-1, 1)\}$, $(3, 3)$ has coordinates $(2, 1)$, whereas swapping to $S' = \{(-1, 1), (2, 1)\}$ flips its coordinates to $(1, 2)$. Multiply $A[\mathbf{v}]_S$ to go forward from coordinates to $\mathbf{v}$, and solve $A\mathbf{c} = \mathbf{v}$ to go backward.`,
           },
         ],
         examRadar: [
@@ -674,7 +693,7 @@ That tilted address $(c_1, c_2)$ is the **coordinate vector $(\mathbf{x})_S$**. 
               studentInitials: 'EL',
               avatarColor: 'cyan',
               question: String.raw`For Part (c), students sometimes augment $[A \mid \mathbf{w}_S]$ and row-reduce again. Why is that backwards?`,
-              answer: String.raw`Because $(\mathbf{w})_S = (-1, 3, 2)$ ALREADY gives you the weights $c_1 = -1, c_2 = 3, c_3 = 2$. You just plug them straight into $\mathbf{w} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3$ using matrix multiplication $A[\mathbf{w}]_S$—zero row reduction needed.`,
+              answer: String.raw`Because $(\mathbf{w})_S = (-1, 3, 2)$ ALREADY gives you the weights $c_1 = -1, c_2 = 3, c_3 = 2$. You just plug them straight into $\mathbf{w} = c_1\mathbf{v}_1 + c_2\mathbf{v}_2 + c_3\mathbf{v}_3$ using matrix multiplication $A[\mathbf{w}]_S$, with zero row reduction needed.`,
             },
           },
           {
@@ -718,8 +737,8 @@ That tilted address $(c_1, c_2)$ is the **coordinate vector $(\mathbf{x})_S$**. 
               studentName: 'Jordan',
               studentInitials: 'JD',
               avatarColor: 'amber',
-              question: String.raw`In $M_{22}$, relative to $\{E_{11}, E_{12}, E_{21}, E_{22}\}$, does $\begin{bmatrix}a&b\\c&d\end{bmatrix}$ go to $(a,b,c,d)$ or $(a,c,b,d)$?`,
-              answer: String.raw`Always follow the **exact order listed** in $S$. When Anton Ex. 8 lists row-by-row $\{E_{11}, E_{12}, E_{21}, E_{22}\}$, $(B)_S = (a,b,c,d)$—but on an exam, always read the basis order carefully.`,
+              question: String.raw`In $M_{22}$, relative to $\{E_{11}, E_{12}, E_{21}, E_{22}\}$, does a matrix with top row $(a, b)$ and bottom row $(c, d)$ go to $(a,b,c,d)$ or $(a,c,b,d)$?`,
+              answer: String.raw`Always follow the **exact order listed** in $S$. When $S$ lists row-by-row $\{E_{11}, E_{12}, E_{21}, E_{22}\}$, $(B)_S = (a,b,c,d)$; always read the basis order carefully.`,
             },
           },
         ],
@@ -821,29 +840,29 @@ That tilted address $(c_1, c_2)$ is the **coordinate vector $(\mathbf{x})_S$**. 
       referencePdf: 'ch6.3-gram-schmidt.pdf (Anton §6.3, pp. 364–377)',
       title: 'Orthogonality & Gram–Schmidt',
       bigIdea:
-        'Orthogonal bases turn linear-system coordinate searches into direct dot products, and Gram–Schmidt builds them from any basis by subtracting projections.',
+        'Turn any tilted basis into perpendicular axes by subtracting parallel shadows, so finding coordinates needs only quick dot products.',
       flowType: 'rules-first',
       visualizerId: 'gram-schmidt',
       quickFormulas: [
         {
-          label: 'Fast Coordinates Relative to Orthogonal / Orthonormal Basis (Thm 6.3.2)',
+          label: 'Fast Coordinates Relative to Orthogonal / Orthonormal Basis',
           math: String.raw`\text{Orthogonal: } c_i = \frac{\langle \mathbf{u}, \mathbf{v}_i \rangle}{\|\mathbf{v}_i\|^2} \qquad\Big|\qquad \text{Orthonormal: } c_i = \langle \mathbf{u}, \mathbf{q}_i \rangle`,
           rule: 'NO row reduction. Each coordinate is independent of all the others.',
         },
         {
-          label: 'Projection Onto a Subspace W (Theorem 6.3.4)',
+          label: 'Projection Onto a Subspace W',
           math: String.raw`\operatorname{proj}_W \mathbf{u} = \sum_{i=1}^r \frac{\langle \mathbf{u}, \mathbf{v}_i \rangle}{\|\mathbf{v}_i\|^2}\mathbf{v}_i \quad \text{and} \quad \operatorname{proj}_{W^\perp}\mathbf{u} = \mathbf{u} - \operatorname{proj}_W\mathbf{u}`,
-          rule: 'Requires an orthogonal (or orthonormal) basis {v₁,…,vᵣ} of W—never apply Theorem 6.3.4 to a non-orthogonal basis.',
+          rule: 'Requires an orthogonal (or orthonormal) basis {v₁,…,vᵣ} of W; never apply this formula to a non-orthogonal basis.',
         },
         {
           label: 'Gram–Schmidt Orthogonalization Algorithm',
           math: String.raw`\mathbf{v}_1 = \mathbf{u}_1,\quad \mathbf{v}_2 = \mathbf{u}_2 - \frac{\langle \mathbf{u}_2, \mathbf{v}_1 \rangle}{\|\mathbf{v}_1\|^2}\mathbf{v}_1,\quad \mathbf{v}_3 = \mathbf{u}_3 - \frac{\langle \mathbf{u}_3, \mathbf{v}_1 \rangle}{\|\mathbf{v}_1\|^2}\mathbf{v}_1 - \frac{\langle \mathbf{u}_3, \mathbf{v}_2 \rangle}{\|\mathbf{v}_2\|^2}\mathbf{v}_2`,
-          rule: 'Always subtract projections onto the previously orthogonalized v₁, v₂,… — never onto the original u₁, u₂.',
+          rule: 'Always subtract projections onto the previously orthogonalized v₁, v₂,… and never onto the original u₁, u₂.',
         },
         {
           label: 'Normalization to Orthonormal Basis',
           math: String.raw`\mathbf{q}_i = \frac{1}{\|\mathbf{v}_i\|}\mathbf{v}_i \qquad (\langle \mathbf{q}_i, \mathbf{q}_j \rangle = 0 \text{ for } i \neq j,\;\; \|\mathbf{q}_i\| = 1)`,
-          rule: 'Note (Anton p. 372): you may scale any intermediate vᵢ by a positive integer to clear fractions before continuing, then normalize at the end.',
+          rule: 'Tip: you may scale any intermediate vᵢ by a positive integer to clear fractions before continuing, then normalize at the end.',
         },
       ],
       aiStarterPrompts: [
@@ -853,42 +872,44 @@ That tilted address $(c_1, c_2)$ is the **coordinate vector $(\mathbf{x})_S$**. 
       ],
       stage1Hook: {
         question:
-          'How do you take any crooked pair of vectors and carve them into crisp 90° coordinate axes without changing the plane they span?',
-        narrative: String.raw`Think of $\mathbf{u}_1$ and $\mathbf{u}_2$ as two crooked fence posts pointing roughly in the same northeast direction. Working in skewed coordinates forces you to solve matrix systems every time you want $(\mathbf{x})_S$. What if you keep $\mathbf{v}_1 = \mathbf{u}_1$ as your anchor axis, then **strip away the piece of $\mathbf{u}_2$ that leans along $\mathbf{v}_1$**?
+          'How can you turn any tilted pair of vectors into clean 90° coordinate axes without changing the plane they span?',
+        narrative: String.raw`Working with skewed axes forces you to solve a linear system every time you want coordinates. Perpendicular axes make each coordinate a single dot product.
 
-In the diagram on the right, the amber arrow ($\operatorname{proj}_{\mathbf{v}_1}\mathbf{u}_2$) lies along $\mathbf{v}_1$, and the **emerald leftover vector** $\mathbf{v}_2 = \mathbf{u}_2 - \operatorname{proj}_{\mathbf{v}_1}\mathbf{u}_2$ meets $\mathbf{v}_1$ at a right angle ($\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$). This right angle holds for any choice of $\mathbf{u}_1$ and $\mathbf{u}_2$ that are not collinear.
+Start with two tilted vectors $\mathbf{u}_1 = (3, 1)$ and $\mathbf{u}_2 = (2, 3)$ in $\mathbb{R}^2$. Keep $\mathbf{v}_1 = \mathbf{u}_1$ as your first axis, then drop a shadow from $\mathbf{u}_2$ onto $\mathbf{v}_1$ and subtract that parallel piece: $\mathbf{v}_2 = \mathbf{u}_2 - \operatorname{proj}_{\mathbf{v}_1}\mathbf{u}_2$.
 
-Dividing each perpendicular vector by its length then places both axes on the unit circle. This two-part idea—subtract the shadow, then normalize—is the **Gram–Schmidt Process**.`,
+As shown on the right, the leftover vector $\mathbf{v}_2$ meets $\mathbf{v}_1$ at an exact $90^\circ$ angle ($\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$). Repeating this shadow subtraction across higher dimensions is the **Gram–Schmidt Process**.`,
         visualCaption:
-          'Step through 3D Gram–Schmidt as projection drop-lines strip away parallel components, carving three tilted vectors in ℝ³ into a mutually perpendicular orthogonal (and orthonormal) frame.',
+          'Subtracting the parallel shadow proj_v₁(u₂) from u₂ leaves a vector v₂ at an exact 90° angle to v₁.',
         takeaway:
-          'Gram–Schmidt subtracts away the parallel shadow of each new vector onto all already-orthogonal axes, keeping only the pure 90° piece.',
+          'Gram–Schmidt subtracts the parallel shadow of each new vector onto all previously built perpendicular axes, leaving only the 90° piece.',
       },
       stage2Theory: {
         sourcePdf: 'Anton §6.3 (pp. 364–377; Core Orthogonal Bases & Gram–Schmidt)',
         items: [
           {
             badge: '6.3 Def. 1, Theorem 6.3.1 & Theorem 6.3.2 (pp. 364–367)',
-            title: 'Orthogonal Sets, Independence & Instant Dot-Product Coordinates',
-            formalStatement: String.raw`A set $\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ is **orthogonal** if $\langle \mathbf{v}_i, \mathbf{v}_j \rangle = 0$ for all $i \neq j$; it is **orthonormal** if also $\|\mathbf{v}_i\| = 1$ for every $i$.
-- **Theorem 6.3.1:** Every orthogonal set of **nonzero** vectors is automatically **linearly independent**.
-- **Theorem 6.3.2 (Fast Coordinates Without Row Reduction):** If $S = \{\mathbf{v}_1,\dots,\mathbf{v}_n\}$ is an orthogonal basis of $V$, then for ANY $\mathbf{u} \in V$:
-$$\mathbf{u} = \frac{\langle \mathbf{u}, \mathbf{v}_1 \rangle}{\|\mathbf{v}_1\|^2}\mathbf{v}_1 + \dots + \frac{\langle \mathbf{u}, \mathbf{v}_n \rangle}{\|\mathbf{v}_n\|^2}\mathbf{v}_n, \qquad (\mathbf{u})_S = \left(\frac{\langle \mathbf{u}, \mathbf{v}_1 \rangle}{\|\mathbf{v}_1\|^2}, \dots, \frac{\langle \mathbf{u}, \mathbf{v}_n \rangle}{\|\mathbf{v}_n\|^2}\right).$$
-When $S$ is **orthonormal**, all denominators equal $1$, so $(\mathbf{u})_S = (\langle \mathbf{u},\mathbf{q}_1\rangle,\dots,\langle \mathbf{u},\mathbf{q}_n\rangle)$.`,
-            math: String.raw`\text{Orthonormal Basis } \{\mathbf{q}_i\} \implies \mathbf{u} = \sum_{i=1}^n (\mathbf{u}\cdot\mathbf{q}_i)\mathbf{q}_i`,
-            visualTranslation: String.raw`Because perpendicular axes have zero cross-talk, taking the dot product with $\mathbf{q}_i$ kills every other term cleanly.`,
+            title: 'Orthogonal & Orthonormal Bases: Instant Dot-Product Coordinates',
+            formalStatement: String.raw`A set $\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ is **orthogonal** if $\langle \mathbf{v}_i, \mathbf{v}_j \rangle = 0$ for all $i \neq j$, and **orthonormal** if also $\|\mathbf{v}_i\| = 1$ for every $i$. Every orthogonal set of **nonzero** vectors is automatically linearly independent, and its basis coordinates require zero row reduction:`,
+            math: String.raw`(\mathbf{u})_S = \left(\frac{\langle \mathbf{u}, \mathbf{v}_1 \rangle}{\|\mathbf{v}_1\|^2}, \dots, \frac{\langle \mathbf{u}, \mathbf{v}_n \rangle}{\|\mathbf{v}_n\|^2}\right) \qquad\Big|\qquad \text{Orthonormal: } c_i = \langle \mathbf{u}, \mathbf{q}_i \rangle`,
+            visualTranslation: String.raw`Because perpendicular axes have zero cross-talk, taking a dot product isolates one coordinate at a time. Failure case: $\{(0, 0), (0, 1)\}$ satisfies $(0, 0)\cdot(0, 1) = 0$, yet it is linearly dependent because it contains $\mathbf{0}$, so it can never be an orthogonal basis.`,
           },
           {
-            badge: '6.3 Theorems 6.3.3, 6.3.4 & Gram–Schmidt Algorithm (pp. 368–372)',
-            title: 'Subspace Projection & The Step-by-Step Gram–Schmidt Algorithm',
-            formalStatement: String.raw`**Theorems 6.3.3 & 6.3.4:** For a subspace $W$ with **orthogonal basis** $\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$, any $\mathbf{u} \in V$ splits uniquely as $\mathbf{u} = \operatorname{proj}_W \mathbf{u} + \operatorname{proj}_{W^\perp}\mathbf{u}$ where $\operatorname{proj}_W \mathbf{u} = \sum_{i=1}^r \frac{\langle \mathbf{u}, \mathbf{v}_i\rangle}{\|\mathbf{v}_i\|^2}\mathbf{v}_i$.
-**Gram–Schmidt Process** turning basis $\{\mathbf{u}_1, \dots, \mathbf{u}_r\}$ into orthogonal $\{\mathbf{v}_1, \dots, \mathbf{v}_r\}$:
-1. $\mathbf{v}_1 = \mathbf{u}_1$
-2. $\mathbf{v}_2 = \mathbf{u}_2 - \operatorname{proj}_{\operatorname{span}\{\mathbf{v}_1\}}\mathbf{u}_2 = \mathbf{u}_2 - \dfrac{\langle \mathbf{u}_2, \mathbf{v}_1\rangle}{\|\mathbf{v}_1\|^2}\mathbf{v}_1$
-3. $\mathbf{v}_k = \mathbf{u}_k - \sum_{i=1}^{k-1} \dfrac{\langle \mathbf{u}_k, \mathbf{v}_i\rangle}{\|\mathbf{v}_i\|^2}\mathbf{v}_i \quad (k = 2, \dots, r)$
-Optional Step: Normalize $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$ to get an orthonormal basis.`,
-            math: String.raw`\mathbf{v}_k = \mathbf{u}_k - \sum_{i=1}^{k-1} \frac{\mathbf{u}_k \cdot \mathbf{v}_i}{\mathbf{v}_i \cdot \mathbf{v}_i}\mathbf{v}_i, \qquad \mathbf{q}_i = \frac{\mathbf{v}_i}{\|\mathbf{v}_i\|}`,
-            visualTranslation: String.raw`At every step $k$, you subtract the shadow of $\mathbf{u}_k$ onto the subspace $W_{k-1}$ built so far—leaving the pure perpendicular height vector $\mathbf{v}_k$.`,
+            badge: '6.3 Theorems 6.3.3 & 6.3.4 (pp. 368–370)',
+            title: 'Projecting Onto a Subspace W',
+            formalStatement: String.raw`Given an **orthogonal basis** $\{\mathbf{v}_1,\dots,\mathbf{v}_r\}$ of a subspace $W \subseteq V$, every vector $\mathbf{u} \in V$ splits uniquely into a piece inside $W$ and a perpendicular remainder in $W^\perp$:`,
+            math: String.raw`\operatorname{proj}_W \mathbf{u} = \sum_{i=1}^r \frac{\langle \mathbf{u}, \mathbf{v}_i\rangle}{\|\mathbf{v}_i\|^2}\mathbf{v}_i, \qquad \operatorname{proj}_{W^\perp}\mathbf{u} = \mathbf{u} - \operatorname{proj}_W\mathbf{u}`,
+            visualTranslation: String.raw`Failure case: applying this sum to a non-orthogonal basis like $\{(1, 0), (1, 1)\}$ double-counts the shared horizontal direction and misses the true closest point in $W$. Always orthogonalize the basis of $W$ first.`,
+          },
+          {
+            badge: '6.3 Gram–Schmidt Algorithm (pp. 370–372)',
+            title: 'The Step-by-Step Gram–Schmidt Algorithm',
+            formalStatement: String.raw`To convert any basis $\{\mathbf{u}_1, \dots, \mathbf{u}_r\}$ into an orthogonal basis $\{\mathbf{v}_1, \dots, \mathbf{v}_r\}$, subtract each new vector's shadow along all previously built orthogonal vectors:`,
+            math: String.raw`\mathbf{v}_1 = \mathbf{u}_1, \qquad \mathbf{v}_k = \mathbf{u}_k - \sum_{i=1}^{k-1} \frac{\langle \mathbf{u}_k, \mathbf{v}_i\rangle}{\|\mathbf{v}_i\|^2}\mathbf{v}_i \quad (k = 2,\dots,r)`,
+            bullets: [
+              String.raw`**Optional normalization:** Divide each $\mathbf{v}_i$ by $\|\mathbf{v}_i\|$ at the end to get unit vectors $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$.`,
+              String.raw`**Scaling trick:** You may multiply any intermediate $\mathbf{v}_i$ by a nonzero scalar to clear fractions before the next step.`,
+            ],
+            visualTranslation: String.raw`Failure cases: projecting $\mathbf{u}_3$ onto original $\mathbf{u}_2$ instead of $\mathbf{v}_2$ ruins orthogonality because $\mathbf{u}_1$ and $\mathbf{u}_2$ are not perpendicular; and starting with dependent vectors like $\mathbf{u}_2 = 2\mathbf{u}_1$ collapses $\mathbf{v}_2 = \mathbf{0}$, making normalization impossible.`,
           },
         ],
         examRadar: [
@@ -911,7 +932,7 @@ Optional Step: Normalize $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$ to get
         ],
       },
       stage3Walkthrough1: {
-        title: 'Full 3D Gram–Schmidt & Normalization on Anton’s Canonical Basis',
+        title: 'Full 3D Gram–Schmidt & Normalization on a Standard Upper-Triangular Basis',
         sourceRef: 'Anton §6.3 Example 8 (p. 372)',
         difficulty: 'Foundational',
         problemStatement: String.raw`Consider the basis $\{\mathbf{u}_1 = (1, 1, 1),\; \mathbf{u}_2 = (0, 1, 1),\; \mathbf{u}_3 = (0, 0, 1)\}$ of $\mathbb{R}^3$ (Euclidean dot product). Transform it into an orthogonal basis $\{\mathbf{v}_1, \mathbf{v}_2, \mathbf{v}_3\}$ and normalize to an orthonormal basis $\{\mathbf{q}_1, \mathbf{q}_2, \mathbf{q}_3\}$.`,
@@ -941,8 +962,8 @@ Optional Step: Normalize $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$ to get
               studentName: 'Liam',
               studentInitials: 'LM',
               avatarColor: 'cyan',
-              question: String.raw`Wait—in Step 2 could I scale $\mathbf{v}_2 = (-\frac{2}{3}, \frac{1}{3}, \frac{1}{3})$ by $3$ to use $\tilde{\mathbf{v}}_2 = (-2, 1, 1)$ in Step 3 so there are no nested fractions?`,
-              answer: String.raw`YES. Scaling any orthogonal vector $\mathbf{v}_2$ by a nonzero scalar doesn't change the direction line it spans. Plugging $\tilde{\mathbf{v}}_2 = (-2, 1, 1)$ ($\|\tilde{\mathbf{v}}_2\|^2 = 6$) gives $\frac{1}{6}(-2,1,1) = (-\frac{1}{3},\frac{1}{6},\frac{1}{6})$—identical subtraction, zero fraction arithmetic mistakes.`,
+              question: String.raw`In Step 2 could I scale $\mathbf{v}_2 = (-\frac{2}{3}, \frac{1}{3}, \frac{1}{3})$ by $3$ to use $\tilde{\mathbf{v}}_2 = (-2, 1, 1)$ in Step 3 so there are no nested fractions?`,
+              answer: String.raw`YES. Scaling any orthogonal vector $\mathbf{v}_2$ by a nonzero scalar doesn't change the direction line it spans. Plugging $\tilde{\mathbf{v}}_2 = (-2, 1, 1)$ ($\|\tilde{\mathbf{v}}_2\|^2 = 6$) gives $\frac{1}{6}(-2,1,1) = (-\frac{1}{3},\frac{1}{6},\frac{1}{6})$: identical subtraction, zero fraction arithmetic mistakes.`,
             },
           },
           {
@@ -953,7 +974,7 @@ Optional Step: Normalize $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$ to get
             visualCue: 'Orthonormal basis. All dot products = 0 and all lengths = 1.',
           },
         ],
-        finalSummary: String.raw`Gram–Schmidt converts $\{(1,1,1), (0,1,1), (0,0,1)\}$ into $\{\frac{1}{\sqrt{3}}(1,1,1),\; \frac{1}{\sqrt{6}}(-2,1,1),\; \frac{1}{\sqrt{2}}(0,-1,1)\}$—and scaling $\mathbf{v}_2$ to integer $(-2,1,1)$ halfway is 100% legal and safer.`,
+        finalSummary: String.raw`Gram–Schmidt converts $\{(1,1,1), (0,1,1), (0,0,1)\}$ into $\{\frac{1}{\sqrt{3}}(1,1,1),\; \frac{1}{\sqrt{6}}(-2,1,1),\; \frac{1}{\sqrt{2}}(0,-1,1)\}$, and scaling $\mathbf{v}_2$ to integer $(-2,1,1)$ halfway is 100% legal and safer.`,
       },
       stage4Walkthrough2: {
         title: 'Orthonormal Subspace Projection proj_W(u) & Coordinate Speed Trick',
@@ -966,13 +987,13 @@ Optional Step: Normalize $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$ to get
           {
             stepNumber: 1,
             title: 'Verify Orthonormality Before Projecting',
-            narration: String.raw`Check $\mathbf{q}_1\cdot\mathbf{q}_2 = 0$, $\|\mathbf{q}_1\|^2 = 1$, and $\|\mathbf{q}_2\|^2 = \frac{16}{25} + \frac{9}{25} = 1$. Now Theorem 6.3.4(b) applies with unit denominators.`,
+            narration: String.raw`Check $\mathbf{q}_1\cdot\mathbf{q}_2 = 0$, $\|\mathbf{q}_1\|^2 = 1$, and $\|\mathbf{q}_2\|^2 = \frac{16}{25} + \frac{9}{25} = 1$. Now the orthonormal projection formula applies with unit denominators.`,
             algebra: String.raw`\mathbf{q}_1\cdot\mathbf{q}_2 = 0,\qquad \|\mathbf{q}_1\| = \|\mathbf{q}_2\| = 1`,
             visualCue: 'Orthonormal check passes -> fast dot products unlocked',
           },
           {
             stepNumber: 2,
-            title: 'Compute proj_W(u) Without Any Row Reduction (Ex. 7)',
+            title: 'Compute proj_W(u) Without Any Row Reduction',
             narration: String.raw`Compute $\mathbf{u}\cdot\mathbf{q}_1 = 1$ and $\mathbf{u}\cdot\mathbf{q}_2 = -\frac{4}{5} + 0 + \frac{3}{5} = -\frac{1}{5}$:`,
             algebra: String.raw`\operatorname{proj}_W \mathbf{u} = (1)\mathbf{q}_1 + \left(-\frac{1}{5}\right)\mathbf{q}_2 = (0, 1, 0) - \frac{1}{5}\left(-\frac{4}{5}, 0, \frac{3}{5}\right) = \left(\frac{4}{25},\; 1,\; -\frac{3}{25}\right)`,
             visualCue: 'That point is the closest point inside plane W to u',
@@ -989,18 +1010,18 @@ Optional Step: Normalize $\mathbf{q}_i = \mathbf{v}_i / \|\mathbf{v}_i\|$ to get
               studentInitials: 'AS',
               avatarColor: 'emerald',
               question: String.raw`Whoa. Why did $\operatorname{proj}_{W^\perp}\mathbf{u}$ turn out to equal $(\mathbf{u}\cdot\mathbf{q}_3)\mathbf{q}_3 = \frac{7}{5}\mathbf{q}_3$?`,
-              answer: String.raw`Because in 3D, $W = \operatorname{span}\{\mathbf{q}_1,\mathbf{q}_2\}$ leaves a $1$D perpendicular complement $W^\perp = \operatorname{span}\{\mathbf{q}_3\}$. So $\operatorname{proj}_{W^\perp}\mathbf{u}$ MUST equal $(\mathbf{u}\cdot\mathbf{q}_3)\mathbf{q}_3$—which doubles as a 2-second error check for Part (b).`,
+              answer: String.raw`Because in 3D, $W = \operatorname{span}\{\mathbf{q}_1,\mathbf{q}_2\}$ leaves a $1$D perpendicular complement $W^\perp = \operatorname{span}\{\mathbf{q}_3\}$. So $\operatorname{proj}_{W^\perp}\mathbf{u}$ MUST equal $(\mathbf{u}\cdot\mathbf{q}_3)\mathbf{q}_3$, which doubles as a 2-second error check for Part (b).`,
             },
           },
           {
             stepNumber: 4,
             title: 'Part (b): Read Coordinate Vector (u)_S Directly',
-            narration: String.raw`Since $\mathbf{u}\cdot\mathbf{q}_3 = \frac{3}{5} + 0 + \frac{4}{5} = \frac{7}{5}$, Theorem 6.3.2(b) gives $(\mathbf{u})_S$ directly from the three dot products:`,
+            narration: String.raw`Since $\mathbf{u}\cdot\mathbf{q}_3 = \frac{3}{5} + 0 + \frac{4}{5} = \frac{7}{5}$, the orthonormal coordinate formula gives $(\mathbf{u})_S$ directly from the three dot products:`,
             algebra: String.raw`(\mathbf{u})_S = \left(1,\; -\frac{1}{5},\; \frac{7}{5}\right), \qquad \mathbf{u} = \mathbf{q}_1 - \frac{1}{5}\mathbf{q}_2 + \frac{7}{5}\mathbf{q}_3`,
             visualCue: 'Notice proj_W(u) is literally the first two terms and perp_W(u) is the third term',
           },
         ],
-        finalSummary: String.raw`For any orthonormal basis, $\operatorname{proj}_W \mathbf{u} = \sum (\mathbf{u}\cdot\mathbf{q}_i)\mathbf{q}_i$ and $(\mathbf{u})_S = (\mathbf{u}\cdot\mathbf{q}_1, \dots, \mathbf{u}\cdot\mathbf{q}_n)$—zero matrices inverted.`,
+        finalSummary: String.raw`For any orthonormal basis, $\operatorname{proj}_W \mathbf{u} = \sum (\mathbf{u}\cdot\mathbf{q}_i)\mathbf{q}_i$ and $(\mathbf{u})_S = (\mathbf{u}\cdot\mathbf{q}_1, \dots, \mathbf{u}\cdot\mathbf{q}_n)$, with zero matrices inverted.`,
       },
       stage5Lab: {
         intro: 'Drag u₁ and u₂ in the projection subtractor to test Gram–Schmidt intuition and edge cases.',

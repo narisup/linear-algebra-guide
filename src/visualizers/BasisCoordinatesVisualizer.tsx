@@ -288,7 +288,19 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
 
     drawArrow(ctx, ox, oy, b1x, b1y, palette.tertiary, 3, undefined, false, false, palette);
     drawArrow(ctx, ox, oy, b2x, b2y, palette.secondary, 3, undefined, false, false, palette);
-    drawArrow(ctx, ox, oy, xx, xy, palette.ok, 3.4, undefined, false, false, palette);
+    drawArrow(
+      ctx,
+      ox,
+      oy,
+      xx,
+      xy,
+      mode !== 'sandbox' ? palette.text : palette.ok,
+      3.4,
+      undefined,
+      false,
+      false,
+      palette
+    );
 
     if (canDrag) {
       drawDraggableHandle(ctx, b1x, b1y, palette.tertiary, dragTarget === 'v1' || hoverTarget === 'v1', palette);
@@ -320,11 +332,12 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
       oy,
       xx,
       xy,
-      palette.ok,
+      mode !== 'sandbox' ? palette.text : palette.ok,
       { offset: 22 }
     );
     placer.drawAll();
   }, [
+    mode,
     algebraicCard,
     vp,
     size,
@@ -346,23 +359,11 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
   if (algebraicCard) {
     return (
       <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-        <DockedTelemetryBar
-          title={isLesson52 ? 'Basis, Dimension & Shrink/Extend' : 'Basis Coordinates'}
-          items={[
-            { label: 'Step', value: `${walkthroughStep + 1}`, tone: 'primary' },
-            { label: 'Space', value: 'ℝ³', tone: 'tertiary' },
-          ]}
-        />
         <div className="space-y-3 p-4 text-xs">
           <div className="font-semibold" style={{ color: palette.primary }}>
-            {algebraicCard.title}
+            Step {walkthroughStep + 1} · {algebraicCard.title}
           </div>
-          <div
-            className="rounded-lg border px-4 py-3"
-            style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-          >
-            <MathTex tex={algebraicCard.tex} block />
-          </div>
+          <MathTex tex={algebraicCard.tex} block />
           <p className="text-[11px]" style={{ color: palette.textMuted }}>
             {algebraicCard.note}
           </p>
@@ -424,7 +425,131 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
     { label: 'det([v₁ v₂])', value: toFraction(det), tone: isBasis ? 'tertiary' : 'err' },
   ];
 
-  const isTwoColumn = mode === 'discovery' || mode === 'sandbox';
+  if (mode === 'hook') {
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            {isLesson52
+              ? 'Every basis of ℝ² needs 2 independent vectors'
+              : 'Skewed grid: x = 2v₁ + 1v₂'}
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.tertiary }}
+              />
+              v₁
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block h-2 w-2 rounded-full"
+                style={{ backgroundColor: palette.secondary }}
+              />
+              v₂
+            </span>
+          </div>
+        </div>
+        <div ref={wrapRef} className="h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
+          <canvas ref={canvasRef} className="block h-full w-full" />
+        </div>
+      </div>
+    );
+  }
+
+  if (mode !== 'sandbox') {
+    const caption =
+      mode === 'discovery'
+        ? PRESETS[discoveryIdx]?.note
+        : coords
+        ? `x = (${toFraction(coords[0])})v₁ + (${toFraction(coords[1])})v₂`
+        : 'Collinear basis candidates (det = 0)';
+    return (
+      <div style={{ backgroundColor: palette.surface, color: palette.text }}>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs">
+          <span className="font-medium" style={{ color: palette.textMuted }}>
+            {caption}
+          </span>
+          <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+              v₁
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+              v₂
+            </span>
+          </div>
+        </div>
+
+        <div className={mode === 'discovery' ? 'grid lg:grid-cols-12' : ''}>
+          <div
+            ref={wrapRef}
+            className={`${
+              mode === 'discovery'
+                ? 'h-[340px] border-t border-b lg:col-span-7 lg:border-b-0 lg:border-r'
+                : 'h-[340px]'
+            } w-full`}
+            style={{ backgroundColor: palette.bg, borderColor: palette.border }}
+          >
+            <canvas ref={canvasRef} className="block h-full w-full" />
+          </div>
+
+          {mode === 'discovery' && (
+            <div
+              className="flex flex-col justify-between gap-3 border-t p-4 text-xs lg:col-span-5"
+              style={{ borderColor: palette.border }}
+            >
+              <div className="space-y-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESETS.map((p, idx) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setDiscoveryIdx(idx)}
+                      className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
+                      style={
+                        discoveryIdx === idx
+                          ? {
+                              backgroundColor: palette.primaryFill,
+                              borderColor: palette.primary,
+                              color: palette.primary,
+                            }
+                          : {
+                              backgroundColor: palette.badgeBg,
+                              borderColor: palette.border,
+                              color: palette.textMuted,
+                            }
+                      }
+                    >
+                      {p.shortLabel}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
+                  {PRESETS[discoveryIdx]?.note}
+                </p>
+              </div>
+
+              <div className="border-t pt-3" style={{ borderColor: palette.border }}>
+                {coords ? (
+                  <MathTex
+                    tex={String.raw`\mathbf{x} = (${toLatexFraction(coords[0])})\mathbf{v}_1 + (${toLatexFraction(coords[1])})\mathbf{v}_2 \implies (\mathbf{x})_B = \begin{bmatrix}${toLatexFraction(coords[0])}\\${toLatexFraction(coords[1])}\end{bmatrix}`}
+                    block
+                  />
+                ) : (
+                  <div className="font-semibold" style={{ color: palette.secondary }}>
+                    Collinear basis candidates (det = 0) fail uniqueness and spanning.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
@@ -437,14 +562,10 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
         items={hudItems}
       />
 
-      <div className={isTwoColumn ? 'grid lg:grid-cols-12' : ''}>
+      <div className="grid lg:grid-cols-12">
         <div
           ref={wrapRef}
-          className={`${
-            isTwoColumn
-              ? 'h-[350px] border-b lg:col-span-7 lg:border-b-0 lg:border-r'
-              : 'h-[340px]'
-          } w-full`}
+          className="h-[350px] w-full border-b lg:col-span-7 lg:border-b-0 lg:border-r"
           style={{ backgroundColor: palette.bg, borderColor: palette.border }}
         >
           <canvas
@@ -459,65 +580,7 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
           />
         </div>
 
-        {mode === 'discovery' && (
-          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
-            <div className="space-y-3">
-              <div
-                className="text-[11px] font-semibold uppercase tracking-wider"
-                style={{ color: palette.textMuted }}
-              >
-                Basis Presets
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {PRESETS.map((p, idx) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => setDiscoveryIdx(idx)}
-                    className="rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition"
-                    style={
-                      discoveryIdx === idx
-                        ? {
-                            backgroundColor: palette.primaryFill,
-                            borderColor: palette.primary,
-                            color: palette.primary,
-                          }
-                        : {
-                            backgroundColor: palette.badgeBg,
-                            borderColor: palette.border,
-                            color: palette.textMuted,
-                          }
-                    }
-                  >
-                    {p.shortLabel}
-                  </button>
-                ))}
-              </div>
-              <p className="text-[11px] leading-relaxed" style={{ color: palette.textMuted }}>
-                {PRESETS[discoveryIdx]?.note}
-              </p>
-            </div>
-
-            <div
-              className="rounded-lg border p-3"
-              style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-            >
-              {coords ? (
-                <MathTex
-                  tex={String.raw`\mathbf{x} = (${toLatexFraction(coords[0])})\mathbf{v}_1 + (${toLatexFraction(coords[1])})\mathbf{v}_2 \implies (\mathbf{x})_B = \begin{bmatrix}${toLatexFraction(coords[0])}\\${toLatexFraction(coords[1])}\end{bmatrix}`}
-                  block
-                />
-              ) : (
-                <div className="text-center font-semibold" style={{ color: palette.err }}>
-                  Collinear basis candidates (det = 0) fail uniqueness and spanning.
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {mode === 'sandbox' && (
-          <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
+        <div className="flex flex-col justify-between gap-3 p-4 text-xs lg:col-span-5">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px]" style={{ color: palette.textMuted }}>
@@ -598,26 +661,7 @@ export const BasisCoordinatesVisualizer: React.FC<VisualizerGuidedProps> = ({
               )}
             </div>
           </div>
-        )}
       </div>
-
-      {!isTwoColumn && (
-        <div
-          className="border-t px-4 py-2.5 text-xs"
-          style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
-        >
-          {coords ? (
-            <MathTex
-              tex={String.raw`\mathbf{x} = \begin{bmatrix}${toLatexFraction(eff.x[0])}\\${toLatexFraction(eff.x[1])}\end{bmatrix} = (${toLatexFraction(coords[0])})\mathbf{v}_1 + (${toLatexFraction(coords[1])})\mathbf{v}_2 \implies (\mathbf{x})_B = \begin{bmatrix}${toLatexFraction(coords[0])}\\${toLatexFraction(coords[1])}\end{bmatrix}`}
-              block
-            />
-          ) : (
-            <div className="py-1 text-center font-semibold" style={{ color: palette.err }}>
-              Collinear vectors (det = 0): not a basis of ℝ².
-            </div>
-          )}
-        </div>
-      )}
     </div>
   );
 };

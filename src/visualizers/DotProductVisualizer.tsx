@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MathTex } from '../components/MathTex';
-import { DockedTelemetryBar, TelemetryItem } from '../components/CanvasHUD';
+import { DockedTelemetryBar } from '../components/CanvasHUD';
 import { useCanvasPalette } from '../theme/canvasPalette';
 import { VisualizerGuidedProps } from '../types/curriculum';
 import {
@@ -27,47 +27,25 @@ const GuidedDotCanvas: React.FC<{
   const palette = useCanvasPalette();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const size = useCanvasSize(containerRef, 330);
+  const size = useCanvasSize(containerRef, 310);
 
-  const hudItems = useMemo<TelemetryItem[]>(() => {
+  const headerInfo = useMemo(() => {
     if (mode === 'hook') {
-      return [
-        { label: 'Acute', value: 'u·v > 0', tone: 'ok' },
-        { label: 'Orthogonal', value: 'u·v = 0 (90°)', tone: 'secondary' },
-        { label: 'Obtuse', value: 'u·v < 0', tone: 'err' },
-      ];
+      return { title: 'Dot Product Sign & Angle', right: 'u · v = ||u|| ||v|| cos θ' };
     }
     if (mode === 'walkthrough') {
-      const steps: TelemetryItem[][] = [
-        [
-          { label: '||u||', value: '1', tone: 'tertiary' },
-          { label: '||v||', value: '2√2', tone: 'primary' },
-        ],
-        [{ label: 'u·v', value: '+2 (Acute)', tone: 'ok' }],
-        [
-          { label: 'cos θ', value: '1/√2', tone: 'secondary' },
-          { label: 'θ', value: '45°', tone: 'secondary' },
-        ],
-        [{ label: '|u·v| ≤ ||u||||v||', value: '2 ≤ 2√2 ✓', tone: 'ok' }],
-        [{ label: 'd(u, v)', value: '√5', tone: 'primary' }],
+      const labels = [
+        'Step 1 of 5 · ||u|| = 1, ||v|| = 2√2',
+        'Step 2 of 5 · u · v = +2 (Acute)',
+        'Step 3 of 5 · cos θ = 1/√2, θ = 45°',
+        'Step 4 of 5 · |u · v| = 2 ≤ 2√2',
+        'Step 5 of 5 · d(u, v) = √5',
       ];
-      return steps[Math.max(0, Math.min(step, 4))];
+      return { title: labels[Math.max(0, Math.min(step, 4))], right: 'yz-plane' };
     }
-    return step <= 0
-      ? [
-          { label: '||u||, ||v||', value: '2, 3', tone: 'tertiary' },
-          { label: 'u·v', value: '−2', tone: 'err' },
-        ]
-      : step === 1
-      ? [
-          { label: '||u||, ||v||', value: '2, 3', tone: 'tertiary' },
-          { label: '||2u − v||', value: '√33', tone: 'secondary' },
-        ]
-      : [
-          { label: 'Diagonal', value: '(1, 1, 1)', tone: 'ok' },
-          { label: 'cos θ', value: '1/√3', tone: 'secondary' },
-          { label: 'θ', value: '54.7°', tone: 'tertiary' },
-        ];
+    if (step <= 0) return { title: 'Step 1 of 4 · ||u|| = 2, ||v|| = 3, u · v = −2', right: 'Obtuse angle' };
+    if (step === 1 || step === 2) return { title: `Step ${step + 1} of 4 · ||2u − v|| = √33`, right: 'Norm expansion' };
+    return { title: 'Step 4 of 4 · Cube body diagonal (1, 1, 1)', right: 'θ ≈ 54.74°' };
   }, [mode, step]);
 
   useEffect(() => {
@@ -87,7 +65,7 @@ const GuidedDotCanvas: React.FC<{
           sub: 'u · v > 0',
           u: [1.5, 0],
           v: [1.1, 1.1],
-          col: palette.ok,
+          col: palette.secondary,
           ortho: false,
           ang: Math.PI / 4,
         },
@@ -105,7 +83,7 @@ const GuidedDotCanvas: React.FC<{
           sub: 'u · v < 0',
           u: [1.5, 0],
           v: [-1.1, 1.1],
-          col: palette.err,
+          col: palette.secondary,
           ortho: false,
           ang: (3 * Math.PI) / 4,
         },
@@ -154,7 +132,7 @@ const GuidedDotCanvas: React.FC<{
 
       if (step >= 4) {
         ctx.save();
-        ctx.fillStyle = palette.primaryFill;
+        ctx.fillStyle = palette.secondaryFill;
         ctx.beginPath();
         ctx.moveTo(ox, oy);
         ctx.lineTo(ux, uy);
@@ -162,14 +140,14 @@ const GuidedDotCanvas: React.FC<{
         ctx.closePath();
         ctx.fill();
         ctx.restore();
-        drawArrow(ctx, vx, vy, ux, uy, palette.primary, 2.8, 'u − v (d=√5)', true, false, palette);
+        drawArrow(ctx, vx, vy, ux, uy, palette.secondary, 2.8, 'u − v (d=√5)', true, false, palette);
       }
 
       if (step >= 2) {
         drawAngleSector(ctx, ox, oy, -Math.PI / 2, -Math.PI / 4, false, 44, palette.secondary, 0.16, '45°', palette);
       }
 
-      drawArrow(ctx, ox, oy, vx, vy, palette.ok, 3.0, 'v = (0, 2, 2)', false, false, palette);
+      drawArrow(ctx, ox, oy, vx, vy, palette.secondary, 3.0, 'v = (0, 2, 2)', false, false, palette);
       drawArrow(ctx, ox, oy, ux, uy, palette.tertiary, 3.0, 'u = (0, 0, 1)', false, false, palette);
       return;
     }
@@ -186,12 +164,12 @@ const GuidedDotCanvas: React.FC<{
       const [twoUx, twoUy] = worldToScreen(vp, 4, 0);
       const [resX, resY] = worldToScreen(vp, 5, -Math.sqrt(8));
 
-      drawAngleSector(ctx, ox, oy, 0, -Math.atan2(vVec[1], vVec[0]), true, 42, palette.err, 0.14, '109.5°', palette);
+      drawAngleSector(ctx, ox, oy, 0, -Math.atan2(vVec[1], vVec[0]), true, 42, palette.secondary, 0.14, '109.5°', palette);
       drawArrow(ctx, ox, oy, twoUx, twoUy, palette.dashedRef, 2.2, '2u', true, false, palette);
       drawArrow(ctx, ox, oy, ux, uy, palette.tertiary, 3, 'u (||u||=2)', false, false, palette);
-      drawArrow(ctx, ox, oy, vx, vy, palette.ok, 3, 'v (||v||=3)', false, false, palette);
+      drawArrow(ctx, ox, oy, vx, vy, palette.secondary, 3, 'v (||v||=3)', false, false, palette);
       if (step === 1) {
-        drawArrow(ctx, ox, oy, resX, resY, palette.secondary, 3.2, '2u − v (√33)', false, false, palette);
+        drawArrow(ctx, ox, oy, resX, resY, palette.text, 3.2, '2u − v (√33)', false, false, palette);
       }
     } else {
       const vp = makeViewport(size.width, size.height, 2.2);
@@ -221,23 +199,32 @@ const GuidedDotCanvas: React.FC<{
       const [ex, ey] = proj(1, 0, 0);
       const [dx, dy] = proj(1, 1, 1);
       drawArrow(ctx, ox, oy, ex, ey, palette.tertiary, 2.8, 'edge (1,0,0)', false, false, palette);
-      drawArrow(ctx, ox, oy, dx, dy, palette.primary, 3.2, 'd = (1,1,1) (54.7°)', false, false, palette);
+      drawArrow(ctx, ox, oy, dx, dy, palette.secondary, 3.2, 'd = (1,1,1) (54.7°)', false, false, palette);
     }
   }, [size, mode, step, palette]);
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title={
-          mode === 'hook'
-            ? 'Dot Sign Classification'
-            : mode === 'walkthrough'
-            ? 'Norm, Dot & Angle'
-            : 'Norm Expansion & Cube Angle'
-        }
-        items={hudItems}
-      />
-      <div ref={containerRef} className="h-[330px] w-full" style={{ backgroundColor: palette.bg }}>
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
+      >
+        <span className="font-medium" style={{ color: palette.textMuted }}>
+          {headerInfo.title}
+        </span>
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            u
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            v
+          </span>
+          <span className="font-mono">{headerInfo.right}</span>
+        </div>
+      </div>
+      <div ref={containerRef} className="h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
     </div>
@@ -274,7 +261,7 @@ const DiscoveryDotCanvas: React.FC = () => {
     const [vpx, vpy] = worldToScreen(vp, vx, vy);
     const [sx, sy] = worldToScreen(vp, vx, 0);
 
-    const toneCol = isOrtho ? palette.secondary : dot > 0 ? palette.ok : palette.err;
+    const toneCol = palette.secondary;
 
     ctx.save();
     ctx.strokeStyle = palette.dashedRef;
@@ -301,31 +288,32 @@ const DiscoveryDotCanvas: React.FC = () => {
 
   return (
     <div style={{ backgroundColor: palette.surface, color: palette.text }}>
-      <DockedTelemetryBar
-        title="Dot Product Sign Explorer"
-        badge={
-          isOrtho
-            ? { text: '90° ORTHOGONAL (0)', tone: 'secondary' }
-            : dot > 0
-            ? { text: 'ACUTE (+)', tone: 'ok' }
-            : { text: 'OBTUSE (−)', tone: 'err' }
-        }
-        items={[
-          { label: 'Angle θ', value: `${angleDeg}°`, tone: 'secondary' },
-          {
-            label: 'u · v',
-            value: isOrtho ? '0' : formatNum(dot, 2),
-            tone: isOrtho ? 'secondary' : dot > 0 ? 'ok' : 'err',
-          },
-        ]}
-      />
-      <div ref={containerRef} className="h-[320px] w-full" style={{ backgroundColor: palette.bg }}>
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
+      >
+        <div className="flex items-center gap-4 text-[11px]" style={{ color: palette.textMuted }}>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.tertiary }} />
+            u
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: palette.secondary }} />
+            v
+          </span>
+        </div>
+        <div className="flex items-center gap-4 font-mono text-[11px]" style={{ color: palette.textMuted }}>
+          <span>θ = {angleDeg}°</span>
+          <span style={{ color: palette.text }}>u · v = {isOrtho ? '0' : formatNum(dot, 2)}</span>
+        </div>
+      </div>
+      <div ref={containerRef} className="h-[310px] w-full" style={{ backgroundColor: palette.bg }}>
         <canvas ref={canvasRef} className="block h-full w-full" />
       </div>
 
       <div
-        className="flex flex-wrap items-center justify-between gap-2 border-t px-3.5 py-2.5 text-xs"
-        style={{ backgroundColor: palette.badgeBg, borderColor: palette.border }}
+        className="flex flex-wrap items-center justify-between gap-2 border-t px-4 py-2.5 text-xs"
+        style={{ borderColor: palette.border }}
       >
         <div className="flex flex-wrap gap-1.5">
           {[
